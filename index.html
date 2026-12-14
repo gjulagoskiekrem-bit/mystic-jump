@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystic Games Studio | Official Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070510;
+            --sidebar-bg: #0f0a21;
+            --card-bg: #181136;
+            --accent: #a855f7;
+            --gold: #fbbf24;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(168, 85, 247, 0.25);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; }
+        body { background: var(--bg-dark); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* SIDEBAR */
+        .sidebar { width: 250px; background: var(--sidebar-bg); border-right: 1px solid var(--border); padding: 25px 15px; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
+        .logo { font-size: 20px; font-weight: 700; color: var(--accent); margin-bottom: 35px; display: flex; align-items: center; gap: 10px; padding-left: 10px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 12px; color: var(--text-dim); text-decoration: none; font-weight: 600; margin-bottom: 6px; cursor: pointer; transition: 0.2s; }
+        .nav-item:hover, .nav-item.active { background: rgba(168, 85, 247, 0.15); color: white; }
+        .nav-item.active { border-left: 4px solid var(--accent); }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 250px; flex: 1; padding: 30px 40px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        .currency-bar { display: flex; gap: 12px; align-items: center; }
+        .coin-pill { background: var(--card-bg); border: 1px solid var(--gold); padding: 8px 18px; border-radius: 50px; font-weight: 700; color: var(--gold); }
+
+        /* SECTIONS */
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* GAMES GRID */
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .game-card { background: var(--card-bg); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; transition: 0.3s; }
+        .game-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .game-thumb { height: 150px; background: linear-gradient(45deg, #2e1065, #581c87); display: flex; align-items: center; justify-content: center; font-size: 45px; position: relative; }
+        .game-badge { position: absolute; top: 10px; right: 10px; background: var(--gold); color: black; padding: 3px 10px; border-radius: 15px; font-size: 11px; font-weight: 700; }
+        .game-info { padding: 18px; }
+
+        /* PASS & SHOP CARDS */
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .shop-card { background: var(--card-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--border); text-align: center; position: relative; }
+        .shop-card.featured { border: 2px solid var(--gold); }
+
+        /* NATURE VIEW */
+        .nature-box { position: relative; width: 100%; height: 480px; border-radius: 24px; overflow: hidden; border: 2px solid var(--border); background: #000; }
+        #natureCanvas { width: 100%; height: 100%; display: block; }
+        .nature-hud { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; pointer-events: none; }
+        .hud-pill { background: rgba(7, 5, 16, 0.85); backdrop-filter: blur(8px); padding: 10px 18px; border-radius: 15px; border: 1px solid var(--border); font-weight: 700; }
+        
+        /* VOLUME METER */
+        .vol-bar-bg { width: 140px; height: 8px; background: #222; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+        #vol-bar { height: 100%; width: 0%; background: #22c55e; transition: 0.1s; }
+
+        /* BUTTONS & INPUTS */
+        .btn { padding: 10px 20px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: var(--accent); color: white; width: 100%; }
+        .btn-gold { background: var(--gold); color: black; }
+        input { background: #070510; border: 1px solid var(--border); padding: 12px; border-radius: 10px; color: white; width: 100%; margin-bottom: 10px; outline: none; }
+        
+        .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0; }
+        .av-opt { font-size: 22px; background: #070510; padding: 8px; border-radius: 10px; text-align: center; cursor: pointer; border: 2px solid transparent; }
+        .av-opt.selected { border-color: var(--accent); background: rgba(168, 85, 247, 0.2); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 20px 10px; }
+            .logo span, .nav-item span { display: none; }
+            .main-content { margin-left: 70px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">🔮 <span>MYSTIC STUDIO</span></div>
+        <div class="nav-item active" onclick="showTab('games', this)">🎮 <span>Spiele</span></div>
+        <div class="nav-item" onclick="showTab('profile', this)">👤 <span>Profil</span></div>
+        <div class="nav-item" onclick="showTab('updates', this)">📢 <span>Updates</span></div>
+        <div class="nav-item" onclick="showTab('leaderboard', this)">🏆 <span>Rangliste</span></div>
+        <div class="nav-item" onclick="showTab('friends', this)">👥 <span>Freunde</span></div>
+        <div class="nav-item" onclick="showTab('shop', this)">🛒 <span>Shop</span></div>
+        <div class="nav-item" onclick="showTab('nature', this)">🌿 <span>Ruhezone</span></div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1 id="pageTitle">Spiele</h1>
+            <div class="currency-bar">
+                <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
+                <div id="userTag" style="background: var(--card-bg); padding: 8px 15px; border-radius: 12px; font-weight: 700;">🚀 Spieler</div>
+            </div>
+        </div>
+
+        <div id="games" class="section active">
+            <div class="games-grid">
+                <div class="game-card">
+                    <div class="game-thumb">🚀 <span class="game-badge">V65 LIVE</span></div>
+                    <div class="game-info">
+                        <h3>Mystic Jump V65</h3>
+                        <p style="color: var(--text-dim); font-size: 13px; margin: 8px 0 15px;">Weiche den Monstern aus und erreiche neue Dimensionen!</p>
+                        <button class="btn btn-primary" onclick="openGame('MYSTIC_JUMP_V65.html')">Jetzt Spielen</button>
+                    </div>
+                </div>
+                <div class="game-card" style="opacity: 0.6;">
+                    <div class="game-thumb" style="background: #1e1b4b;">🏰 <span class="game-badge" style="background:#475569; color:white;">BALD</span></div>
+                    <div class="game-info">
+                        <h3>Mystic Defense</h3>
+                        <p style="color: var(--text-dim); font-size: 13px; margin: 8px 0 15px;">Verteidige deine Kristalle gegen dunkle Magier.</p>
+                        <button class="btn" style="background:#334155; color:white; width:100%;" disabled>In Entwicklung</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile" class="section">
+            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--border); max-width: 550px;">
+                <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
+                    <div id="profAvDisplay" style="font-size: 50px; background: #070510; width: 85px; height: 85px; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--accent);">🚀</div>
+                    <div>
+                        <h2 id="profNameDisplay">Spieler</h2>
+                        <p id="profIDDisplay" style="color: var(--accent); font-weight: 700;">ID: #MG-0001</p>
+                        <p id="profXPDisplay" style="color: var(--text-dim); font-size: 13px;">Level 1 (0 XP)</p>
+                    </div>
+                </div>
+                <label style="font-size: 12px; color: var(--text-dim);">Name ändern:</label>
+                <input type="text" id="editName" placeholder="Neuer Name">
+                <label style="font-size: 12px; color: var(--text-dim);">Avatar wählen:</label>
+                <div class="avatar-grid">
+                    <div class="av-opt selected" onclick="selectAv('🚀', this)">🚀</div>
+                    <div class="av-opt" onclick="selectAv('🧙‍♂️', this)">🧙‍♂️</div>
+                    <div class="av-opt" onclick="selectAv('👾', this)">👾</div>
+                    <div class="av-opt" onclick="selectAv('🦊', this)">🦊</div>
+                    <div class="av-opt" onclick="selectAv('🐉', this)">🐉</div>
+                    <div class="av-opt" onclick="selectAv('👑', this)">👑</div>
+                </div>
+                <button class="btn btn-primary" onclick="saveProfile()">Speichern</button>
+            </div>
+        </div>
+
+        <div id="updates" class="section">
+            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px; border-left: 5px solid var(--accent);">
+                <span style="color: var(--gold); font-size: 12px; font-weight: 700;">NEU • V65 UPDATE</span>
+                <h2 style="margin: 5px 0 10px;">Direktzugang & Schnellere Blöcke</h2>
+                <ul style="margin-left: 20px; color: var(--text-dim); line-height: 1.8;">
+                    <li>Sofortiger Einstieg ins Studio ohne vorherige Anmeldung.</li>
+                    <li>Mystic Jump V65: Bewegliche Plattformen werden mit steigender Höhe immer schneller.</li>
+                    <li>Ruhezone mit verbessertem Mikrofon-System (Optional aktivierbar).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="leaderboard" class="section">
+            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>Deine Bestleistungen (Lokal)</h3>
+                    <button class="btn btn-gold" onclick="addTestScore()">+100 XP Test</button>
+                </div>
+                <table>
+                    <thead><tr><th>Rang</th><th>Spieler</th><th>XP</th><th>Status</th></tr></thead>
+                    <tbody id="leaderTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="friends" class="section">
+            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px; max-width: 500px;">
+                <h3>Freunde hinzufügen</h3>
+                <div style
