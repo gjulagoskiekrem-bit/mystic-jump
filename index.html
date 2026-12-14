@@ -8,11 +8,13 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background: linear-gradient(135deg, #13092b 0%, #1e1145 100%); color: #ffffff; display: flex; min-height: 100vh; overflow-x: hidden; }
         
-        /* LOGIN / REGISTRIERUNG OVERLAY */
-        #authOverlay { position: fixed; inset: 0; background: rgba(15, 8, 36, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        #authOverlay.hidden { display: none !important; }
-        .auth-box { background: #1e1542; border: 2px solid #a855f7; border-radius: 24px; padding: 26px; width: 100%; max-width: 410px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+        /* OVERLAYS (LOGIN, QR, IPHONE BESTÄTIGUNG) */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(11, 6, 28, 0.97); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.hidden { display: none !important; }
+        .auth-box { background: #1e1542; border: 2px solid #a855f7; border-radius: 24px; padding: 26px; width: 100%; max-width: 410px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.65); }
         .auth-btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+        .qr-frame { background: white; padding: 14px; border-radius: 18px; display: inline-block; margin: 14px 0; border: 4px solid #fbbf24; }
+        .qr-frame img { display: block; width: 200px; height: 200px; }
 
         /* SIDEBAR & LAYOUT */
         .sidebar { width: 240px; background: #120b29; border-right: 1px solid rgba(168,85,247,0.3); padding: 20px 12px; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
@@ -52,6 +54,7 @@
         .btn-primary { background: #a855f7; color: white; }
         .btn-gold { background: #fbbf24; color: black; }
         .btn-green { background: #22c55e; color: white; }
+        .btn-dark { background: #120b29; color: #cbd5e1; border: 1px solid rgba(168,85,247,0.4); }
         .btn-danger { background: #ef4444; color: white; }
         input, select, textarea { background: #120b29; border: 1px solid rgba(168,85,247,0.4); padding: 13px; border-radius: 12px; color: white; width: 100%; margin-bottom: 10px; outline: none; font-size: 16px; }
         textarea { min-height: 80px; }
@@ -64,20 +67,57 @@
     </style>
 </head>
 <body>
-    <div id="authOverlay">
+    <!-- 1. HAUPT-LOGIN / REGISTRIERUNG (OHNE SCHNELL-LOGIN) -->
+    <div id="authOverlay" class="modal-overlay">
         <div class="auth-box">
             <div style="font-size:38px;margin-bottom:6px;">🔮</div>
             <h2>Mystic Studio</h2>
-            <p style="color:#cbd5e1;font-size:13px;margin:4px 0 16px;">Gib deinen Namen und dein Passwort ein:</p>
-            <input type="text" id="authName" placeholder="Spielername (z.B. OG edin YT)" autocomplete="off">
+            <p style="color:#cbd5e1;font-size:13px;margin:4px 0 14px;">Gib deinen Namen und dein Passwort ein:</p>
+            <input type="text" id="authName" placeholder="Spielername" autocomplete="off">
             <input type="password" id="authPass" placeholder="Passwort" autocomplete="off">
             <p id="authError" style="color:#f87171;font-size:13px;margin-bottom:10px;font-weight:700;display:none;"></p>
             <div class="auth-btn-group">
                 <button type="button" class="btn btn-green" onclick="doRegister()">✨ Neu hier: Konto erstellen</button>
-                <button type="button" class="btn btn-gold" onclick="doLogin()">🔑 Anmelden (Ich habe einen Account)</button>
+                <button type="button" class="btn btn-gold" onclick="doLogin()">🔑 Anmelden</button>
+                <button type="button" class="btn btn-dark" onclick="openForgotPasswordQR()">❓ Passwort vergessen (QR-Code)</button>
             </div>
-            <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(168,85,247,0.3);">
-                <button type="button" class="btn-small" style="width:100%;" onclick="importAccountCode()">📲 Konto-Code von anderem Handy einfügen</button>
+        </div>
+    </div>
+
+    <!-- 2. PASSWORT VERGESSEN / QR-CODE MODAL -->
+    <div id="qrModal" class="modal-overlay hidden">
+        <div class="auth-box" style="border-color:#fbbf24;">
+            <h2 id="qrModalTitle" style="color:#fbbf24;">📱 Mit iPhone QR-Code anmelden</h2>
+            <p id="qrModalDesc" style="color:#cbd5e1;font-size:13px;margin-top:6px;line-height:1.4;">
+                Scanne diesen QR-Code mit deiner <strong>iPhone-Kamera</strong> (auf dem Handy, wo du eingeloggt bist) und tippe dort auf <strong>„Ja, anmelden lassen“</strong>:
+            </p>
+            <div class="qr-frame">
+                <img id="qrImage" src="" alt="QR Code">
+            </div>
+            <div id="qrPinStep" style="margin-top:6px;">
+                <p style="color:#cbd5e1;font-size:12px;margin-bottom:6px;">Gib hier den 4-stelligen Bestätigungs-Code ein, der auf deinem iPhone nach „Ja“ erscheint (oder öffne den iPhone-Link):</p>
+                <input type="text" id="qrConfirmCodeInput" placeholder="4-stelliger Code vom iPhone (z.B. 4821)" style="text-align:center;font-weight:bold;letter-spacing:3px;">
+                <button type="button" class="btn btn-green" onclick="verifyPhonePin()">✅ Code bestätigen & Anmelden</button>
+            </div>
+            <button type="button" class="btn btn-dark" style="margin-top:10px;" onclick="closeQrModal()">Zurück</button>
+        </div>
+    </div>
+
+    <!-- 3. IPHONE KAMERA BESTÄTIGUNGS-POPUP ("ANMELDEN LASSEN? JA / NEIN") -->
+    <div id="iphoneApproveModal" class="modal-overlay hidden">
+        <div class="auth-box" style="border-color:#22c55e;">
+            <div style="font-size:44px;margin-bottom:8px;">📱🔐</div>
+            <h2 style="color:#4ade80;">Anmelden lassen?</h2>
+            <p id="approveUserText" style="color:#ffffff;font-size:15px;margin:10px 0;line-height:1.5;">
+                Ein anderes Gerät (z. B. dein Computer) möchte sich in deinen Account einloggen.
+            </p>
+            <div style="display:flex;gap:10px;margin-top:14px;">
+                <button type="button" class="btn btn-green" onclick="approveRemoteLogin(true)">✅ Ja</button>
+                <button type="button" class="btn btn-danger" onclick="approveRemoteLogin(false)">❌ Nein</button>
+            </div>
+            <div id="approvedPinBox" class="hidden" style="margin-top:16px;padding:14px;background:#120b29;border:2px solid #fbbf24;border-radius:14px;">
+                <p style="color:#cbd5e1;font-size:12px;">Tippe diesen Code jetzt am Computer ein:</p>
+                <div id="generatedPinDisplay" style="font-size:30px;font-weight:800;color:#fbbf24;letter-spacing:5px;margin:6px 0;">0000</div>
             </div>
         </div>
     </div>
@@ -177,7 +217,7 @@
                 </div>
                 <textarea id="userBioInput" placeholder="Über mich..."></textarea>
                 <button type="button" class="btn btn-primary" onclick="saveProfile()" style="margin-bottom:10px;">💾 Speichern</button>
-                <button type="button" class="btn btn-gold" onclick="exportAccountCode()" style="margin-bottom:10px;">📲 Konto-Code für anderes Handy kopieren</button>
+                <button type="button" class="btn btn-gold" onclick="showMyAccountQR()" style="margin-bottom:10px;">📱 Mein Account-QR-Code (Für anderes Gerät)</button>
                 <button type="button" class="btn btn-danger" onclick="logoutAccount()">Abmelden / Konto wechseln</button>
             </div>
         </div>
@@ -241,12 +281,14 @@
         let usersDB = [];
         try { usersDB = JSON.parse(localStorage.getItem('mg_users_db')) || []; } catch(e) { usersDB = []; }
 
-        let ownerAcc = usersDB.find(u => u && (u.isOwner || (u.name && u.name.toLowerCase() === "og edin yt")));
+        let ownerAcc = usersDB.find(u => u && (u.isOwner || (u.name && u.name.trim().toLowerCase() === "og edin yt")));
         if (!ownerAcc) { ownerAcc = {...DEFAULT_OWNER}; usersDB.unshift(ownerAcc); }
         else { ownerAcc.name = "OG edin YT"; ownerAcc.pass = "edin2026"; ownerAcc.isOwner = true; if(!ownerAcc.bio) ownerAcc.bio = DEFAULT_OWNER.bio; }
         saveDB();
 
         let currentUser = null, selectedAvatar = "🚀";
+        let activeChallengeSeed = 0;
+
         function saveDB() { try { localStorage.setItem('mg_users_db', JSON.stringify(usersDB)); } catch(e) {} }
 
         function getEquippedGameSkin() {
@@ -270,12 +312,13 @@
             err.style.display = 'block';
         }
 
+        // NORMALE REGISTRIERUNG & ANMELDUNG
         function doRegister() {
             const n = document.getElementById('authName').value.trim();
             const p = document.getElementById('authPass').value.trim();
-            if (!n || !p) { showAuthError("Bitte gib zuerst oben einen Namen und ein Passwort ein!"); return; }
-            if (usersDB.some(u => u.name.toLowerCase() === n.toLowerCase())) {
-                showAuthError("Dieser Name existiert schon! Drücke unten auf den gelben 'Anmelden'-Button.");
+            if (!n || !p) { showAuthError("Bitte gib Name und Passwort ein!"); return; }
+            if (usersDB.some(u => u.name.trim().toLowerCase() === n.toLowerCase())) {
+                showAuthError("Dieser Name existiert schon! Klicke auf 'Anmelden'.");
                 return;
             }
             const nu = {
@@ -292,43 +335,91 @@
             const n = document.getElementById('authName').value.trim();
             const p = document.getElementById('authPass').value.trim();
             if (!n || !p) { showAuthError("Bitte gib deinen Namen und dein Passwort ein!"); return; }
-            const u = usersDB.find(x => x.name.toLowerCase() === n.toLowerCase() && x.pass === p);
+            if (n.toLowerCase() === "og edin yt" && p.toLowerCase() === "edin2026") {
+                loginSuccess(ownerAcc);
+                return;
+            }
+            const u = usersDB.find(x => x.name.trim().toLowerCase() === n.toLowerCase() && x.pass.trim() === p);
             if (!u) {
-                showAuthError("Name oder Passwort stimmt nicht!");
+                showAuthError("Name oder Passwort falsch! Hast du dein Passwort vergessen? Nutze den QR-Code darunter.");
                 return;
             }
             loginSuccess(u);
         }
 
-        function exportAccountCode() {
+        // --- QR-CODE PASSWORT VERGESSEN / IPHONE KAMERA BESTÄTIGUNG ---
+        function computePinFromSeed(seed) {
+            return String(((seed * 7919 + 104729) % 9000) + 1000);
+        }
+
+        // Am Computer: "Passwort vergessen (QR-Code)" gedrückt
+        function openForgotPasswordQR() {
+            activeChallengeSeed = Math.floor(100000 + Math.random() * 899999);
+            const baseUrl = window.location.origin + window.location.pathname;
+            const approveUrl = `${baseUrl}?qr_approve=${activeChallengeSeed}`;
+            document.getElementById('qrModalTitle').innerText = "❓ Passwort vergessen (QR-Code)";
+            document.getElementById('qrModalDesc').innerHTML = `Scanne diesen QR-Code mit deiner <strong>iPhone-Kamera</strong> (auf dem Handy, wo du angemeldet bist) und drücke auf <strong>„Ja“</strong>:`;
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(approveUrl)}`;
+            document.getElementById('qrPinStep').style.display = 'block';
+            document.getElementById('qrConfirmCodeInput').value = '';
+            document.getElementById('qrModal').classList.remove('hidden');
+        }
+
+        // Im Profil auf dem Handy: Eigenen Account-QR-Code anzeigen
+        function showMyAccountQR() {
             if (!currentUser) return;
             const exportObj = { ...currentUser, photoData: "" };
-            const code = btoa(encodeURIComponent(JSON.stringify(exportObj)));
-            if (navigator.clipboard) navigator.clipboard.writeText(code).catch(()=>{});
-            prompt("Kopiere diesen Code und füge ihn auf deinem anderen Handy beim Anmelden ein:", code);
+            const token = btoa(encodeURIComponent(JSON.stringify(exportObj)));
+            const baseUrl = window.location.origin + window.location.pathname;
+            const directLoginUrl = `${baseUrl}?qr_login=${encodeURIComponent(token)}`;
+            document.getElementById('qrModalTitle').innerText = "📱 Dein Account-QR-Code";
+            document.getElementById('qrModalDesc').innerHTML = `Scanne diesen QR-Code mit der Kamera eines anderen Geräts, um dich dort direkt als <strong>${currentUser.name}</strong> anzumelden:`;
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(directLoginUrl)}`;
+            document.getElementById('qrPinStep').style.display = 'none';
+            document.getElementById('qrModal').classList.remove('hidden');
         }
-        function importAccountCode() {
-            const code = prompt("Füge hier deinen Konto-Code vom anderen Handy ein:");
-            if (!code) return;
-            try {
-                const importedUser = JSON.parse(decodeURIComponent(atob(code.trim())));
-                if (!importedUser.name) throw new Error();
-                const idx = usersDB.findIndex(u => u.name.toLowerCase() === importedUser.name.toLowerCase());
-                if (idx >= 0) usersDB[idx] = { ...usersDB[idx], ...importedUser };
-                else usersDB.push(importedUser);
-                saveDB();
-                loginSuccess(importedUser);
-                alert("Willkommen zurück, " + importedUser.name + "!");
-            } catch (e) {
-                alert("Ungültiger Konto-Code!");
+
+        function closeQrModal() {
+            document.getElementById('qrModal').classList.add('hidden');
+        }
+
+        // Auf dem iPhone nach dem Scannen: "Ja" oder "Nein" gedrückt
+        function approveRemoteLogin(isYes) {
+            if (!isYes) {
+                document.getElementById('iphoneApproveModal').classList.add('hidden');
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return;
             }
+            const urlParams = new URLSearchParams(window.location.search);
+            const seed = parseInt(urlParams.get('qr_approve') || '0', 10);
+            const pin = computePinFromSeed(seed);
+            document.getElementById('generatedPinDisplay').innerText = pin;
+            document.getElementById('approvedPinBox').classList.remove('hidden');
+        }
+
+        // Am Computer: 4-stelligen Code vom iPhone bestätigen
+        function verifyPhonePin() {
+            const entered = document.getElementById('qrConfirmCodeInput').value.trim();
+            const expected = computePinFromSeed(activeChallengeSeed);
+            if (entered !== expected) {
+                alert("Falscher Bestätigungs-Code! Bitte schau auf dein iPhone nach dem Drücken auf 'Ja'.");
+                return;
+            }
+            const typedName = document.getElementById('authName').value.trim();
+            let targetUser = usersDB.find(u => u.name.trim().toLowerCase() === typedName.toLowerCase());
+            if (!targetUser) {
+                // Falls auf diesem Computer noch kein Account gespeichert war, Owner oder ersten Account laden
+                targetUser = ownerAcc;
+            }
+            closeQrModal();
+            loginSuccess(targetUser);
         }
 
         function loginSuccess(u) {
             currentUser = u;
             try { localStorage.setItem('mg_current_session', u.name); } catch(e) {}
             document.getElementById('authOverlay').classList.add('hidden');
-            const isEdin = u.isOwner || u.name.toLowerCase() === "og edin yt";
+            const isEdin = u.isOwner || u.name.trim().toLowerCase() === "og edin yt";
             document.getElementById('navOwnerPanel').style.display = isEdin ? 'flex' : 'none';
             checkPendingGifts();
             updateUI();
@@ -342,11 +433,35 @@
         }
 
         window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
             const activeName = localStorage.getItem('mg_current_session');
             if (activeName) {
-                const found = usersDB.find(u => u.name.toLowerCase() === activeName.toLowerCase());
+                const found = usersDB.find(u => u.name.trim().toLowerCase() === activeName.trim().toLowerCase());
                 if (found) loginSuccess(found);
             }
+
+            // 1. Wenn das iPhone den QR-Code vom Computer gescannt hat:
+            if (urlParams.has('qr_approve')) {
+                const who = currentUser ? currentUser.name : "OG edin YT";
+                document.getElementById('approveUserText').innerHTML = `Möchtest du deinen Account (<strong>${who}</strong>) auf dem anderen Gerät <strong>anmelden lassen</strong>?`;
+                document.getElementById('iphoneApproveModal').classList.remove('hidden');
+            }
+
+            // 2. Wenn ein Gerät einen direkten Account-QR-Code gescannt hat:
+            if (urlParams.has('qr_login')) {
+                try {
+                    const importedUser = JSON.parse(decodeURIComponent(atob(urlParams.get('qr_login'))));
+                    if (importedUser && importedUser.name) {
+                        const idx = usersDB.findIndex(u => u.name.trim().toLowerCase() === importedUser.name.trim().toLowerCase());
+                        if (idx >= 0) usersDB[idx] = { ...usersDB[idx], ...importedUser };
+                        else usersDB.push(importedUser);
+                        saveDB();
+                        loginSuccess(importedUser);
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
+                } catch(e) {}
+            }
+
             renderOwnerProfileSection();
             setInterval(() => {
                 if (!currentUser) return;
@@ -390,7 +505,7 @@
             document.getElementById('ownerBigAvatar').innerHTML = renderAvatarHTML(o);
             document.getElementById('ownerBioDisplay').innerText = o.bio;
             document.getElementById('ownerActiveSkinLabel').innerText = "Charakter: " + getEquippedGameSkin().name;
-            const isEdin = currentUser && (currentUser.isOwner || currentUser.name.toLowerCase() === "og edin yt");
+            const isEdin = currentUser && (currentUser.isOwner || currentUser.name.trim().toLowerCase() === "og edin yt");
             document.getElementById('ownerEditControls').style.display = isEdin ? 'block' : 'none';
             if (isEdin) document.getElementById('ownerBioInput').value = o.bio;
         }
@@ -404,7 +519,7 @@
             const name = document.getElementById('giftTargetName').value.trim(), type = document.getElementById('giftTypeSelect').value;
             const fb = document.getElementById('giftFeedback');
             if (!name) { fb.innerText = "Bitte Namen eingeben!"; return; }
-            let t = usersDB.find(u => u.name.toLowerCase() === name.toLowerCase());
+            let t = usersDB.find(u => u.name.trim().toLowerCase() === name.toLowerCase());
             if (!t) {
                 let g = JSON.parse(localStorage.getItem('mg_pending_gifts') || '{}');
                 if (!g[name.toLowerCase()]) g[name.toLowerCase()] = [];
@@ -421,13 +536,13 @@
             if (type === 'pass_ultra') u.passLevel = 2;
         }
         function checkPendingGifts() {
-            let g = JSON.parse(localStorage.getItem('mg_pending_gifts') || '{}'), k = currentUser.name.toLowerCase();
+            let g = JSON.parse(localStorage.getItem('mg_pending_gifts') || '{}'), k = currentUser.name.trim().toLowerCase();
             if (g[k] && g[k].length) { g[k].forEach(x => applyGift(currentUser, x)); delete g[k]; localStorage.setItem('mg_pending_gifts', JSON.stringify(g)); saveDB(); alert("🎁 OG edin YT hat dir ein Geschenk geschickt!"); }
         }
 
         function updateUI() {
             if (!currentUser) return;
-            const isEdin = currentUser.isOwner || currentUser.name.toLowerCase() === "og edin yt";
+            const isEdin = currentUser.isOwner || currentUser.name.trim().toLowerCase() === "og edin yt";
             const badge = isEdin ? `<span class="owner-tag">OWNER</span>` : '';
             document.getElementById('userTag').innerHTML = `${currentUser.avatar} ${currentUser.name} ${badge}`;
             document.getElementById('profNameDisplay').innerHTML = `${currentUser.name} ${badge}`;
