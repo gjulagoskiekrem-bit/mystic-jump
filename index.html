@@ -2,22 +2,19 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Mystic Games Studio | Official Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root { --bg-dark:#070510; --sidebar-bg:#0f0a21; --card-bg:#181136; --accent:#a855f7; --gold:#fbbf24; --text:#f8fafc; --text-dim:#94a3b8; --border:rgba(168,85,247,0.25); }
-        * { box-sizing:border-box; margin:0; padding:0; font-family:'Fredoka',sans-serif; }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Fredoka',sans-serif; -webkit-tap-highlight-color:transparent; }
         body { background:var(--bg-dark); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
         
         /* LOGIN / REGISTRIERUNG OVERLAY */
-        #authOverlay { position:fixed; inset:0; background:rgba(7,5,16,0.96); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(8px); }
-        #authOverlay.hidden { display:none; }
-        .auth-box { background:var(--card-bg); border:2px solid var(--accent); border-radius:24px; padding:28px; width:100%; max-width:410px; text-align:center; box-shadow:0 0 35px rgba(168,85,247,0.3); }
-        .auth-tabs { display:flex; gap:10px; margin:16px 0; }
-        .auth-tab { flex:1; padding:11px; border-radius:12px; background:#070510; color:var(--text-dim); cursor:pointer; font-weight:700; border:1px solid var(--border); transition:0.2s; }
-        .auth-tab.active { background:var(--accent); color:white; border-color:var(--accent); }
-        .auth-switch-link { margin-top:14px; font-size:13px; color:var(--gold); cursor:pointer; font-weight:700; text-decoration:underline; display:block; }
+        #authOverlay { position:fixed; inset:0; background:rgba(7,5,16,0.97); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; }
+        #authOverlay.hidden { display:none !important; }
+        .auth-box { background:var(--card-bg); border:2px solid var(--accent); border-radius:24px; padding:26px; width:100%; max-width:410px; text-align:center; box-shadow:0 0 35px rgba(168,85,247,0.35); }
+        .auth-btn-group { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
 
         /* SIDEBAR & LAYOUT */
         .sidebar { width:240px; background:var(--sidebar-bg); border-right:1px solid var(--border); padding:20px 12px; display:flex; flex-direction:column; position:fixed; height:100vh; z-index:100; }
@@ -34,4 +31,166 @@
         .players-pill { background:rgba(34,197,94,0.15); border:1px solid #22c55e; padding:7px 14px; border-radius:50px; font-weight:700; color:#4ade80; font-size:13px; cursor:pointer; }
         .coin-pill { background:var(--card-bg); border:1px solid var(--gold); padding:7px 15px; border-radius:50px; font-weight:700; color:var(--gold); font-size:14px; }
         .owner-corner-btn { background:linear-gradient(45deg,#b91c1c,#f59e0b); color:white; border:2px solid #fde047; padding:7px 14px; border-radius:50px; font-weight:700; font-size:13px; cursor:pointer; }
-        .owner-tag { background:linear-gradient(4
+        .owner-tag { background:linear-gradient(45deg,#b91c1c,#f59e0b); color:white; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700; margin-left:5px; }
+        .section { display:none; }
+        .section.active { display:block; }
+        .games-grid, .shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; }
+        .game-card, .shop-card { background:var(--card-bg); border-radius:20px; border:1px solid var(--border); overflow:hidden; }
+        .shop-card { padding:22px; text-align:center; position:relative; }
+        .shop-card.featured { border:2px solid var(--gold); }
+        .game-thumb { height:150px; background:linear-gradient(45deg,#2e1065,#581c87); display:flex; align-items:center; justify-content:center; font-size:50px; position:relative; }
+        .game-badge { position:absolute; top:12px; right:12px; background:var(--gold); color:black; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:700; }
+        .game-info { padding:18px; }
+        .avatar-frame { width:95px; height:95px; border-radius:20px; background:#070510; border:3px solid var(--accent); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+        .avatar-frame img { width:100%; height:100%; object-fit:cover; }
+        .skin-pixel-preview { width:50px; height:56px; position:relative; border-radius:6px; }
+        .skin-pixel-visor { width:26px; height:11px; position:absolute; top:13px; right:5px; border-radius:2px; }
+        .skin-pixel-feet { position:absolute; bottom:-5px; left:7px; width:11px; height:5px; background:#111; box-shadow:22px 0 0 #111; }
+        .photo-btn-row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+        .btn-small { padding:9px 12px; font-size:12px; border-radius:9px; border:1px solid var(--border); background:#070510; color:white; cursor:pointer; font-weight:600; }
+        
+        /* BUTTONS & INPUTS */
+        .btn { padding:13px 18px; border-radius:12px; border:none; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; width:100%; touch-action:manipulation; }
+        .btn:active { transform:scale(0.97); }
+        .btn-primary { background:var(--accent); color:white; }
+        .btn-gold { background:var(--gold); color:black; }
+        .btn-green { background:#22c55e; color:white; }
+        .btn-danger { background:#ef4444; color:white; }
+        input, select, textarea { background:#070510; border:1px solid var(--border); padding:13px; border-radius:12px; color:white; width:100%; margin-bottom:10px; outline:none; font-size:16px; }
+        textarea { min-height:80px; }
+        .avatar-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:10px 0; }
+        .av-opt { font-size:20px; background:#070510; padding:7px; border-radius:9px; text-align:center; cursor:pointer; border:2px solid transparent; }
+        .av-opt.selected { border-color:var(--accent); }
+        table { width:100%; border-collapse:collapse; margin-top:12px; }
+        th, td { padding:10px; text-align:left; border-bottom:1px solid var(--border); }
+        @media (max-width:768px) { .sidebar { width:65px; padding:15px 8px; } .logo span, .nav-item span, .creator-badge { display:none; } .main-content { margin-left:65px; padding:18px; } }
+    </style>
+</head>
+<body>
+    <!-- LOGIN / REGISTRIERUNG (BEIDE BUTTONS FREI SICHTBAR) -->
+    <div id="authOverlay">
+        <div class="auth-box">
+            <div style="font-size:38px;margin-bottom:6px;">🔮</div>
+            <h2>Mystic Studio</h2>
+            <p style="color:var(--text-dim);font-size:13px;margin:4px 0 16px;">Gib deinen Namen und dein Passwort ein:</p>
+            
+            <input type="text" id="authName" placeholder="Spielername (z.B. OG edin YT)" autocomplete="off">
+            <input type="password" id="authPass" placeholder="Passwort" autocomplete="off">
+            <p id="authError" style="color:#ef4444;font-size:13px;margin-bottom:10px;font-weight:700;display:none;"></p>
+            
+            <div class="auth-btn-group">
+                <button type="button" class="btn btn-green" onclick="doRegister()">✨ Neu hier: Konto erstellen</button>
+                <button type="button" class="btn btn-gold" onclick="doLogin()">🔑 Anmelden (Ich habe einen Account)</button>
+            </div>
+            
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+                <button type="button" class="btn-small" style="width:100%;" onclick="importAccountCode()">📲 Konto-Code von anderem Handy einfügen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo">🔮 <span>MYSTIC STUDIO</span></div>
+        <div class="nav-item active" onclick="showTab('games',this)">🎮 <span>Spiele</span></div>
+        <div class="nav-item" onclick="showTab('profile',this)">👤 <span>Mein Profil</span></div>
+        <div class="nav-item" onclick="showTab('ownerProfileView',this)">👑 <span>Owner Profil</span></div>
+        <div class="nav-item" onclick="showTab('leaderboard',this)">🏆 <span>Spieler & Rangliste</span></div>
+        <div class="nav-item" onclick="showTab('shop',this)">🛒 <span>Münz-Shop</span></div>
+        <div id="navOwnerPanel" class="nav-item nav-owner" style="display:none;" onclick="showTab('ownerPanel',this)">🎁 <span>Geschenke senden</span></div>
+        <div class="creator-badge" onclick="openOwnerPage()">Erstellt von <strong>OG edin YT</strong> 👑</div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div><h1 id="pageTitle">Spiele</h1><p style="color:var(--text-dim);font-size:13px;">100% Kostenlos • Von OG edin YT</p></div>
+            <div class="currency-bar">
+                <button type="button" class="owner-corner-btn" onclick="openOwnerPage()">👑 Owner: OG edin YT</button>
+                <button type="button" class="players-pill" onclick="openLeaderboardPage()">👥 <span id="realPlayerCount">1</span> Spieler</button>
+                <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
+                <div id="userTag" onclick="openMyProfile()" style="background:var(--card-bg);padding:7px 14px;border-radius:12px;font-weight:700;cursor:pointer;">🚀 Gast</div>
+            </div>
+        </div>
+
+        <div id="games" class="section active">
+            <div style="background:rgba(168,85,247,0.12);border:1px solid var(--border);padding:12px 18px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <span style="font-size:13px;">⏱️ Je länger du spielst, desto mehr 🪙 Münzen & ⭐ XP sammelst du automatisch!</span>
+                <span id="playtimeDisplay" style="color:var(--gold);font-weight:700;font-size:13px;">Spielzeit: 0 Min.</span>
+            </div>
+            <div class="games-grid">
+                <div class="game-card">
+                    <div class="game-thumb">🚀 <span class="game-badge">V65 KOSTENLOS</span></div>
+                    <div class="game-info">
+                        <h3>Mystic Jump V65</h3>
+                        <p style="color:var(--text-dim);font-size:13px;margin:8px 0 14px;">Springe nach oben, weiche Monstern aus und nutze Spezial-Fähigkeiten!</p>
+                        <button type="button" class="btn btn-primary" onclick="playMysticJump()">▶ Jetzt Spielen</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ownerProfileView" class="section">
+            <div style="background:var(--card-bg);padding:25px;border-radius:22px;border:2px solid var(--gold);max-width:600px;">
+                <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;">
+                    <div id="ownerBigAvatar" class="avatar-frame" style="border-color:var(--gold);font-size:50px;">👑</div>
+                    <div>
+                        <h2 style="font-size:24px;">OG edin YT <span class="owner-tag">OWNER</span></h2>
+                        <p style="color:var(--gold);font-weight:700;margin-top:4px;">Ersteller von Mystic Jump V65</p>
+                        <p id="ownerActiveSkinLabel" style="color:var(--text-dim);font-size:13px;">Charakter: Ritter</p>
+                    </div>
+                </div>
+                <div style="background:#070510;padding:15px;border-radius:14px;border:1px solid var(--border);margin-bottom:18px;">
+                    <h4 style="color:var(--gold);margin-bottom:6px;">📝 Über OG edin YT:</h4>
+                    <p id="ownerBioDisplay" style="line-height:1.5;font-size:14px;"></p>
+                </div>
+                <div id="ownerEditControls" style="display:none;border-top:1px solid var(--border);padding-top:16px;">
+                    <div class="photo-btn-row">
+                        <button type="button" class="btn-small" onclick="document.getElementById('ownerCamInput').click()">📸 Foto machen</button>
+                        <button type="button" class="btn-small" onclick="document.getElementById('ownerFileInput').click()">🖼️ Bild wählen</button>
+                        <button type="button" class="btn-small" onclick="useGameCharacter('owner')">🎮 Spiel-Charakter</button>
+                    </div>
+                    <input type="file" id="ownerCamInput" accept="image/*" capture="user" style="display:none" onchange="handlePhotoUpload(event,'owner')">
+                    <input type="file" id="ownerFileInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event,'owner')">
+                    <textarea id="ownerBioInput" placeholder="Beschreibung über dich..."></textarea>
+                    <button type="button" class="btn btn-gold" onclick="saveOwnerProfile()">💾 Speichern</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile" class="section">
+            <div style="background:var(--card-bg);padding:25px;border-radius:20px;border:1px solid var(--border);max-width:550px;">
+                <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;">
+                    <div id="profAvDisplay" class="avatar-frame" style="font-size:46px;">🚀</div>
+                    <div>
+                        <h2 id="profNameDisplay">Spieler</h2>
+                        <p id="profIDDisplay" style="color:var(--accent);font-weight:700;">ID: #MG-0001</p>
+                        <p id="profPassDisplay" style="color:var(--gold);font-size:13px;font-weight:700;">Standard Pass</p>
+                        <p id="profSkinDisplay" style="color:var(--text-dim);font-size:12px;">Skin: Ritter</p>
+                    </div>
+                </div>
+                <div class="photo-btn-row">
+                    <button type="button" class="btn-small" onclick="document.getElementById('userCamInput').click()">📸 Foto machen</button>
+                    <button type="button" class="btn-small" onclick="document.getElementById('userFileInput').click()">🖼️ Bild wählen</button>
+                    <button type="button" class="btn-small" onclick="useGameCharacter('user')">🎮 Mein Spiel-Skin</button>
+                </div>
+                <input type="file" id="userCamInput" accept="image/*" capture="user" style="display:none" onchange="handlePhotoUpload(event,'user')">
+                <input type="file" id="userFileInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event,'user')">
+                <div class="avatar-grid">
+                    <div class="av-opt selected" onclick="selectAv('🚀',this)">🚀</div>
+                    <div class="av-opt" onclick="selectAv('👑',this)">👑</div>
+                    <div class="av-opt" onclick="selectAv('🧙‍♂️',this)">🧙‍♂️</div>
+                    <div class="av-opt" onclick="selectAv('👾',this)">👾</div>
+                    <div class="av-opt" onclick="selectAv('🦊',this)">🦊</div>
+                    <div class="av-opt" onclick="selectAv('🐉',this)">🐉</div>
+                </div>
+                <textarea id="userBioInput" placeholder="Über mich..."></textarea>
+                <button type="button" class="btn btn-primary" onclick="saveProfile()" style="margin-bottom:10px;">💾 Speichern</button>
+                <button type="button" class="btn btn-gold" onclick="exportAccountCode()" style="margin-bottom:10px;">📲 Konto-Code für anderes Handy kopieren</button>
+                <button type="button" class="btn btn-danger" onclick="logoutAccount()">Abmelden / Konto wechseln</button>
+            </div>
+        </div>
+
+        <div id="ownerPanel" class="section">
+            <div style="background:var(--card-bg);padding:25px;border-radius:20px;border:2px solid var(--gold);max-width:550px;">
+                <h2 style="color:var(--gold);margin-bottom:12px;">🎁 Geschenke senden (OG edin YT)</h2>
+                <select id="giftPlayerSelect" onchange="document.getElementById('giftTargetName').value=this.value"><option value="">-- Spieler wählen --</option></select>
+                <input type="text" id="giftTarget
