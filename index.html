@@ -9,12 +9,17 @@
         :root { --bg-dark:#070510; --sidebar-bg:#0f0a21; --card-bg:#181136; --accent:#a855f7; --gold:#fbbf24; --text:#f8fafc; --text-dim:#94a3b8; --border:rgba(168,85,247,0.25); }
         * { box-sizing:border-box; margin:0; padding:0; font-family:'Fredoka',sans-serif; }
         body { background:var(--bg-dark); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
-        #authOverlay { position:fixed; inset:0; background:rgba(7,5,16,0.95); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(8px); }
+        
+        /* LOGIN / REGISTRIERUNG OVERLAY */
+        #authOverlay { position:fixed; inset:0; background:rgba(7,5,16,0.96); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(8px); }
         #authOverlay.hidden { display:none; }
-        .auth-box { background:var(--card-bg); border:2px solid var(--accent); border-radius:24px; padding:30px; width:100%; max-width:400px; text-align:center; }
-        .auth-tabs { display:flex; gap:10px; margin:18px 0; }
-        .auth-tab { flex:1; padding:10px; border-radius:10px; background:#070510; color:var(--text-dim); cursor:pointer; font-weight:700; border:1px solid var(--border); }
-        .auth-tab.active { background:var(--accent); color:white; }
+        .auth-box { background:var(--card-bg); border:2px solid var(--accent); border-radius:24px; padding:28px; width:100%; max-width:410px; text-align:center; box-shadow:0 0 35px rgba(168,85,247,0.3); }
+        .auth-tabs { display:flex; gap:10px; margin:16px 0; }
+        .auth-tab { flex:1; padding:11px; border-radius:12px; background:#070510; color:var(--text-dim); cursor:pointer; font-weight:700; border:1px solid var(--border); transition:0.2s; }
+        .auth-tab.active { background:var(--accent); color:white; border-color:var(--accent); }
+        .auth-switch-link { margin-top:14px; font-size:13px; color:var(--gold); cursor:pointer; font-weight:700; text-decoration:underline; display:block; }
+
+        /* SIDEBAR & LAYOUT */
         .sidebar { width:240px; background:var(--sidebar-bg); border-right:1px solid var(--border); padding:20px 12px; display:flex; flex-direction:column; position:fixed; height:100vh; z-index:100; }
         .logo { font-size:19px; font-weight:700; color:var(--accent); margin-bottom:25px; padding-left:10px; }
         .nav-item { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:12px; color:var(--text-dim); font-weight:600; margin-bottom:5px; cursor:pointer; }
@@ -29,96 +34,4 @@
         .players-pill { background:rgba(34,197,94,0.15); border:1px solid #22c55e; padding:7px 14px; border-radius:50px; font-weight:700; color:#4ade80; font-size:13px; cursor:pointer; }
         .coin-pill { background:var(--card-bg); border:1px solid var(--gold); padding:7px 15px; border-radius:50px; font-weight:700; color:var(--gold); font-size:14px; }
         .owner-corner-btn { background:linear-gradient(45deg,#b91c1c,#f59e0b); color:white; border:2px solid #fde047; padding:7px 14px; border-radius:50px; font-weight:700; font-size:13px; cursor:pointer; }
-        .owner-tag { background:linear-gradient(45deg,#b91c1c,#f59e0b); color:white; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700; margin-left:5px; }
-        .section { display:none; }
-        .section.active { display:block; }
-        .games-grid, .shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; }
-        .game-card, .shop-card { background:var(--card-bg); border-radius:20px; border:1px solid var(--border); overflow:hidden; }
-        .shop-card { padding:22px; text-align:center; position:relative; }
-        .shop-card.featured { border:2px solid var(--gold); }
-        .game-thumb { height:150px; background:linear-gradient(45deg,#2e1065,#581c87); display:flex; align-items:center; justify-content:center; font-size:50px; position:relative; }
-        .game-badge { position:absolute; top:12px; right:12px; background:var(--gold); color:black; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-        .game-info { padding:18px; }
-        .avatar-frame { width:95px; height:95px; border-radius:20px; background:#070510; border:3px solid var(--accent); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
-        .avatar-frame img { width:100%; height:100%; object-fit:cover; }
-        .skin-pixel-preview { width:50px; height:56px; position:relative; border-radius:6px; }
-        .skin-pixel-visor { width:26px; height:11px; position:absolute; top:13px; right:5px; border-radius:2px; }
-        .skin-pixel-feet { position:absolute; bottom:-5px; left:7px; width:11px; height:5px; background:#111; box-shadow:22px 0 0 #111; }
-        .photo-btn-row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
-        .btn-small { padding:8px 12px; font-size:12px; border-radius:9px; border:1px solid var(--border); background:#070510; color:white; cursor:pointer; font-weight:600; }
-        .btn { padding:11px 18px; border-radius:10px; border:none; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:14px; }
-        .btn-primary { background:var(--accent); color:white; width:100%; }
-        .btn-gold { background:var(--gold); color:black; }
-        .btn-danger { background:#ef4444; color:white; }
-        input, select, textarea { background:#070510; border:1px solid var(--border); padding:11px; border-radius:10px; color:white; width:100%; margin-bottom:10px; outline:none; font-size:14px; }
-        textarea { min-height:80px; }
-        .avatar-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:10px 0; }
-        .av-opt { font-size:20px; background:#070510; padding:7px; border-radius:9px; text-align:center; cursor:pointer; border:2px solid transparent; }
-        .av-opt.selected { border-color:var(--accent); }
-        table { width:100%; border-collapse:collapse; margin-top:12px; }
-        th, td { padding:10px; text-align:left; border-bottom:1px solid var(--border); }
-        @media (max-width:768px) { .sidebar { width:65px; padding:15px 8px; } .logo span, .nav-item span, .creator-badge { display:none; } .main-content { margin-left:65px; padding:18px; } }
-    </style>
-</head>
-<body>
-    <div id="authOverlay">
-        <div class="auth-box">
-            <div style="font-size:38px;margin-bottom:8px;">🔮</div>
-            <h2>Mystic Studio</h2>
-            <p style="color:var(--text-dim);font-size:13px;margin-top:4px;">100% kostenlos! Erstelle einen Namen für deine Münzen & Skins.</p>
-            <div class="auth-tabs">
-                <div id="tabReg" class="auth-tab active" onclick="switchAuthMode('register')">Neu hier</div>
-                <div id="tabLog" class="auth-tab" onclick="switchAuthMode('login')">Anmelden</div>
-            </div>
-            <input type="text" id="authName" placeholder="Dein Spielername">
-            <input type="password" id="authPass" placeholder="Passwort">
-            <p id="authError" style="color:#ef4444;font-size:12px;margin-bottom:8px;display:none;"></p>
-            <button id="authSubmitBtn" class="btn btn-primary" onclick="handleAuth()">Starten</button>
-        </div>
-    </div>
-
-    <div class="sidebar">
-        <div class="logo">🔮 <span>MYSTIC STUDIO</span></div>
-        <div class="nav-item active" onclick="showTab('games',this)">🎮 <span>Spiele</span></div>
-        <div class="nav-item" onclick="showTab('profile',this)">👤 <span>Mein Profil</span></div>
-        <div class="nav-item" onclick="showTab('ownerProfileView',this)">👑 <span>Owner Profil</span></div>
-        <div class="nav-item" onclick="showTab('leaderboard',this)">🏆 <span>Spieler & Rangliste</span></div>
-        <div class="nav-item" onclick="showTab('shop',this)">🛒 <span>Münz-Shop</span></div>
-        <div id="navOwnerPanel" class="nav-item nav-owner" style="display:none;" onclick="showTab('ownerPanel',this)">🎁 <span>Geschenke senden</span></div>
-        <div class="creator-badge" onclick="openOwnerPage()">Erstellt von <strong>OG edin YT</strong> 👑</div>
-    </div>
-
-    <div class="main-content">
-        <div class="top-bar">
-            <div><h1 id="pageTitle">Spiele</h1><p style="color:var(--text-dim);font-size:13px;">100% Kostenlos • Von OG edin YT</p></div>
-            <div class="currency-bar">
-                <button class="owner-corner-btn" onclick="openOwnerPage()">👑 Owner: OG edin YT</button>
-                <button class="players-pill" onclick="openLeaderboardPage()">👥 <span id="realPlayerCount">1</span> Spieler</button>
-                <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
-                <div id="userTag" onclick="openMyProfile()" style="background:var(--card-bg);padding:7px 14px;border-radius:12px;font-weight:700;cursor:pointer;">🚀 Gast</div>
-            </div>
-        </div>
-
-        <div id="games" class="section active">
-            <div style="background:rgba(168,85,247,0.12);border:1px solid var(--border);padding:12px 18px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:13px;">⏱️ Je länger du spielst, desto mehr 🪙 Münzen & ⭐ XP sammelst du automatisch!</span>
-                <span id="playtimeDisplay" style="color:var(--gold);font-weight:700;font-size:13px;">Spielzeit: 0 Min.</span>
-            </div>
-            <div class="games-grid">
-                <div class="game-card">
-                    <div class="game-thumb">🚀 <span class="game-badge">V65 KOSTENLOS</span></div>
-                    <div class="game-info">
-                        <h3>Mystic Jump V65</h3>
-                        <p style="color:var(--text-dim);font-size:13px;margin:8px 0 14px;">Springe nach oben, weiche Monstern aus und schalte Skins frei!</p>
-                        <button class="btn btn-primary" onclick="playMysticJump()">▶ Jetzt Spielen</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="ownerProfileView" class="section">
-            <div style="background:var(--card-bg);padding:25px;border-radius:22px;border:2px solid var(--gold);max-width:600px;">
-                <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;">
-                    <div id="ownerBigAvatar" class="avatar-frame" style="border-color:var(--gold);font-size:50px;">👑</div>
-                    <div>
-                        <h2 style="
+        .owner-tag { background:linear-gradient(4
