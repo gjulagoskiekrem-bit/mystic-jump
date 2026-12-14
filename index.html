@@ -15,6 +15,9 @@
         .qr-frame { background: white; padding: 14px; border-radius: 18px; display: inline-block; margin: 14px 0; border: 4px solid #fbbf24; }
         .qr-frame img { display: block; width: 200px; height: 200px; }
 
+        /* GESCHENK-POPUP BANNER */
+        .gift-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, #15803d, #22c55e); border: 2px solid #fde047; color: white; padding: 16px 22px; border-radius: 16px; z-index: 10000; font-weight: 800; font-size: 15px; box-shadow: 0 10px 35px rgba(0,0,0,0.7); text-align: center; max-width: 92%; display: none; }
+
         .global-broadcast { background: linear-gradient(90deg, #991b1b, #d97706, #991b1b); border: 2px solid #fde047; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; box-shadow: 0 0 25px rgba(251, 191, 36, 0.35); }
         .broadcast-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #fef08a; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
         .broadcast-msg { font-size: 16px; font-weight: 700; color: #ffffff; }
@@ -76,6 +79,9 @@
     </style>
 </head>
 <body>
+    <!-- LIVE GESCHENK-BENACHRICHTIGUNG -->
+    <div id="giftToastBanner" class="gift-toast"></div>
+
     <!-- 1. LOGIN / REGISTRIERUNG -->
     <div id="authOverlay" class="modal-overlay">
         <div class="auth-box">
@@ -218,9 +224,9 @@
 
                 <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #22c55e;margin-bottom:20px;">
                     <h3 style="color:#4ade80;margin-bottom:6px;">🎁 Alles schenken (Website & Mystic Jump)</h3>
-                    <p style="color:#cbd5e1;font-size:13px;margin-bottom:14px;">Wähle einen Spieler (oder deinen eigenen Namen) und schenke ihm Website-Coins, Gamepässe, Tauben oder seltene Mystic-Jump-Skins:</p>
+                    <p style="color:#cbd5e1;font-size:13px;margin-bottom:14px;">Gleicher Browser = sofortige Live-Nachricht! Zweites Gerät = Geschenk-Code kopieren & im Profil einlösen:</p>
                     <select id="giftPlayerSelect" onchange="document.getElementById('giftTargetName').value=this.value"><option value="">-- Spieler auswählen --</option></select>
-                    <input type="text" id="giftTargetName" placeholder="Empfänger-Name (z.B. Dennis, Aras oder dein Name)...">
+                    <input type="text" id="giftTargetName" placeholder="Empfänger-Name (z.B. Dennis, Aras oder dein anderer Account)...">
                     <select id="giftTypeSelect">
                         <optgroup label="🕊️ Mystic Jump: Tauben-Begleiter">
                             <option value="mj_dove_white">🕊️ Weiße Friedens-Taube (Sammelt Diamanten)</option>
@@ -254,6 +260,10 @@
                     </select>
                     <button type="button" class="btn btn-green" onclick="sendUniversalGift()">🎁 Geschenk jetzt vergeben</button>
                     <p id="giftFeedback" style="color:#4ade80;font-size:13px;margin-top:10px;font-weight:700;"></p>
+                    <div id="giftCodeBox" style="display:none;margin-top:10px;background:#120b29;border:1px solid #fbbf24;padding:12px;border-radius:12px;">
+                        <p style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">Falls der andere Account auf einem <strong>zweiten Gerät/Browser</strong> ist, kopiere diesen Code:</p>
+                        <input type="text" id="generatedGiftCodeOutput" readonly style="margin-bottom:0;color:#fbbf24;font-weight:800;text-align:center;">
+                    </div>
                 </div>
 
                 <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #f59e0b;">
@@ -299,6 +309,16 @@
                     <div class="av-opt" onclick="selectAv('🐉',this)">🐉</div>
                 </div>
                 <textarea id="userBioInput" placeholder="Über mich..."></textarea>
+
+                <!-- GESCHENK-CODE EINLÖSEN (FÜR ZWEITES GERÄT) -->
+                <div style="background:#120b29;padding:12px;border-radius:12px;border:1px solid rgba(34,197,94,0.4);margin-bottom:10px;">
+                    <p style="font-size:12px;color:#4ade80;font-weight:700;margin-bottom:6px;">🎁 Geschenk-Code vom Owner einlösen:</p>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" id="redeemGiftCodeInput" placeholder="Code einfügen..." style="margin-bottom:0;">
+                        <button type="button" class="btn btn-green" style="width:auto;" onclick="redeemGiftCode()">Einlösen</button>
+                    </div>
+                </div>
+
                 <button type="button" class="btn btn-primary" onclick="saveProfile()" style="margin-bottom:10px;">💾 Speichern</button>
                 <button type="button" class="btn btn-gold" onclick="showMyAccountQR()" style="margin-bottom:10px;">📱 Mein Account-QR-Code</button>
                 <button type="button" id="claimOwnerBtn" class="btn btn-gold" onclick="claimOwnerWithMasterPass()" style="margin-bottom:10px;">🔐 Owner-Rechte freischalten (Nur mit Passwort)</button>
@@ -348,8 +368,18 @@
         try { usersDB = JSON.parse(localStorage.getItem('mg_users_db')) || []; } catch(e) { usersDB = []; }
         let currentUser = null, selectedAvatar = "🚀", activeChallengeSeed = 0;
 
+        function reloadDB() {
+            try { usersDB = JSON.parse(localStorage.getItem('mg_users_db')) || []; } catch(e) {}
+        }
         function saveDB() { try { localStorage.setItem('mg_users_db', JSON.stringify(usersDB)); } catch(e) {} }
         function isUserOwner(u) { return Boolean(u && u.isOwner === true && u.ownerVerified === true); }
+
+        function showGiftToast(text) {
+            const toast = document.getElementById('giftToastBanner');
+            toast.innerHTML = text;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 6500);
+        }
 
         function getEquippedGameSkin() {
             try {
@@ -373,6 +403,7 @@
         }
 
         function doRegister() {
+            reloadDB();
             const n = document.getElementById('authName').value.trim();
             const p = document.getElementById('authPass').value.trim();
             if (!n || !p) { showAuthError("Bitte gib Name und Passwort ein!"); return; }
@@ -396,11 +427,11 @@
         }
 
         function doLogin() {
+            reloadDB();
             const n = document.getElementById('authName').value.trim();
             const p = document.getElementById('authPass').value.trim();
             if (!n || !p) { showAuthError("Bitte gib deinen Namen und dein Passwort ein!"); return; }
 
-            // 1. Suche existierenden Account in diesem Browser
             const u = usersDB.find(x => x.name.trim().toLowerCase() === n.toLowerCase());
             if (!u) {
                 showAuthError("Konto auf diesem Gerät noch nicht gefunden! Tippe auf 'Neu hier: Konto erstellen' (oder melde dich per QR-Code an).");
@@ -426,7 +457,7 @@
                 saveDB();
                 loginSuccess(currentUser);
                 openOwnerPage();
-                alert("👑 Owner-Rechte bestätigt! Dein Owner-Panel ist jetzt unter 'Owner Profil & Panel' freigeschaltet!");
+                showGiftToast("👑 Owner-Rechte bestätigt! Dein Owner-Panel ist freigeschaltet!");
             } else {
                 alert("❌ Falsches Owner-Passwort!");
             }
@@ -444,7 +475,7 @@
             };
             localStorage.setItem('mg_global_broadcast', JSON.stringify(data));
             renderBroadcast();
-            alert("📢 Deine Nachricht ist jetzt oben auf der Website UND im Spiel live!");
+            showGiftToast("📢 Nachricht live veröffentlicht!");
         }
         function clearOwnerBroadcast() {
             if (!isUserOwner(currentUser)) return;
@@ -550,7 +581,7 @@
             document.getElementById('authError').style.display = 'none';
             document.getElementById('authOverlay').classList.add('hidden');
             document.getElementById('claimOwnerBtn').style.display = ownerFlag ? 'none' : 'flex';
-            checkPendingWebsiteGifts();
+            checkAllIncomingGifts();
             updateUI();
         }
         function logoutAccount() {
@@ -561,7 +592,6 @@
         }
 
         window.addEventListener('DOMContentLoaded', function() {
-            // Enter-Taste zum Anmelden erlauben
             document.getElementById('authPass').addEventListener('keydown', function(e) {
                 if (e.key === 'Enter') doLogin();
             });
@@ -591,6 +621,10 @@
             updateSaturdayEventTimer();
             setInterval(updateSaturdayEventTimer, 1000);
             setInterval(renderBroadcast, 4000);
+            // Live-Check alle 3 Sekunden auf neue Geschenke (auch wenn 2 Tabs offen sind)
+            setInterval(() => {
+                if (currentUser) checkAllIncomingGifts();
+            }, 3000);
             renderOwnerProfileSection();
 
             setInterval(() => {
@@ -646,75 +680,117 @@
             saveDB(); updateUI(); alert("Owner-Profil gespeichert!");
         }
 
+        function applyIngameItemToLocalSave(cleanItem) {
+            let gs = JSON.parse(localStorage.getItem('mysticJumpV65') || '{"coins":200,"highScore":0,"equippedSkin":"knight","ownedSkins":["knight"],"equippedDove":"none","ownedDoves":["none"],"ownedAbilities":[]}');
+            if (!gs.ownedDoves) gs.ownedDoves = ["none"];
+            if (cleanItem.startsWith('dove_')) {
+                const d = cleanItem.replace('dove_', '');
+                if (!gs.ownedDoves.includes(d)) gs.ownedDoves.push(d);
+                gs.equippedDove = d;
+            } else if (cleanItem.startsWith('skin_')) {
+                const s = cleanItem.replace('skin_', '');
+                if (!gs.ownedSkins.includes(s)) gs.ownedSkins.push(s);
+                gs.equippedSkin = s;
+            } else if (cleanItem === 'ab_all') {
+                ['ice', 'fire', 'shield'].forEach(a => { if (!gs.ownedAbilities.includes(a)) gs.ownedAbilities.push(a); });
+            } else if (cleanItem.startsWith('gems_')) {
+                gs.coins += parseInt(cleanItem.replace('gems_', ''), 10);
+            }
+            localStorage.setItem('mysticJumpV65', JSON.stringify(gs));
+        }
+
+        // UNIVERSELLES GESCHENK-SYSTEM (GLEICHER BROWSER + CODE FÜR ZWEITES GERÄT)
         function sendUniversalGift() {
             if (!isUserOwner(currentUser)) return;
             const name = document.getElementById('giftTargetName').value.trim();
             const type = document.getElementById('giftTypeSelect').value;
+            const label = document.getElementById('giftTypeSelect').selectedOptions[0].text;
             const fb = document.getElementById('giftFeedback');
             if (!name) { fb.innerText = "Bitte einen Empfänger-Namen eingeben!"; return; }
 
-            if (type.startsWith('mj_')) {
-                const cleanItem = type.replace('mj_', '');
-                if (name.toLowerCase() === currentUser.name.trim().toLowerCase()) {
-                    let gs = JSON.parse(localStorage.getItem('mysticJumpV65') || '{"coins":200,"highScore":0,"equippedSkin":"knight","ownedSkins":["knight"],"equippedDove":"none","ownedDoves":["none"],"ownedAbilities":[]}');
-                    if (!gs.ownedDoves) gs.ownedDoves = ["none"];
-                    if (cleanItem.startsWith('dove_')) {
-                        const d = cleanItem.replace('dove_', '');
-                        if (!gs.ownedDoves.includes(d)) gs.ownedDoves.push(d);
-                        gs.equippedDove = d;
-                    } else if (cleanItem.startsWith('skin_')) {
-                        const s = cleanItem.replace('skin_', '');
-                        if (!gs.ownedSkins.includes(s)) gs.ownedSkins.push(s);
-                        gs.equippedSkin = s;
-                    } else if (cleanItem === 'ab_all') {
-                        ['ice', 'fire', 'shield'].forEach(a => { if (!gs.ownedAbilities.includes(a)) gs.ownedAbilities.push(a); });
-                    } else if (cleanItem.startsWith('gems_')) {
-                        gs.coins += parseInt(cleanItem.replace('gems_', ''), 10);
-                    }
-                    localStorage.setItem('mysticJumpV65', JSON.stringify(gs));
-                    fb.innerText = `✅ Mystic-Jump Geschenk direkt für deinen Account (${currentUser.name}) aktiviert!`;
-                } else {
-                    let pending = JSON.parse(localStorage.getItem('mg_ingame_gifts') || '{}');
-                    if (!pending[name.toLowerCase()]) pending[name.toLowerCase()] = [];
-                    pending[name.toLowerCase()].push(cleanItem);
-                    localStorage.setItem('mg_ingame_gifts', JSON.stringify(pending));
-                    fb.innerText = `🎁 Mystic-Jump Geschenk für "${name}" hinterlegt!`;
+            // Erzeuge zusätzlich einen einlösbaren Geschenk-Code für andere Geräte
+            const codeToken = "GIFT-" + btoa(encodeURIComponent(JSON.stringify({ to: name.toLowerCase(), type: type, label: label })));
+            document.getElementById('giftCodeBox').style.display = 'block';
+            document.getElementById('generatedGiftCodeOutput').value = codeToken;
+
+            const key = name.toLowerCase();
+            // In Warteschlange legen, damit der Empfänger beim Wechsel auf seinen Account eine Nachricht bekommt!
+            let pending = JSON.parse(localStorage.getItem('mg_all_pending_gifts') || '{}');
+            if (!pending[key]) pending[key] = [];
+            pending[key].push({ type: type, label: label, from: currentUser.name });
+            localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
+
+            // Falls Empfänger in usersDB existiert, Website-Coins/Pass direkt gutschreiben
+            if (!type.startsWith('mj_')) {
+                let t = usersDB.find(u => u.name.trim().toLowerCase() === key);
+                if (t) {
+                    applyWebsiteGift(t, type);
+                    saveDB();
                 }
-                updateUI();
-                return;
             }
 
-            let t = usersDB.find(u => u.name.trim().toLowerCase() === name.toLowerCase());
-            if (!t) {
-                let g = JSON.parse(localStorage.getItem('mg_web_pending_gifts') || '{}');
-                if (!g[name.toLowerCase()]) g[name.toLowerCase()] = [];
-                g[name.toLowerCase()].push(type);
-                localStorage.setItem('mg_web_pending_gifts', JSON.stringify(g));
-                fb.innerText = `🎁 Website-Geschenk für "${name}" hinterlegt!`;
-                return;
-            }
-            applyWebsiteGift(t, type);
-            saveDB();
-            if (t.name === currentUser.name) {
-                localStorage.setItem('mg_active_player_info', JSON.stringify({ name: currentUser.name, isOwner: isUserOwner(currentUser), ownerVerified: isUserOwner(currentUser), passLevel: currentUser.passLevel }));
+            // Wenn an sich selbst geschickt -> sofort einlösen & Nachricht zeigen
+            if (key === currentUser.name.trim().toLowerCase()) {
+                checkAllIncomingGifts();
+            } else {
+                fb.innerText = `✅ Geschenk (${label}) an "${name}" gesendet! Sobald "${name}" sich anmeldet (oder den Code einlöst), erscheint die Nachricht.`;
             }
             updateUI();
-            fb.innerText = `✅ Geschenk erfolgreich an ${t.name} vergeben!`;
+        }
+
+        function redeemGiftCode() {
+            if (!currentUser) return;
+            const rawCode = document.getElementById('redeemGiftCodeInput').value.trim();
+            if (!rawCode.startsWith("GIFT-")) return alert("Ungültiger Geschenk-Code!");
+            try {
+                const payload = JSON.parse(decodeURIComponent(atob(rawCode.replace("GIFT-", ""))));
+                if (payload.to && payload.to !== currentUser.name.trim().toLowerCase()) {
+                    return alert("Dieser Geschenk-Code ist für den Spieler: " + payload.to);
+                }
+                if (payload.type.startsWith('mj_')) {
+                    applyIngameItemToLocalSave(payload.type.replace('mj_', ''));
+                } else {
+                    applyWebsiteGift(currentUser, payload.type);
+                    saveDB();
+                }
+                document.getElementById('redeemGiftCodeInput').value = "";
+                updateUI();
+                showGiftToast(`🎁 Geschenk eingelöst: ${payload.label}!`);
+            } catch(e) {
+                alert("Geschenk-Code konnte nicht gelesen werden!");
+            }
         }
 
         function applyWebsiteGift(u, type) {
             if (type.startsWith('coins_')) u.coins += parseInt(type.replace('coins_', ''), 10);
             if (type.startsWith('pass_')) u.passLevel = Math.max(u.passLevel || 0, parseInt(type.replace('pass_', ''), 10));
         }
-        function checkPendingWebsiteGifts() {
-            let g = JSON.parse(localStorage.getItem('mg_web_pending_gifts') || '{}');
-            let k = currentUser.name.trim().toLowerCase();
-            if (g[k] && g[k].length) {
-                g[k].forEach(x => applyWebsiteGift(currentUser, x));
-                delete g[k];
-                localStorage.setItem('mg_web_pending_gifts', JSON.stringify(g));
+
+        function checkAllIncomingGifts() {
+            if (!currentUser) return;
+            let pending = JSON.parse(localStorage.getItem('mg_all_pending_gifts') || '{}');
+            const key = currentUser.name.trim().toLowerCase();
+            if (pending[key] && pending[key].length > 0) {
+                const receivedNames = [];
+                pending[key].forEach(g => {
+                    if (g.type.startsWith('mj_')) {
+                        applyIngameItemToLocalSave(g.type.replace('mj_', ''));
+                    } else {
+                        // Bereits gutgeschrieben falls in usersDB, falls nicht jetzt gutschreiben
+                        if (!usersDB.some(u => u.name.trim().toLowerCase() === key)) {
+                            applyWebsiteGift(currentUser, g.type);
+                        }
+                    }
+                    receivedNames.push(g.label);
+                });
+                delete pending[key];
+                localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
                 saveDB();
-                alert("🎁 Der Owner hat dir Website-Münzen oder einen Gamepass geschenkt!");
+                localStorage.setItem('mg_active_player_info', JSON.stringify({
+                    name: currentUser.name, isOwner: isUserOwner(currentUser), ownerVerified: isUserOwner(currentUser), passLevel: currentUser.passLevel || 0
+                }));
+                updateUI();
+                showGiftToast(`🎁 Neues Geschenk vom Owner erhalten:<br>${receivedNames.join(", ")}`);
             }
         }
 
@@ -726,6 +802,10 @@
 
         function updateUI() {
             if (!currentUser) return;
+            reloadDB();
+            const freshMe = usersDB.find(x => x.name.trim().toLowerCase() === currentUser.name.trim().toLowerCase());
+            if (freshMe) currentUser = freshMe;
+
             const ownerFlag = isUserOwner(currentUser);
             const badge = ownerFlag ? `<span class="owner-tag">OWNER</span>` : '';
             document.getElementById('userTag').innerHTML = `${currentUser.avatar} ${currentUser.name} ${badge}`;
@@ -785,7 +865,7 @@
         function saveProfile() {
             if (!currentUser) return;
             currentUser.bio = document.getElementById('userBioInput').value.trim();
-            saveDB(); updateUI(); alert("Gespeichert!");
+            saveDB(); updateUI(); showGiftToast("💾 Profil gespeichert!");
         }
         function buyPassWithCoins(level, cost) {
             if (!currentUser) return;
@@ -797,7 +877,7 @@
                 name: currentUser.name, isOwner: isUserOwner(currentUser), ownerVerified: isUserOwner(currentUser), passLevel: currentUser.passLevel
             }));
             updateUI();
-            alert("Gamepass freigeschaltet!");
+            showGiftToast("🎉 Gamepass freigeschaltet!");
         }
     </script>
 </body>
