@@ -12,6 +12,7 @@
             --card-bg: #181136;
             --accent: #a855f7;
             --gold: #fbbf24;
+            --owner-red: #ef4444;
             --text: #f8fafc;
             --text-dim: #94a3b8;
             --border: rgba(168, 85, 247, 0.25);
@@ -20,22 +21,56 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; }
         body { background: var(--bg-dark); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
 
+        /* LOGIN / REGISTRIERUNG OVERLAY */
+        #authOverlay {
+            position: fixed; inset: 0; background: rgba(7, 5, 16, 0.95); z-index: 9999;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+        #authOverlay.hidden { display: none; }
+        .auth-box {
+            background: var(--card-bg); border: 2px solid var(--accent); border-radius: 24px;
+            padding: 35px; width: 100%; max-width: 420px; text-align: center;
+            box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);
+        }
+        .auth-tabs { display: flex; gap: 10px; margin: 20px 0; }
+        .auth-tab { flex: 1; padding: 10px; border-radius: 10px; background: #070510; color: var(--text-dim); cursor: pointer; font-weight: 700; border: 1px solid var(--border); }
+        .auth-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
         /* SIDEBAR */
         .sidebar { width: 250px; background: var(--sidebar-bg); border-right: 1px solid var(--border); padding: 25px 15px; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
-        .logo { font-size: 20px; font-weight: 700; color: var(--accent); margin-bottom: 35px; display: flex; align-items: center; gap: 10px; padding-left: 10px; }
+        .logo { font-size: 20px; font-weight: 700; color: var(--accent); margin-bottom: 30px; display: flex; align-items: center; gap: 10px; padding-left: 10px; }
         .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 12px; color: var(--text-dim); text-decoration: none; font-weight: 600; margin-bottom: 6px; cursor: pointer; transition: 0.2s; }
         .nav-item:hover, .nav-item.active { background: rgba(168, 85, 247, 0.15); color: white; }
         .nav-item.active { border-left: 4px solid var(--accent); }
-        .creator-badge { margin-top: auto; padding: 12px; background: rgba(168, 85, 247, 0.1); border: 1px solid var(--border); border-radius: 12px; text-align: center; font-size: 13px; color: var(--text-dim); }
+        .nav-owner { border: 1px solid var(--gold); color: var(--gold); background: rgba(251, 191, 36, 0.08); }
+        .creator-badge { margin-top: auto; padding: 12px; background: rgba(168, 85, 247, 0.1); border: 1px solid var(--border); border-radius: 12px; text-align: center; font-size: 13px; color: var(--text-dim); cursor: pointer; transition: 0.2s; }
+        .creator-badge:hover { border-color: var(--gold); background: rgba(251, 191, 36, 0.12); }
         .creator-badge strong { color: var(--gold); }
 
         /* MAIN CONTENT */
         .main-content { margin-left: 250px; flex: 1; padding: 30px 40px; }
         .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
         
-        .currency-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-        .online-pill { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; padding: 8px 16px; border-radius: 50px; font-weight: 700; color: #4ade80; font-size: 14px; }
-        .coin-pill { background: var(--card-bg); border: 1px solid var(--gold); padding: 8px 18px; border-radius: 50px; font-weight: 700; color: var(--gold); }
+        .currency-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .online-pill { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; padding: 8px 14px; border-radius: 50px; font-weight: 700; color: #4ade80; font-size: 13px; }
+        .coin-pill { background: var(--card-bg); border: 1px solid var(--gold); padding: 8px 16px; border-radius: 50px; font-weight: 700; color: var(--gold); font-size: 14px; }
+        
+        /* KLICKBARER OWNER BUTTON IN DER ECKE */
+        .owner-corner-btn {
+            background: linear-gradient(45deg, #b91c1c, #f59e0b);
+            color: white;
+            border: 2px solid #fde047;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+            transition: transform 0.15s;
+        }
+        .owner-corner-btn:hover { transform: scale(1.05); }
+        .owner-tag { background: linear-gradient(45deg, #b91c1c, #f59e0b); color: white; padding: 3px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-left: 6px; letter-spacing: 0.5px; }
 
         /* SECTIONS */
         .section { display: none; animation: fadeIn 0.3s ease; }
@@ -46,406 +81,4 @@
         .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
         .game-card { background: var(--card-bg); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; transition: 0.3s; }
         .game-card:hover { transform: translateY(-5px); border-color: var(--accent); }
-        .game-thumb { height: 160px; background: linear-gradient(45deg, #2e1065, #581c87); display: flex; align-items: center; justify-content: center; font-size: 50px; position: relative; }
-        .game-badge { position: absolute; top: 12px; right: 12px; background: var(--gold); color: black; padding: 4px 12px; border-radius: 15px; font-size: 11px; font-weight: 700; }
-        .game-info { padding: 20px; }
-
-        /* PASS & SHOP CARDS */
-        .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-        .shop-card { background: var(--card-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--border); text-align: center; position: relative; }
-        .shop-card.featured { border: 2px solid var(--gold); }
-
-        /* NATURE VIEW */
-        .nature-box { position: relative; width: 100%; height: 480px; border-radius: 24px; overflow: hidden; border: 2px solid var(--border); background: #000; }
-        #natureCanvas { width: 100%; height: 100%; display: block; }
-        .nature-hud { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; pointer-events: none; }
-        .hud-pill { background: rgba(7, 5, 16, 0.85); backdrop-filter: blur(8px); padding: 10px 18px; border-radius: 15px; border: 1px solid var(--border); font-weight: 700; }
-        
-        /* VOLUME METER */
-        .vol-bar-bg { width: 140px; height: 8px; background: #222; border-radius: 4px; margin-top: 6px; overflow: hidden; }
-        #vol-bar { height: 100%; width: 0%; background: #22c55e; transition: 0.1s; }
-
-        /* BUTTONS & INPUTS */
-        .btn { padding: 12px 20px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-size: 15px; }
-        .btn-primary { background: var(--accent); color: white; width: 100%; }
-        .btn-primary:hover { background: #9333ea; }
-        .btn-gold { background: var(--gold); color: black; }
-        input { background: #070510; border: 1px solid var(--border); padding: 12px; border-radius: 10px; color: white; width: 100%; margin-bottom: 10px; outline: none; }
-        
-        .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0; }
-        .av-opt { font-size: 22px; background: #070510; padding: 8px; border-radius: 10px; text-align: center; cursor: pointer; border: 2px solid transparent; }
-        .av-opt.selected { border-color: var(--accent); background: rgba(168, 85, 247, 0.2); }
-
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
-
-        @media (max-width: 768px) {
-            .sidebar { width: 70px; padding: 20px 10px; }
-            .logo span, .nav-item span, .creator-badge { display: none; }
-            .main-content { margin-left: 70px; padding: 20px; }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="sidebar">
-        <div class="logo">🔮 <span>MYSTIC STUDIO</span></div>
-        <div class="nav-item active" onclick="showTab('games', this)">🎮 <span>Spiele</span></div>
-        <div class="nav-item" onclick="showTab('profile', this)">👤 <span>Profil</span></div>
-        <div class="nav-item" onclick="showTab('updates', this)">📢 <span>Updates</span></div>
-        <div class="nav-item" onclick="showTab('leaderboard', this)">🏆 <span>Rangliste</span></div>
-        <div class="nav-item" onclick="showTab('friends', this)">👥 <span>Freunde</span></div>
-        <div class="nav-item" onclick="showTab('shop', this)">🛒 <span>Shop</span></div>
-        <div class="nav-item" onclick="showTab('nature', this)">🌿 <span>Ruhezone</span></div>
-        
-        <div class="creator-badge">
-            Erstellt von <strong>Edin</strong> ✨
-        </div>
-    </div>
-
-    <div class="main-content">
-        <div class="top-bar">
-            <div>
-                <h1 id="pageTitle">Spiele</h1>
-                <p style="color: var(--text-dim); font-size: 13px;">Mystic Games Studio • Offizielle Webseite von Edin</p>
-            </div>
-            <div class="currency-bar">
-                <div class="online-pill">🟢 <span id="playerOnlineCount">14</span> Spieler online</div>
-                <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
-                <div id="userTag" style="background: var(--card-bg); padding: 8px 15px; border-radius: 12px; font-weight: 700;">🚀 Spieler</div>
-            </div>
-        </div>
-
-        <div id="games" class="section active">
-            <div class="games-grid">
-                <div class="game-card">
-                    <div class="game-thumb">🚀 <span class="game-badge">V65 LIVE</span></div>
-                    <div class="game-info">
-                        <h3>Mystic Jump V65</h3>
-                        <p style="color: var(--text-dim); font-size: 13px; margin: 8px 0 15px;">Springe so hoch wie möglich, weiche Monstern aus und erreiche neue Dimensionen!</p>
-                        <a href="MYSTIC_JUMP_V65.html" class="btn btn-primary">▶ Jetzt Spielen</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="profile" class="section">
-            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--border); max-width: 550px;">
-                <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
-                    <div id="profAvDisplay" style="font-size: 50px; background: #070510; width: 85px; height: 85px; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--accent);">🚀</div>
-                    <div>
-                        <h2 id="profNameDisplay">Spieler</h2>
-                        <p id="profIDDisplay" style="color: var(--accent); font-weight: 700;">ID: #MG-0001</p>
-                        <p id="profXPDisplay" style="color: var(--text-dim); font-size: 13px;">Level 1 (0 XP)</p>
-                    </div>
-                </div>
-                <label style="font-size: 12px; color: var(--text-dim);">Name ändern:</label>
-                <input type="text" id="editName" placeholder="Neuer Name">
-                <label style="font-size: 12px; color: var(--text-dim);">Avatar wählen:</label>
-                <div class="avatar-grid">
-                    <div class="av-opt selected" onclick="selectAv('🚀', this)">🚀</div>
-                    <div class="av-opt" onclick="selectAv('🧙‍♂️', this)">🧙‍♂️</div>
-                    <div class="av-opt" onclick="selectAv('👾', this)">👾</div>
-                    <div class="av-opt" onclick="selectAv('🦊', this)">🦊</div>
-                    <div class="av-opt" onclick="selectAv('🐉', this)">🐉</div>
-                    <div class="av-opt" onclick="selectAv('👑', this)">👑</div>
-                </div>
-                <button class="btn btn-primary" onclick="saveProfile()">Speichern</button>
-            </div>
-        </div>
-
-        <div id="updates" class="section">
-            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px; border-left: 5px solid var(--accent);">
-                <span style="color: var(--gold); font-size: 12px; font-weight: 700;">NEU • V65 UPDATE VON EDIN</span>
-                <h2 style="margin: 5px 0 10px;">Direktzugang & Schnellere Blöcke</h2>
-                <ul style="margin-left: 20px; color: var(--text-dim); line-height: 1.8;">
-                    <li>Sofortiger Einstieg ohne Anmeldung für alle Spieler.</li>
-                    <li>Mystic Jump V65: Bewegliche Plattformen werden mit steigender Höhe immer schneller.</li>
-                    <li>Live-Spieleranzeige und neue Ruhezone.</li>
-                </ul>
-            </div>
-        </div>
-
-        <div id="leaderboard" class="section">
-            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>Deine Bestleistungen (Lokal)</h3>
-                    <button class="btn btn-gold" onclick="addTestScore()">+100 XP Test</button>
-                </div>
-                <table>
-                    <thead><tr><th>Rang</th><th>Spieler</th><th>XP</th><th>Status</th></tr></thead>
-                    <tbody id="leaderTable"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div id="friends" class="section">
-            <div style="background: var(--card-bg); padding: 25px; border-radius: 20px; max-width: 500px;">
-                <h3>Freunde hinzufügen</h3>
-                <div style="display:flex; gap:10px; margin-top:10px;">
-                    <input type="text" id="friendCodeInput" placeholder="Code z.B. #MG-1234" style="margin:0;">
-                    <button class="btn btn-primary" style="width:auto;" onclick="addFriend()">Add</button>
-                </div>
-                <div id="friendList" style="margin-top:20px;"></div>
-            </div>
-        </div>
-
-        <div id="shop" class="section">
-            <h2 style="margin-bottom: 15px;">👑 Mystic Game Pass</h2>
-            <div class="shop-grid" style="margin-bottom: 35px;">
-                <div class="shop-card">
-                    <h3>Standard Pass</h3>
-                    <p style="font-size: 24px; font-weight: 700; margin: 10px 0;">Kostenlos</p>
-                    <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 20px;">Basis Spiele & Ruhezone</p>
-                    <button id="btnFreePass" class="btn" style="background:#334155; color:white; width:100%;" disabled>Aktiviert</button>
-                </div>
-                <div class="shop-card featured">
-                    <span class="game-badge">BELIEBT</span>
-                    <h3>Mystic Gold Pass</h3>
-                    <p style="font-size: 24px; font-weight: 700; color: var(--gold); margin: 10px 0;">4,99 €</p>
-                    <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 20px;">+500 Coins, Gold-Tag & Alle Skins</p>
-                    <button id="btnGoldPass" class="btn btn-gold" style="width:100%;" onclick="buyPass('gold', 500)">Freischalten</button>
-                </div>
-                <div class="shop-card">
-                    <h3>Mystic Ultra Pass</h3>
-                    <p style="font-size: 24px; font-weight: 700; color: var(--accent); margin: 10px 0;">9,99 €</p>
-                    <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 20px;">+1500 Coins, Beta-Zugang & VIP</p>
-                    <button id="btnUltraPass" class="btn btn-primary" onclick="buyPass('ultra', 1500)">Freischalten</button>
-                </div>
-            </div>
-
-            <h2 style="margin-bottom: 15px;">🪙 Münz-Pakete</h2>
-            <div class="shop-grid">
-                <div class="shop-card">
-                    <h3>100 Mystic Coins</h3>
-                    <button class="btn btn-gold" style="margin-top:15px;" onclick="addCoins(100)">0,99 € Kaufen</button>
-                </div>
-                <div class="shop-card">
-                    <h3>550 Mystic Coins</h3>
-                    <button class="btn btn-gold" style="margin-top:15px;" onclick="addCoins(550)">4,99 € Kaufen</button>
-                </div>
-            </div>
-        </div>
-
-        <div id="nature" class="section">
-            <div class="nature-box">
-                <canvas id="natureCanvas"></canvas>
-                <div class="nature-hud">
-                    <div class="hud-pill">🐾 Tiere angelockt: <span id="animalCounter" style="color:var(--gold)">0</span></div>
-                    <div class="hud-pill" id="soundStatusBox">
-                        <div id="soundText">🔇 Ton-Sensor aus</div>
-                        <div class="vol-bar-bg"><div id="vol-bar"></div></div>
-                    </div>
-                </div>
-                <div id="micStartOverlay" style="position:absolute; inset:0; background:rgba(0,0,0,0.6); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px;">
-                    <h3>Willkommen in der Ruhezone 🌿</h3>
-                    <p style="color:var(--text-dim); max-width:400px; margin:10px 0 20px;">Sei ganz leise, um scheue Waldtiere anzulocken. Wenn du laut bist, erschrecken sie!</p>
-                    <button class="btn btn-primary" style="width:auto;" onclick="requestMicPermission()">Mikrofon-Modus aktivieren</button>
-                    <button class="btn" style="background:transparent; color:var(--text-dim); margin-top:10px;" onclick="document.getElementById('micStartOverlay').style.display='none'">Ohne Mikrofon entspannen</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="nature.js"></script>
-    <script>
-        let currentUser = {
-            name: "Spieler",
-            id: "#MG-0001",
-            xp: 0,
-            avatar: "🚀"
-        };
-        let coins = 0;
-        let userPassLevel = 0;
-        let selectedAvatar = "🚀";
-        let friends = [];
-
-        window.onload = function() {
-            loadLocalData();
-            updateUI();
-            if (typeof initNature === 'function') {
-                initNature();
-            }
-            checkSoundPermission();
-            startPlayerCounter();
-        };
-
-        // Live-Spieler-Zähler (schwankt realistisch zwischen 11 und 28 Spielern)
-        function startPlayerCounter() {
-            let count = Math.floor(Math.random() * 12) + 12;
-            const el = document.getElementById('playerOnlineCount');
-            if (el) el.innerText = count;
-            setInterval(() => {
-                const change = Math.floor(Math.random() * 3) - 1; // -1, 0 oder +1
-                count = Math.max(8, Math.min(35, count + change));
-                if (el) el.innerText = count;
-            }, 5000);
-        }
-
-        function loadLocalData() {
-            const savedUser = localStorage.getItem('mg_guest_user');
-            if (savedUser) currentUser = JSON.parse(savedUser);
-            coins = parseInt(localStorage.getItem('mg_guest_coins')) || 0;
-            userPassLevel = parseInt(localStorage.getItem('mg_guest_pass')) || 0;
-            friends = JSON.parse(localStorage.getItem('mg_guest_friends') || '[]');
-            selectedAvatar = currentUser.avatar || "🚀";
-        }
-
-        function saveLocalData() {
-            localStorage.setItem('mg_guest_user', JSON.stringify(currentUser));
-            localStorage.setItem('mg_guest_coins', coins);
-            localStorage.setItem('mg_guest_pass', userPassLevel);
-            localStorage.setItem('mg_guest_friends', JSON.stringify(friends));
-        }
-
-        function updateUI() {
-            document.getElementById('userTag').innerText = `${currentUser.avatar} ${currentUser.name}`;
-            document.getElementById('profNameDisplay').innerText = currentUser.name;
-            document.getElementById('profIDDisplay').innerText = `ID: ${currentUser.id}`;
-            document.getElementById('profAvDisplay').innerText = currentUser.avatar;
-            document.getElementById('profXPDisplay').innerText = `Level ${Math.floor(currentUser.xp/500)+1} (${currentUser.xp} XP)`;
-            document.getElementById('coinCount').innerText = coins;
-            updatePassUI();
-            renderFriends();
-        }
-
-        function showTab(id, el) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            el.classList.add('active');
-            document.getElementById('pageTitle').innerText = el.querySelector('span').innerText;
-            if(id === 'leaderboard') renderLeaderboard();
-        }
-
-        function selectAv(av, el) {
-            selectedAvatar = av;
-            document.querySelectorAll('.av-opt').forEach(o => o.classList.remove('selected'));
-            el.classList.add('selected');
-        }
-
-        function saveProfile() {
-            const newName = document.getElementById('editName').value.trim();
-            if(newName) currentUser.name = newName;
-            currentUser.avatar = selectedAvatar;
-            saveLocalData();
-            updateUI();
-            alert("Profil gespeichert!");
-        }
-
-        function addCoins(amount) {
-            coins += amount;
-            saveLocalData();
-            document.getElementById('coinCount').innerText = coins;
-            alert(`Erfolg! +${amount} Coins wurden deinem Konto gutgeschrieben.`);
-        }
-
-        function buyPass(type, bonusCoins) {
-            const level = (type === 'gold') ? 1 : 2;
-            if(userPassLevel >= level) return alert("Du besitzt diesen Pass bereits!");
-            
-            userPassLevel = level;
-            coins += bonusCoins;
-            saveLocalData();
-            document.getElementById('coinCount').innerText = coins;
-            updatePassUI();
-            alert(`Glückwunsch! Der Mystic ${type.toUpperCase()} Pass wurde aktiviert!`);
-        }
-
-        function updatePassUI() {
-            if(userPassLevel >= 1) {
-                const b1 = document.getElementById('btnGoldPass');
-                b1.innerText = "Aktiviert ✓"; b1.disabled = true; b1.style.opacity = "0.5";
-            }
-            if(userPassLevel >= 2) {
-                const b2 = document.getElementById('btnUltraPass');
-                b2.innerText = "Aktiviert ✓"; b2.disabled = true; b2.style.opacity = "0.5";
-            }
-        }
-
-        function renderLeaderboard() {
-            const tbody = document.getElementById('leaderTable');
-            tbody.innerHTML = `
-                <tr style="background:rgba(168,85,247,0.1)">
-                    <td>#1</td>
-                    <td>${currentUser.avatar} ${currentUser.name}</td>
-                    <td>${currentUser.xp} XP</td>
-                    <td>${userPassLevel > 0 ? '👑 VIP' : 'Spieler'}</td>
-                </tr>
-            `;
-        }
-
-        function addTestScore() {
-            currentUser.xp += 100;
-            saveLocalData();
-            updateUI();
-            renderLeaderboard();
-        }
-
-        function addFriend() {
-            const code = document.getElementById('friendCodeInput').value.trim();
-            if(!code) return;
-            friends.push({ name: "Gamer_" + code.slice(-2), id: code });
-            saveLocalData();
-            renderFriends();
-            document.getElementById('friendCodeInput').value = "";
-        }
-
-        function renderFriends() {
-            const list = document.getElementById('friendList');
-            list.innerHTML = friends.map(f => `<div style="padding:10px; background:#070510; border-radius:10px; margin-bottom:5px; display:flex; justify-content:space-between;"><span>👤 ${f.name} (${f.id})</span><span style="color:#22c55e;">Online</span></div>`).join('');
-        }
-
-        let audioContext, analyser, dataArray;
-        let isMicActive = false;
-
-        function checkSoundPermission() {
-            if(localStorage.getItem('mg_mic_granted') === 'true') {
-                document.getElementById('micStartOverlay').style.display = 'none';
-            }
-        }
-
-        async function requestMicPermission() {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                localStorage.setItem('mg_mic_granted', 'true');
-                document.getElementById('micStartOverlay').style.display = 'none';
-                
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const source = audioContext.createMediaStreamSource(stream);
-                analyser = audioContext.createAnalyser();
-                analyser.fftSize = 256;
-                source.connect(analyser);
-                dataArray = new Uint8Array(analyser.frequencyBinCount);
-                isMicActive = true;
-                monitorSound();
-            } catch (err) {
-                alert("Mikrofon wurde blockiert. Du kannst die Ruhezone aber auch so nutzen!");
-                document.getElementById('micStartOverlay').style.display = 'none';
-            }
-        }
-
-        function monitorSound() {
-            if(!isMicActive) return;
-            analyser.getByteFrequencyData(dataArray);
-            let sum = 0;
-            for(let i=0; i<dataArray.length; i++) sum += dataArray[i];
-            let average = sum / dataArray.length;
-
-            const bar = document.getElementById('vol-bar');
-            const text = document.getElementById('soundText');
-            bar.style.width = Math.min(100, average * 2) + "%";
-
-            if(average > 35) {
-                bar.style.background = "#ef4444";
-                text.innerText = "📢 Zu laut! Tiere fliehen!";
-                if(window.scareAnimals) window.scareAnimals();
-            } else {
-                bar.style.background = "#22c55e";
-                text.innerText = "🍃 Schön leise...";
-            }
-            requestAnimationFrame(monitorSound);
-        }
-    </script>
-</body>
-</html>
+        .game-thumb { height: 160px; background: linear-gradient(45deg, #2e1065, #581c87); display: flex; align-items: center; justify-content
