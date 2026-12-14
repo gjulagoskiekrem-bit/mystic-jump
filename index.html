@@ -4,86 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Mystic Games Studio | Official Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --bg-dark:#070510; --sidebar-bg:#0f0a21; --card-bg:#181136; --accent:#a855f7; --gold:#fbbf24; --text:#f8fafc; --text-dim:#94a3b8; --border:rgba(168,85,247,0.25); }
-        * { box-sizing:border-box; margin:0; padding:0; font-family:'Fredoka',sans-serif; -webkit-tap-highlight-color:transparent; }
-        body { background:var(--bg-dark); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: linear-gradient(135deg, #13092b 0%, #1e1145 100%); color: #ffffff; display: flex; min-height: 100vh; overflow-x: hidden; }
         
         /* LOGIN / REGISTRIERUNG OVERLAY */
-        #authOverlay { position:fixed; inset:0; background:rgba(7,5,16,0.97); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; }
-        #authOverlay.hidden { display:none !important; }
-        .auth-box { background:var(--card-bg); border:2px solid var(--accent); border-radius:24px; padding:26px; width:100%; max-width:410px; text-align:center; box-shadow:0 0 35px rgba(168,85,247,0.35); }
-        .auth-btn-group { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+        #authOverlay { position: fixed; inset: 0; background: rgba(15, 8, 36, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        #authOverlay.hidden { display: none !important; }
+        .auth-box { background: #1e1542; border: 2px solid #a855f7; border-radius: 24px; padding: 26px; width: 100%; max-width: 410px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+        .auth-btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 
         /* SIDEBAR & LAYOUT */
-        .sidebar { width:240px; background:var(--sidebar-bg); border-right:1px solid var(--border); padding:20px 12px; display:flex; flex-direction:column; position:fixed; height:100vh; z-index:100; }
-        .logo { font-size:19px; font-weight:700; color:var(--accent); margin-bottom:25px; padding-left:10px; }
-        .nav-item { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:12px; color:var(--text-dim); font-weight:600; margin-bottom:5px; cursor:pointer; }
-        .nav-item:hover, .nav-item.active { background:rgba(168,85,247,0.15); color:white; }
-        .nav-item.active { border-left:4px solid var(--accent); }
-        .nav-owner { border:1px solid var(--gold); color:var(--gold); background:rgba(251,191,36,0.08); }
-        .creator-badge { margin-top:auto; padding:10px; background:rgba(168,85,247,0.1); border:1px solid var(--border); border-radius:12px; text-align:center; font-size:12px; color:var(--text-dim); cursor:pointer; }
-        .creator-badge strong { color:var(--gold); }
-        .main-content { margin-left:240px; flex:1; padding:25px 35px; }
-        .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px; }
-        .currency-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-        .players-pill { background:rgba(34,197,94,0.15); border:1px solid #22c55e; padding:7px 14px; border-radius:50px; font-weight:700; color:#4ade80; font-size:13px; cursor:pointer; }
-        .coin-pill { background:var(--card-bg); border:1px solid var(--gold); padding:7px 15px; border-radius:50px; font-weight:700; color:var(--gold); font-size:14px; }
-        .owner-corner-btn { background:linear-gradient(45deg,#b91c1c,#f59e0b); color:white; border:2px solid #fde047; padding:7px 14px; border-radius:50px; font-weight:700; font-size:13px; cursor:pointer; }
-        .owner-tag { background:linear-gradient(45deg,#b91c1c,#f59e0b); color:white; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700; margin-left:5px; }
-        .section { display:none; }
-        .section.active { display:block; }
-        .games-grid, .shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; }
-        .game-card, .shop-card { background:var(--card-bg); border-radius:20px; border:1px solid var(--border); overflow:hidden; }
-        .shop-card { padding:22px; text-align:center; position:relative; }
-        .shop-card.featured { border:2px solid var(--gold); }
-        .game-thumb { height:150px; background:linear-gradient(45deg,#2e1065,#581c87); display:flex; align-items:center; justify-content:center; font-size:50px; position:relative; }
-        .game-badge { position:absolute; top:12px; right:12px; background:var(--gold); color:black; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-        .game-info { padding:18px; }
-        .avatar-frame { width:95px; height:95px; border-radius:20px; background:#070510; border:3px solid var(--accent); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
-        .avatar-frame img { width:100%; height:100%; object-fit:cover; }
-        .skin-pixel-preview { width:50px; height:56px; position:relative; border-radius:6px; }
-        .skin-pixel-visor { width:26px; height:11px; position:absolute; top:13px; right:5px; border-radius:2px; }
-        .skin-pixel-feet { position:absolute; bottom:-5px; left:7px; width:11px; height:5px; background:#111; box-shadow:22px 0 0 #111; }
-        .photo-btn-row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
-        .btn-small { padding:9px 12px; font-size:12px; border-radius:9px; border:1px solid var(--border); background:#070510; color:white; cursor:pointer; font-weight:600; }
+        .sidebar { width: 240px; background: #120b29; border-right: 1px solid rgba(168,85,247,0.3); padding: 20px 12px; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
+        .logo { font-size: 19px; font-weight: 800; color: #c084fc; margin-bottom: 25px; padding-left: 10px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; color: #cbd5e1; font-weight: 600; margin-bottom: 5px; cursor: pointer; }
+        .nav-item:hover, .nav-item.active { background: rgba(168,85,247,0.25); color: white; }
+        .nav-item.active { border-left: 4px solid #a855f7; }
+        .nav-owner { border: 1px solid #fbbf24; color: #fbbf24; background: rgba(251,191,36,0.12); }
+        .creator-badge { margin-top: auto; padding: 10px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); border-radius: 12px; text-align: center; font-size: 12px; color: #cbd5e1; cursor: pointer; }
+        .creator-badge strong { color: #fbbf24; }
+        .main-content { margin-left: 240px; flex: 1; padding: 25px 35px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 12px; }
+        .currency-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .players-pill { background: rgba(34,197,94,0.2); border: 1px solid #22c55e; padding: 7px 14px; border-radius: 50px; font-weight: 700; color: #4ade80; font-size: 13px; cursor: pointer; }
+        .coin-pill { background: #1e1542; border: 1px solid #fbbf24; padding: 7px 15px; border-radius: 50px; font-weight: 700; color: #fbbf24; font-size: 14px; }
+        .owner-corner-btn { background: linear-gradient(45deg,#b91c1c,#f59e0b); color: white; border: 2px solid #fde047; padding: 7px 14px; border-radius: 50px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .owner-tag { background: linear-gradient(45deg,#b91c1c,#f59e0b); color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-left: 5px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .games-grid, .shop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(270px,1fr)); gap: 18px; }
+        .game-card, .shop-card { background: #1e1542; border-radius: 20px; border: 1px solid rgba(168,85,247,0.35); overflow: hidden; }
+        .shop-card { padding: 22px; text-align: center; position: relative; }
+        .shop-card.featured { border: 2px solid #fbbf24; }
+        .game-thumb { height: 150px; background: linear-gradient(45deg,#3b0764,#6b21a8); display: flex; align-items: center; justify-content: center; font-size: 50px; position: relative; }
+        .game-badge { position: absolute; top: 12px; right: 12px; background: #fbbf24; color: black; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .game-info { padding: 18px; }
+        .avatar-frame { width: 95px; height: 95px; border-radius: 20px; background: #120b29; border: 3px solid #a855f7; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
+        .skin-pixel-preview { width: 50px; height: 56px; position: relative; border-radius: 6px; }
+        .skin-pixel-visor { width: 26px; height: 11px; position: absolute; top: 13px; right: 5px; border-radius: 2px; }
+        .skin-pixel-feet { position: absolute; bottom: -5px; left: 7px; width: 11px; height: 5px; background: #111; box-shadow: 22px 0 0 #111; }
+        .photo-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+        .btn-small { padding: 9px 12px; font-size: 12px; border-radius: 9px; border: 1px solid rgba(168,85,247,0.4); background: #120b29; color: white; cursor: pointer; font-weight: 600; }
         
         /* BUTTONS & INPUTS */
-        .btn { padding:13px 18px; border-radius:12px; border:none; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; width:100%; touch-action:manipulation; }
-        .btn:active { transform:scale(0.97); }
-        .btn-primary { background:var(--accent); color:white; }
-        .btn-gold { background:var(--gold); color:black; }
-        .btn-green { background:#22c55e; color:white; }
-        .btn-danger { background:#ef4444; color:white; }
-        input, select, textarea { background:#070510; border:1px solid var(--border); padding:13px; border-radius:12px; color:white; width:100%; margin-bottom:10px; outline:none; font-size:16px; }
-        textarea { min-height:80px; }
-        .avatar-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:10px 0; }
-        .av-opt { font-size:20px; background:#070510; padding:7px; border-radius:9px; text-align:center; cursor:pointer; border:2px solid transparent; }
-        .av-opt.selected { border-color:var(--accent); }
-        table { width:100%; border-collapse:collapse; margin-top:12px; }
-        th, td { padding:10px; text-align:left; border-bottom:1px solid var(--border); }
-        @media (max-width:768px) { .sidebar { width:65px; padding:15px 8px; } .logo span, .nav-item span, .creator-badge { display:none; } .main-content { margin-left:65px; padding:18px; } }
+        .btn { padding: 13px 18px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; width: 100%; }
+        .btn-primary { background: #a855f7; color: white; }
+        .btn-gold { background: #fbbf24; color: black; }
+        .btn-green { background: #22c55e; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        input, select, textarea { background: #120b29; border: 1px solid rgba(168,85,247,0.4); padding: 13px; border-radius: 12px; color: white; width: 100%; margin-bottom: 10px; outline: none; font-size: 16px; }
+        textarea { min-height: 80px; }
+        .avatar-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; margin: 10px 0; }
+        .av-opt { font-size: 20px; background: #120b29; padding: 7px; border-radius: 9px; text-align: center; cursor: pointer; border: 2px solid transparent; }
+        .av-opt.selected { border-color: #a855f7; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(168,85,247,0.25); }
+        @media (max-width:768px) { .sidebar { width: 65px; padding: 15px 8px; } .logo span, .nav-item span, .creator-badge { display: none; } .main-content { margin-left: 65px; padding: 18px; } }
     </style>
 </head>
 <body>
-    <!-- LOGIN / REGISTRIERUNG (BEIDE BUTTONS FREI SICHTBAR) -->
     <div id="authOverlay">
         <div class="auth-box">
             <div style="font-size:38px;margin-bottom:6px;">🔮</div>
             <h2>Mystic Studio</h2>
-            <p style="color:var(--text-dim);font-size:13px;margin:4px 0 16px;">Gib deinen Namen und dein Passwort ein:</p>
-            
+            <p style="color:#cbd5e1;font-size:13px;margin:4px 0 16px;">Gib deinen Namen und dein Passwort ein:</p>
             <input type="text" id="authName" placeholder="Spielername (z.B. OG edin YT)" autocomplete="off">
             <input type="password" id="authPass" placeholder="Passwort" autocomplete="off">
-            <p id="authError" style="color:#ef4444;font-size:13px;margin-bottom:10px;font-weight:700;display:none;"></p>
-            
+            <p id="authError" style="color:#f87171;font-size:13px;margin-bottom:10px;font-weight:700;display:none;"></p>
             <div class="auth-btn-group">
                 <button type="button" class="btn btn-green" onclick="doRegister()">✨ Neu hier: Konto erstellen</button>
                 <button type="button" class="btn btn-gold" onclick="doLogin()">🔑 Anmelden (Ich habe einen Account)</button>
             </div>
-            
-            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(168,85,247,0.3);">
                 <button type="button" class="btn-small" style="width:100%;" onclick="importAccountCode()">📲 Konto-Code von anderem Handy einfügen</button>
             </div>
         </div>
@@ -102,26 +95,26 @@
 
     <div class="main-content">
         <div class="top-bar">
-            <div><h1 id="pageTitle">Spiele</h1><p style="color:var(--text-dim);font-size:13px;">100% Kostenlos • Von OG edin YT</p></div>
+            <div><h1 id="pageTitle">Spiele</h1><p style="color:#cbd5e1;font-size:13px;">100% Kostenlos • Von OG edin YT</p></div>
             <div class="currency-bar">
                 <button type="button" class="owner-corner-btn" onclick="openOwnerPage()">👑 Owner: OG edin YT</button>
                 <button type="button" class="players-pill" onclick="openLeaderboardPage()">👥 <span id="realPlayerCount">1</span> Spieler</button>
                 <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
-                <div id="userTag" onclick="openMyProfile()" style="background:var(--card-bg);padding:7px 14px;border-radius:12px;font-weight:700;cursor:pointer;">🚀 Gast</div>
+                <div id="userTag" onclick="openMyProfile()" style="background:#1e1542;padding:7px 14px;border-radius:12px;font-weight:700;cursor:pointer;">🚀 Gast</div>
             </div>
         </div>
 
         <div id="games" class="section active">
-            <div style="background:rgba(168,85,247,0.12);border:1px solid var(--border);padding:12px 18px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.4);padding:12px 18px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                 <span style="font-size:13px;">⏱️ Je länger du spielst, desto mehr 🪙 Münzen & ⭐ XP sammelst du automatisch!</span>
-                <span id="playtimeDisplay" style="color:var(--gold);font-weight:700;font-size:13px;">Spielzeit: 0 Min.</span>
+                <span id="playtimeDisplay" style="color:#fbbf24;font-weight:700;font-size:13px;">Spielzeit: 0 Min.</span>
             </div>
             <div class="games-grid">
                 <div class="game-card">
                     <div class="game-thumb">🚀 <span class="game-badge">V65 KOSTENLOS</span></div>
                     <div class="game-info">
                         <h3>Mystic Jump V65</h3>
-                        <p style="color:var(--text-dim);font-size:13px;margin:8px 0 14px;">Springe nach oben, weiche Monstern aus und nutze Spezial-Fähigkeiten!</p>
+                        <p style="color:#cbd5e1;font-size:13px;margin:8px 0 14px;">Springe nach oben, weiche Monstern aus und nutze Spezial-Fähigkeiten!</p>
                         <button type="button" class="btn btn-primary" onclick="playMysticJump()">▶ Jetzt Spielen</button>
                     </div>
                 </div>
@@ -129,20 +122,20 @@
         </div>
 
         <div id="ownerProfileView" class="section">
-            <div style="background:var(--card-bg);padding:25px;border-radius:22px;border:2px solid var(--gold);max-width:600px;">
+            <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #fbbf24;max-width:600px;">
                 <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;">
-                    <div id="ownerBigAvatar" class="avatar-frame" style="border-color:var(--gold);font-size:50px;">👑</div>
+                    <div id="ownerBigAvatar" class="avatar-frame" style="border-color:#fbbf24;font-size:50px;">👑</div>
                     <div>
                         <h2 style="font-size:24px;">OG edin YT <span class="owner-tag">OWNER</span></h2>
-                        <p style="color:var(--gold);font-weight:700;margin-top:4px;">Ersteller von Mystic Jump V65</p>
-                        <p id="ownerActiveSkinLabel" style="color:var(--text-dim);font-size:13px;">Charakter: Ritter</p>
+                        <p style="color:#fbbf24;font-weight:700;margin-top:4px;">Ersteller von Mystic Jump V65</p>
+                        <p id="ownerActiveSkinLabel" style="color:#cbd5e1;font-size:13px;">Charakter: Ritter</p>
                     </div>
                 </div>
-                <div style="background:#070510;padding:15px;border-radius:14px;border:1px solid var(--border);margin-bottom:18px;">
-                    <h4 style="color:var(--gold);margin-bottom:6px;">📝 Über OG edin YT:</h4>
+                <div style="background:#120b29;padding:15px;border-radius:14px;border:1px solid rgba(168,85,247,0.3);margin-bottom:18px;">
+                    <h4 style="color:#fbbf24;margin-bottom:6px;">📝 Über OG edin YT:</h4>
                     <p id="ownerBioDisplay" style="line-height:1.5;font-size:14px;"></p>
                 </div>
-                <div id="ownerEditControls" style="display:none;border-top:1px solid var(--border);padding-top:16px;">
+                <div id="ownerEditControls" style="display:none;border-top:1px solid rgba(168,85,247,0.3);padding-top:16px;">
                     <div class="photo-btn-row">
                         <button type="button" class="btn-small" onclick="document.getElementById('ownerCamInput').click()">📸 Foto machen</button>
                         <button type="button" class="btn-small" onclick="document.getElementById('ownerFileInput').click()">🖼️ Bild wählen</button>
@@ -157,14 +150,14 @@
         </div>
 
         <div id="profile" class="section">
-            <div style="background:var(--card-bg);padding:25px;border-radius:20px;border:1px solid var(--border);max-width:550px;">
+            <div style="background:#1e1542;padding:25px;border-radius:20px;border:1px solid rgba(168,85,247,0.35);max-width:550px;">
                 <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;">
                     <div id="profAvDisplay" class="avatar-frame" style="font-size:46px;">🚀</div>
                     <div>
                         <h2 id="profNameDisplay">Spieler</h2>
-                        <p id="profIDDisplay" style="color:var(--accent);font-weight:700;">ID: #MG-0001</p>
-                        <p id="profPassDisplay" style="color:var(--gold);font-size:13px;font-weight:700;">Standard Pass</p>
-                        <p id="profSkinDisplay" style="color:var(--text-dim);font-size:12px;">Skin: Ritter</p>
+                        <p id="profIDDisplay" style="color:#c084fc;font-weight:700;">ID: #MG-0001</p>
+                        <p id="profPassDisplay" style="color:#fbbf24;font-size:13px;font-weight:700;">Standard Pass</p>
+                        <p id="profSkinDisplay" style="color:#cbd5e1;font-size:12px;">Skin: Ritter</p>
                     </div>
                 </div>
                 <div class="photo-btn-row">
@@ -190,7 +183,301 @@
         </div>
 
         <div id="ownerPanel" class="section">
-            <div style="background:var(--card-bg);padding:25px;border-radius:20px;border:2px solid var(--gold);max-width:550px;">
-                <h2 style="color:var(--gold);margin-bottom:12px;">🎁 Geschenke senden (OG edin YT)</h2>
+            <div style="background:#1e1542;padding:25px;border-radius:20px;border:2px solid #fbbf24;max-width:550px;">
+                <h2 style="color:#fbbf24;margin-bottom:12px;">🎁 Geschenke senden (OG edin YT)</h2>
                 <select id="giftPlayerSelect" onchange="document.getElementById('giftTargetName').value=this.value"><option value="">-- Spieler wählen --</option></select>
-                <input type="text" id="giftTarget
+                <input type="text" id="giftTargetName" placeholder="Spielername eingeben...">
+                <select id="giftTypeSelect">
+                    <option value="coins_500">🪙 500 Mystic Coins schenken</option>
+                    <option value="coins_2000">💰 2.000 Mystic Coins schenken</option>
+                    <option value="pass_gold">⭐ Gold Pass schenken</option>
+                    <option value="pass_ultra">👑 Ultra Pass schenken</option>
+                </select>
+                <button type="button" class="btn btn-gold" onclick="sendOwnerGift()">🎁 Geschenk absenden</button>
+                <p id="giftFeedback" style="color:#4ade80;font-size:13px;margin-top:10px;font-weight:700;"></p>
+            </div>
+        </div>
+
+        <div id="leaderboard" class="section">
+            <div style="background:#1e1542;padding:25px;border-radius:20px;">
+                <h3>Registrierte Spieler & Rangliste</h3>
+                <table><thead><tr><th>#</th><th>Spieler</th><th>Rang</th><th>XP</th></tr></thead><tbody id="leaderTable"></tbody></table>
+            </div>
+        </div>
+
+        <div id="shop" class="section">
+            <h2 style="margin-bottom:14px;">🛒 Münz-Shop (100% ohne echtes Geld!)</h2>
+            <div class="shop-grid">
+                <div class="shop-card featured">
+                    <span class="game-badge">BELIEBT</span>
+                    <h3>Mystic Gold Pass</h3>
+                    <p style="font-size:22px;font-weight:700;color:#fbbf24;margin:10px 0;">500 🪙 Coins</p>
+                    <button type="button" id="btnGoldPass" class="btn btn-gold" onclick="buyPassWithCoins('gold',500)">Mit Coins holen</button>
+                </div>
+                <div class="shop-card">
+                    <h3>Mystic Ultra Pass</h3>
+                    <p style="font-size:22px;font-weight:700;color:#c084fc;margin:10px 0;">1.500 🪙 Coins</p>
+                    <button type="button" id="btnUltraPass" class="btn btn-primary" onclick="buyPassWithCoins('ultra',1500)">Mit Coins holen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GAME_SKINS = {
+            knight:{name:'Ritter',color:'#38bdf8',visor:'#fbbf24'},
+            elsa:{name:'Eis-Königin',color:'#bae6fd',visor:'#0284c7'},
+            ninja:{name:'Schatten-Ninja',color:'#334155',visor:'#ef4444'},
+            gold:{name:'Gold-Kaiser',color:'#fbbf24',visor:'#ffffff'},
+            demon:{name:'Lava-Dämon',color:'#dc2626',visor:'#fde047'}
+        };
+        const DEFAULT_OWNER = {
+            name:"OG edin YT", pass:"edin2026", id:"#MG-OWNER", xp:9999, coins:99999,
+            passLevel:2, avatar:"👑", avatarMode:"emoji", photoData:"",
+            bio:"Hey! Ich bin OG edin YT und habe Mystic Jump V65 und diese Webseite selbst erstellt. Viel Spaß beim Zocken!",
+            isOwner:true, playSeconds:0
+        };
+
+        let usersDB = [];
+        try { usersDB = JSON.parse(localStorage.getItem('mg_users_db')) || []; } catch(e) { usersDB = []; }
+
+        let ownerAcc = usersDB.find(u => u && (u.isOwner || (u.name && u.name.toLowerCase() === "og edin yt")));
+        if (!ownerAcc) { ownerAcc = {...DEFAULT_OWNER}; usersDB.unshift(ownerAcc); }
+        else { ownerAcc.name = "OG edin YT"; ownerAcc.pass = "edin2026"; ownerAcc.isOwner = true; if(!ownerAcc.bio) ownerAcc.bio = DEFAULT_OWNER.bio; }
+        saveDB();
+
+        let currentUser = null, selectedAvatar = "🚀";
+        function saveDB() { try { localStorage.setItem('mg_users_db', JSON.stringify(usersDB)); } catch(e) {} }
+
+        function getEquippedGameSkin() {
+            try {
+                const g = JSON.parse(localStorage.getItem('mysticJumpV65') || '{}');
+                return GAME_SKINS[g.equippedSkin || 'knight'] || GAME_SKINS.knight;
+            } catch(e) { return GAME_SKINS.knight; }
+        }
+        function renderAvatarHTML(u) {
+            if (u.avatarMode === 'photo' && u.photoData) return `<img src="${u.photoData}">`;
+            if (u.avatarMode === 'skin') {
+                const s = getEquippedGameSkin();
+                return `<div class="skin-pixel-preview" style="background:${s.color}"><div class="skin-pixel-visor" style="background:${s.visor}"></div><div class="skin-pixel-feet"></div></div>`;
+            }
+            return u.avatar || "🚀";
+        }
+
+        function showAuthError(msg) {
+            const err = document.getElementById('authError');
+            err.innerText = msg;
+            err.style.display = 'block';
+        }
+
+        function doRegister() {
+            const n = document.getElementById('authName').value.trim();
+            const p = document.getElementById('authPass').value.trim();
+            if (!n || !p) { showAuthError("Bitte gib zuerst oben einen Namen und ein Passwort ein!"); return; }
+            if (usersDB.some(u => u.name.toLowerCase() === n.toLowerCase())) {
+                showAuthError("Dieser Name existiert schon! Drücke unten auf den gelben 'Anmelden'-Button.");
+                return;
+            }
+            const nu = {
+                name: n, pass: p, id: "#MG-" + Math.floor(1000 + Math.random() * 9000),
+                xp: 0, coins: 200, passLevel: 0, avatar: "🚀", avatarMode: "emoji",
+                photoData: "", bio: "Mystic Jump Spieler!", isOwner: false, playSeconds: 0
+            };
+            usersDB.push(nu);
+            saveDB();
+            loginSuccess(nu);
+        }
+
+        function doLogin() {
+            const n = document.getElementById('authName').value.trim();
+            const p = document.getElementById('authPass').value.trim();
+            if (!n || !p) { showAuthError("Bitte gib deinen Namen und dein Passwort ein!"); return; }
+            const u = usersDB.find(x => x.name.toLowerCase() === n.toLowerCase() && x.pass === p);
+            if (!u) {
+                showAuthError("Name oder Passwort stimmt nicht!");
+                return;
+            }
+            loginSuccess(u);
+        }
+
+        function exportAccountCode() {
+            if (!currentUser) return;
+            const exportObj = { ...currentUser, photoData: "" };
+            const code = btoa(encodeURIComponent(JSON.stringify(exportObj)));
+            if (navigator.clipboard) navigator.clipboard.writeText(code).catch(()=>{});
+            prompt("Kopiere diesen Code und füge ihn auf deinem anderen Handy beim Anmelden ein:", code);
+        }
+        function importAccountCode() {
+            const code = prompt("Füge hier deinen Konto-Code vom anderen Handy ein:");
+            if (!code) return;
+            try {
+                const importedUser = JSON.parse(decodeURIComponent(atob(code.trim())));
+                if (!importedUser.name) throw new Error();
+                const idx = usersDB.findIndex(u => u.name.toLowerCase() === importedUser.name.toLowerCase());
+                if (idx >= 0) usersDB[idx] = { ...usersDB[idx], ...importedUser };
+                else usersDB.push(importedUser);
+                saveDB();
+                loginSuccess(importedUser);
+                alert("Willkommen zurück, " + importedUser.name + "!");
+            } catch (e) {
+                alert("Ungültiger Konto-Code!");
+            }
+        }
+
+        function loginSuccess(u) {
+            currentUser = u;
+            try { localStorage.setItem('mg_current_session', u.name); } catch(e) {}
+            document.getElementById('authOverlay').classList.add('hidden');
+            const isEdin = u.isOwner || u.name.toLowerCase() === "og edin yt";
+            document.getElementById('navOwnerPanel').style.display = isEdin ? 'flex' : 'none';
+            checkPendingGifts();
+            updateUI();
+        }
+
+        function logoutAccount() {
+            try { localStorage.removeItem('mg_current_session'); } catch(e) {}
+            currentUser = null;
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('authOverlay').classList.remove('hidden');
+        }
+
+        window.onload = function() {
+            const activeName = localStorage.getItem('mg_current_session');
+            if (activeName) {
+                const found = usersDB.find(u => u.name.toLowerCase() === activeName.toLowerCase());
+                if (found) loginSuccess(found);
+            }
+            renderOwnerProfileSection();
+            setInterval(() => {
+                if (!currentUser) return;
+                currentUser.playSeconds = (currentUser.playSeconds || 0) + 10;
+                currentUser.coins += 5;
+                currentUser.xp += 10;
+                saveDB();
+                document.getElementById('coinCount').innerText = currentUser.coins;
+                document.getElementById('playtimeDisplay').innerText = `Spielzeit: ${Math.floor(currentUser.playSeconds/60)} Min. (+5 Coins/10s)`;
+            }, 10000);
+        };
+
+        function handlePhotoUpload(ev, target) {
+            const file = ev.target.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas'); c.width = 200; c.height = 200;
+                    c.getContext('2d').drawImage(img, 0, 0, 200, 200);
+                    const data = c.toDataURL('image/jpeg', 0.8);
+                    if (target === 'owner') { const o = usersDB.find(u => u.isOwner); o.avatarMode = 'photo'; o.photoData = data; }
+                    else if (currentUser) { currentUser.avatarMode = 'photo'; currentUser.photoData = data; }
+                    saveDB(); updateUI();
+                };
+                img.src = e.target.result;
+            };
+            r.readAsDataURL(file);
+        }
+        function useGameCharacter(target) {
+            if (target === 'owner') usersDB.find(u => u.isOwner).avatarMode = 'skin';
+            else if (currentUser) currentUser.avatarMode = 'skin';
+            saveDB(); updateUI();
+        }
+        function openOwnerPage() { showTab('ownerProfileView', document.querySelectorAll('.nav-item')[2]); }
+        function openMyProfile() { showTab('profile', document.querySelectorAll('.nav-item')[1]); }
+        function openLeaderboardPage() { showTab('leaderboard', document.querySelectorAll('.nav-item')[3]); }
+
+        function renderOwnerProfileSection() {
+            const o = usersDB.find(u => u.isOwner) || DEFAULT_OWNER;
+            document.getElementById('ownerBigAvatar').innerHTML = renderAvatarHTML(o);
+            document.getElementById('ownerBioDisplay').innerText = o.bio;
+            document.getElementById('ownerActiveSkinLabel').innerText = "Charakter: " + getEquippedGameSkin().name;
+            const isEdin = currentUser && (currentUser.isOwner || currentUser.name.toLowerCase() === "og edin yt");
+            document.getElementById('ownerEditControls').style.display = isEdin ? 'block' : 'none';
+            if (isEdin) document.getElementById('ownerBioInput').value = o.bio;
+        }
+        function saveOwnerProfile() {
+            const o = usersDB.find(u => u.isOwner);
+            o.bio = document.getElementById('ownerBioInput').value.trim() || o.bio;
+            saveDB(); updateUI(); alert("Owner-Profil gespeichert!");
+        }
+
+        function sendOwnerGift() {
+            const name = document.getElementById('giftTargetName').value.trim(), type = document.getElementById('giftTypeSelect').value;
+            const fb = document.getElementById('giftFeedback');
+            if (!name) { fb.innerText = "Bitte Namen eingeben!"; return; }
+            let t = usersDB.find(u => u.name.toLowerCase() === name.toLowerCase());
+            if (!t) {
+                let g = JSON.parse(localStorage.getItem('mg_pending_gifts') || '{}');
+                if (!g[name.toLowerCase()]) g[name.toLowerCase()] = [];
+                g[name.toLowerCase()].push(type);
+                localStorage.setItem('mg_pending_gifts', JSON.stringify(g));
+                fb.innerText = `🎁 Geschenk für ${name} hinterlegt!`; return;
+            }
+            applyGift(t, type); saveDB(); updateUI(); fb.innerText = `✅ Geschenk an ${t.name} gesendet!`;
+        }
+        function applyGift(u, type) {
+            if (type === 'coins_500') u.coins += 500;
+            if (type === 'coins_2000') u.coins += 2000;
+            if (type === 'pass_gold') u.passLevel = Math.max(u.passLevel, 1);
+            if (type === 'pass_ultra') u.passLevel = 2;
+        }
+        function checkPendingGifts() {
+            let g = JSON.parse(localStorage.getItem('mg_pending_gifts') || '{}'), k = currentUser.name.toLowerCase();
+            if (g[k] && g[k].length) { g[k].forEach(x => applyGift(currentUser, x)); delete g[k]; localStorage.setItem('mg_pending_gifts', JSON.stringify(g)); saveDB(); alert("🎁 OG edin YT hat dir ein Geschenk geschickt!"); }
+        }
+
+        function updateUI() {
+            if (!currentUser) return;
+            const isEdin = currentUser.isOwner || currentUser.name.toLowerCase() === "og edin yt";
+            const badge = isEdin ? `<span class="owner-tag">OWNER</span>` : '';
+            document.getElementById('userTag').innerHTML = `${currentUser.avatar} ${currentUser.name} ${badge}`;
+            document.getElementById('profNameDisplay').innerHTML = `${currentUser.name} ${badge}`;
+            document.getElementById('profIDDisplay').innerText = "ID: " + currentUser.id;
+            document.getElementById('profAvDisplay').innerHTML = renderAvatarHTML(currentUser);
+            document.getElementById('profSkinDisplay').innerText = "Skin: " + getEquippedGameSkin().name;
+            document.getElementById('userBioInput').value = currentUser.bio || "";
+            document.getElementById('coinCount').innerText = currentUser.coins;
+            document.getElementById('realPlayerCount').innerText = usersDB.length;
+            document.getElementById('profPassDisplay').innerText = isEdin ? "👑 Owner Pass" : (currentUser.passLevel === 2 ? "👑 Ultra Pass" : (currentUser.passLevel === 1 ? "⭐ Gold Pass" : "Standard Pass"));
+
+            const sel = document.getElementById('giftPlayerSelect');
+            sel.innerHTML = `<option value="">-- Spieler wählen (${usersDB.length}) --</option>` + usersDB.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
+
+            const b1 = document.getElementById('btnGoldPass'), b2 = document.getElementById('btnUltraPass');
+            b1.innerText = currentUser.passLevel >= 1 ? "Aktiviert ✓" : "Mit Coins holen"; b1.disabled = currentUser.passLevel >= 1;
+            b2.innerText = currentUser.passLevel >= 2 ? "Aktiviert ✓" : "Mit Coins holen"; b2.disabled = currentUser.passLevel >= 2;
+
+            document.getElementById('leaderTable').innerHTML = [...usersDB].sort((a,b) => b.xp - a.xp).map((u, i) => `
+                <tr><td>#${i+1}</td><td>${u.avatar} ${u.name}</td><td>${u.isOwner ? '<span class="owner-tag">OWNER</span>' : 'Spieler'}</td><td>${u.xp} XP</td></tr>
+            `).join('');
+            renderOwnerProfileSection();
+        }
+        function showTab(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (el) el.classList.add('active');
+            document.getElementById('pageTitle').innerText = el ? el.innerText.replace(/^[^\w]+/,'') : id;
+            updateUI();
+        }
+        function playMysticJump() { window.location.href = "MYSTIC_JUMP_V65.html"; }
+        function selectAv(av, el) {
+            selectedAvatar = av;
+            if (currentUser) { currentUser.avatarMode = 'emoji'; currentUser.avatar = av; }
+            document.querySelectorAll('.av-opt').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected'); updateUI();
+        }
+        function saveProfile() {
+            if (!currentUser) return;
+            currentUser.bio = document.getElementById('userBioInput').value.trim();
+            saveDB(); updateUI(); alert("Gespeichert!");
+        }
+        function buyPassWithCoins(type, cost) {
+            if (!currentUser) return;
+            if (currentUser.coins < cost) return alert(`Du brauchst ${cost} Coins!`);
+            currentUser.coins -= cost;
+            currentUser.passLevel = type === 'gold' ? 1 : 2;
+            saveDB(); updateUI(); alert("Freigeschaltet!");
+        }
+    </script>
+</body>
+</html>
