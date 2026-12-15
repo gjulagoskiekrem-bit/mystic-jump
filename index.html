@@ -212,7 +212,7 @@
 
                 <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #22c55e;margin-bottom:20px;">
                     <h3 style="color:#4ade80;margin-bottom:6px;">🎁 Alles schenken (Fähigkeiten, Owner-Pässe & echte Skins)</h3>
-                    <p style="color:#cbd5e1;font-size:13px;margin-bottom:14px;">Wähle den Empfänger und entscheide, ob du <strong>ALLE Fähigkeiten</strong> auf einmal oder eine <strong>einzelne Fähigkeit</strong> schenken willst:</p>
+                    <p style="color:#cbd5e1;font-size:13px;margin-bottom:14px;">Wähle den Empfänger (leer = direkt für dich) oder gib einem Freund den kurzen 6-stelligen Code:</p>
                     
                     <select id="giftPlayerSelect" onchange="document.getElementById('giftTargetName').value=this.value"><option value="">-- Spieler auswählen --</option></select>
                     <input type="text" id="giftTargetName" placeholder="Empfänger-Name (leer lassen = direkt für OGedinYT)...">
@@ -264,9 +264,9 @@
                     </select>
                     <button type="button" class="btn btn-green" onclick="sendUniversalGift()">🎁 Auswahl jetzt vergeben</button>
                     <p id="giftFeedback" style="color:#4ade80;font-size:13px;margin-top:10px;font-weight:700;"></p>
-                    <div id="giftCodeBox" style="display:none;margin-top:10px;background:#120b29;border:1px solid #fbbf24;padding:12px;border-radius:12px;">
-                        <p style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">Code für zweites Gerät (Handy/PC):</p>
-                        <input type="text" id="generatedGiftCodeOutput" readonly style="margin-bottom:0;color:#fbbf24;font-weight:800;text-align:center;">
+                    <div id="giftCodeBox" style="display:none;margin-top:10px;background:#120b29;border:2px solid #fbbf24;padding:12px;border-radius:12px;text-align:center;">
+                        <p style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">Kurzer Geschenk-Code (für alle Geräte):</p>
+                        <input type="text" id="generatedGiftCodeOutput" readonly style="margin-bottom:0;color:#fbbf24;font-weight:900;font-size:22px;letter-spacing:3px;text-align:center;">
                     </div>
                 </div>
 
@@ -314,10 +314,10 @@
                 </div>
                 <textarea id="userBioInput" placeholder="Über mich..."></textarea>
 
-                <div style="background:#120b29;padding:12px;border-radius:12px;border:1px solid rgba(34,197,94,0.4);margin-bottom:10px;">
-                    <p style="font-size:12px;color:#4ade80;font-weight:700;margin-bottom:6px;">🎁 Geschenk-Code einlösen:</p>
+                <div style="background:#120b29;padding:14px;border-radius:12px;border:2px solid rgba(34,197,94,0.6);margin-bottom:12px;">
+                    <p style="font-size:13px;color:#4ade80;font-weight:800;margin-bottom:8px;">🎁 Kurzen Geschenk-Code einlösen (wird direkt in Mystic Jump aktiviert):</p>
                     <div style="display:flex;gap:8px;">
-                        <input type="text" id="redeemGiftCodeInput" placeholder="Code einfügen..." style="margin-bottom:0;">
+                        <input type="text" id="redeemGiftCodeInput" placeholder="z.B. MY-4821" style="margin-bottom:0;font-weight:800;letter-spacing:2px;text-transform:uppercase;">
                         <button type="button" class="btn btn-green" style="width:auto;" onclick="redeemGiftCode()">Einlösen</button>
                     </div>
                 </div>
@@ -351,6 +351,90 @@
     <script>
         const EXCLUSIVE_OWNER_NAME = "ogedinyt";
         const BLOCKED_FAKE_NAMES = ["og edin yt", "og18yt", "og 18 jt", "ogdt", "owner", "admin"];
+
+        const SHORT_CODE_ITEMS = [
+            "mj_ab_all",
+            "mj_ab_ice",
+            "mj_ab_fire",
+            "mj_ab_shield",
+            "mj_ab_magnet",
+            "mj_ab_doubleJump",
+            "mj_ab_jetpack",
+            "admin_1",
+            "admin_2",
+            "admin_3",
+            "mj_skin_owner",
+            "mj_skin_galaxy",
+            "mj_skin_diamond",
+            "mj_skin_demon",
+            "mj_skin_elsa",
+            "mj_skin_gold",
+            "mj_skin_ninja",
+            "mj_dove_white",
+            "mj_dove_gold",
+            "mj_dove_galaxy",
+            "mj_gems_50000",
+            "coins_50000",
+            "pass_1",
+            "pass_2",
+            "pass_3",
+            "pass_4",
+            "pass_5",
+            "pass_6"
+        ];
+
+        const SHORT_CODE_LABELS = {
+            "mj_ab_all": "⚡ ALLE Mystic Jump Fähigkeiten",
+            "mj_ab_ice": "❄️ Fähigkeit: Eis-Frost",
+            "mj_ab_fire": "🔥 Fähigkeit: Feuer-Boost",
+            "mj_ab_shield": "🛡️ Fähigkeit: Schutz-Schild",
+            "mj_ab_magnet": "🧲 Fähigkeit: Münz-Magnet",
+            "mj_ab_doubleJump": "🦘 Fähigkeit: Doppelsprung",
+            "mj_ab_jetpack": "🚀 Fähigkeit: Jetpack-Flug",
+            "admin_1": "🛡️ Junior-Mod Pass",
+            "admin_2": "⚔️ Mystic Admin Pass (+ Owner-Krone + Alle Fähigkeiten)",
+            "admin_3": "👑 Co-Owner Pass (+ Owner-Krone + Alle Fähigkeiten + Galaxie-Taube)",
+            "mj_skin_owner": "👑 Skin: OG Owner-Krone",
+            "mj_skin_galaxy": "🌌 Skin: Galaxie-Gott",
+            "mj_skin_diamond": "💎 Skin: Diamant-Phantom",
+            "mj_skin_demon": "🔥 Skin: Lava-Dämon",
+            "mj_skin_elsa": "❄️ Skin: Eis-Königin",
+            "mj_skin_gold": "👑 Skin: Gold-Kaiser",
+            "mj_skin_ninja": "🥷 Skin: Schatten-Ninja",
+            "mj_dove_white": "🕊️ Weiße Friedens-Taube",
+            "mj_dove_gold": "🌟 Goldene Königs-Taube",
+            "mj_dove_galaxy": "🌌 Galaxie-Taube",
+            "mj_gems_50000": "💎 50.000 Mystic-Jump Diamanten",
+            "coins_50000": "🪙 50.000 Website-Münzen",
+            "pass_1": "⭐ Mystic Gold Pass",
+            "pass_2": "👑 Mystic Ultra Pass",
+            "pass_3": "💎 Diamant VIP Pass",
+            "pass_4": "🔥 Titan Legenden Pass",
+            "pass_5": "🌌 Galaxie Mythic Pass",
+            "pass_6": "⚡ Gottheits-Pass OMEGA"
+        };
+
+        function generateShortGiftCode(type) {
+            let idx = SHORT_CODE_ITEMS.indexOf(type);
+            if (idx < 0) idx = 0;
+            const salt = Math.floor(Math.random() * 300) + 10;
+            const num = salt * 30 + idx;
+            const check = ((num * 7 + idx * 3) % 9) + 1;
+            return `MY-${num}${check}`;
+        }
+
+        function decodeShortGiftCode(raw) {
+            const clean = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const digits = clean.startsWith('MY') ? clean.slice(2) : clean;
+            if (!/^\d{4,6}$/.test(digits)) return null;
+            const check = parseInt(digits.slice(-1), 10);
+            const num = parseInt(digits.slice(0, -1), 10);
+            const idx = num % 30;
+            const expectedCheck = ((num * 7 + idx * 3) % 9) + 1;
+            if (check !== expectedCheck || idx < 0 || idx >= SHORT_CODE_ITEMS.length) return null;
+            const type = SHORT_CODE_ITEMS[idx];
+            return { type: type, label: SHORT_CODE_LABELS[type] || type };
+        }
 
         const DOVES_SHOP = [
             { id: "white", name: "Weiße Friedens-Taube", icon: "🕊️", cost: 400, perks: ["Fliegt neben dir im Spiel", "Sammelt nahe Diamanten automatisch ein", "+15% Bonus-Diamanten pro Runde"] },
@@ -694,7 +778,6 @@
                 if (found) {
                     loginSuccess(found);
                 } else {
-                    // Automatisch direkt als Owner OGedinYT einloggen!
                     instantOwnerLogin();
                 }
             }
@@ -858,16 +941,17 @@
             reloadDB();
             const fb = document.getElementById('giftFeedback');
             const key = name.trim().toLowerCase();
-            const codeToken = "GIFT-" + btoa(encodeURIComponent(JSON.stringify({ to: key, type: type, label: label })));
+            const shortCode = generateShortGiftCode(type);
+
             document.getElementById('giftCodeBox').style.display = 'block';
-            document.getElementById('generatedGiftCodeOutput').value = codeToken;
+            document.getElementById('generatedGiftCodeOutput').value = shortCode;
 
             if (key === currentUser.name.trim().toLowerCase()) {
                 applyGiftDirectly(currentUser, type, true);
                 saveDB();
                 syncActivePlayerToStorage();
                 updateUI();
-                fb.innerText = `✅ "${label}" direkt für dich freigeschaltet!`;
+                fb.innerText = `✅ "${label}" direkt für dich freigeschaltet! (Code: ${shortCode})`;
                 showGiftToast(`🎁 Direkt für dich freigeschaltet:<br>${label}`);
                 return;
             }
@@ -883,28 +967,35 @@
             pending[key].push({ type: type, label: label, from: "OGedinYT" });
             localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
 
-            fb.innerText = `✅ "${label}" an ${name} vergeben!`;
+            fb.innerText = `✅ Code ${shortCode} erstellt! Gib ihn ${name} zum Einlösen im Profil.`;
             updateUI();
         }
 
         function redeemGiftCode() {
             if (!currentUser) return;
             const rawCode = document.getElementById('redeemGiftCodeInput').value.trim();
-            if (!rawCode.startsWith("GIFT-")) return alert("Ungültiger Geschenk-Code!");
-            try {
-                const payload = JSON.parse(decodeURIComponent(atob(rawCode.replace("GIFT-", ""))));
-                if (payload.to && payload.to !== currentUser.name.trim().toLowerCase()) {
-                    return alert("Dieser Geschenk-Code ist für den Spieler: " + payload.to);
-                }
-                applyGiftDirectly(currentUser, payload.type, true);
-                saveDB();
-                syncActivePlayerToStorage();
-                document.getElementById('redeemGiftCodeInput').value = "";
-                updateUI();
-                showGiftToast(`🎁 Geschenk von OGedinYT eingelöst:<br>${payload.label}`);
-            } catch(e) {
-                alert("Geschenk-Code konnte nicht gelesen werden!");
+            if (!rawCode) return alert("Bitte gib zuerst einen Geschenk-Code ein!");
+
+            const decoded = decodeShortGiftCode(rawCode);
+            if (!decoded) {
+                return alert("Ungültiger Code! Prüfe, ob du ihn richtig abgetippt hast (z.B. MY-4821).");
             }
+
+            let usedCodes = [];
+            try { usedCodes = JSON.parse(localStorage.getItem('mg_used_short_codes') || '[]'); } catch(e) {}
+            const normCode = rawCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (usedCodes.includes(normCode)) {
+                return alert("Diesen Geschenk-Code hast du auf diesem Gerät bereits eingelöst!");
+            }
+            usedCodes.push(normCode);
+            localStorage.setItem('mg_used_short_codes', JSON.stringify(usedCodes));
+
+            applyGiftDirectly(currentUser, decoded.type, true);
+            saveDB();
+            syncActivePlayerToStorage();
+            document.getElementById('redeemGiftCodeInput').value = "";
+            updateUI();
+            showGiftToast(`🎁 Eingelöst & in Mystic Jump aktiviert:<br>${decoded.label}`);
         }
 
         function checkAllIncomingGifts() {
