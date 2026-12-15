@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mystic Jump V65 – Pixel Fantasy</title>
+    <title>MYSTIC JUMP V65 – Pixel Fantasy</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,12 +11,12 @@
             padding: 0;
             user-select: none;
             -webkit-user-select: none;
-            font-family: "Courier New", Courier, monospace, -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: "Courier New", Courier, monospace, sans-serif;
         }
         html, body {
             width: 100%;
             height: 100%;
-            background: #0c1428;
+            background: #0b132b;
             color: #ffffff;
             overflow: hidden;
         }
@@ -24,293 +24,476 @@
             position: relative;
             width: 100vw;
             height: 100vh;
-            background: #1a2a4a;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             overflow: hidden;
+            background: #1d4ed8;
         }
         canvas {
             display: block;
             width: 100%;
             height: 100%;
-            max-width: 520px;
             image-rendering: pixelated;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
-            border-left: 3px solid #2d3e5e;
-            border-right: 3px solid #2d3e5e;
         }
 
-        /* Oberes Pixel-HUD */
-        .hud {
-            position: absolute;
+        /* --- OBERES HUD (WIE AUF DEM SCREENSHOT) --- */
+        .top-hud {
+            position: fixed;
             top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 520px;
-            padding: 0 10px;
+            left: 12px;
+            right: 12px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            z-index: 20;
+            align-items: flex-start;
+            z-index: 40;
             pointer-events: none;
+            gap: 8px;
+        }
+        .hud-left, .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+        .pixel-badge {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid #475569;
+            box-shadow: 0 3px 0 #090d16;
+            padding: 6px 11px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
             gap: 6px;
         }
-        .hud-pill {
-            background: rgba(15, 23, 42, 0.88);
-            border: 2px solid #475569;
-            box-shadow: 0 3px 0 #0f172a;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-weight: 900;
-            font-size: 13px;
-            pointer-events: auto;
-            letter-spacing: 0.5px;
+        .owner-badge {
+            border-color: #fbbf24;
+            color: #fde047;
+            text-shadow: 1px 1px 0 #78350f;
         }
-        .back-portal-btn {
-            background: #dc2626;
+        .pixel-btn {
+            background: #1e293b;
             color: #ffffff;
-            border: 2px solid #fca5a5;
-            box-shadow: 0 3px 0 #7f1d1d;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-weight: 900;
+            border: 2px solid #94a3b8;
+            box-shadow: 0 3px 0 #0f172a;
+            padding: 6px 11px;
+            border-radius: 5px;
             font-size: 12px;
+            font-weight: 900;
             cursor: pointer;
-            pointer-events: auto;
+            transition: transform 0.06s;
         }
-        .back-portal-btn:active {
+        .pixel-btn:hover {
+            background: #334155;
+            border-color: #fde047;
+        }
+        .pixel-btn:active {
             transform: translateY(2px);
-            box-shadow: 0 1px 0 #7f1d1d;
+            box-shadow: 0 1px 0 #0f172a;
         }
+        .btn-red {
+            background: #dc2626;
+            border-color: #fca5a5;
+            box-shadow: 0 3px 0 #7f1d1d;
+        }
+        .btn-red:hover { background: #ef4444; }
+        .btn-green {
+            background: #16a34a;
+            border-color: #86efac;
+            box-shadow: 0 3px 0 #14532d;
+        }
+        .btn-green:hover { background: #22c55e; }
+        .btn-gold {
+            background: #d97706;
+            border-color: #fef08a;
+            box-shadow: 0 3px 0 #78350f;
+        }
+        .btn-gold:hover { background: #f59e0b; }
 
-        /* Dimensions-Fortschrittsbalken wie im Original */
-        .world-banner {
-            position: absolute;
-            top: 50px;
+        /* --- DIMENSIONS-BALKEN IN DER MITTE OBEN --- */
+        .dimension-hud {
+            position: fixed;
+            top: 52px;
             left: 50%;
             transform: translateX(-50%);
-            width: calc(100% - 20px);
-            max-width: 500px;
-            background: rgba(15, 23, 42, 0.85);
-            border: 2px solid #fbbf24;
-            border-radius: 6px;
-            padding: 5px 10px;
-            text-align: center;
-            z-index: 18;
+            width: min(680px, calc(100% - 24px));
+            background: rgba(15, 23, 42, 0.82);
+            border: 2px solid #334155;
+            box-shadow: 0 3px 0 #090d16;
+            border-radius: 5px;
+            padding: 5px 12px;
+            z-index: 35;
             pointer-events: none;
+            text-align: center;
         }
-        .world-banner-title {
+        .dim-top-row {
+            display: flex;
+            justify-content: space-between;
             font-size: 11px;
             font-weight: 900;
-            color: #fde047;
-            letter-spacing: 1px;
-            text-transform: uppercase;
+            color: #e2e8f0;
+            margin-bottom: 4px;
         }
-        .world-progress-bg {
+        .dim-bar-outer {
             width: 100%;
-            height: 6px;
-            background: #1e293b;
+            height: 7px;
+            background: #0f172a;
+            border: 1px solid #475569;
             border-radius: 3px;
-            margin-top: 4px;
             overflow: hidden;
         }
-        .world-progress-fill {
+        .dim-bar-inner {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #22c55e, #fde047);
+            background: linear-gradient(90deg, #22c55e, #fde047, #38bdf8);
             transition: width 0.15s linear;
         }
 
-        /* Fähigkeiten-Leiste unten */
-        .ability-hud-bar {
-            position: absolute;
+        /* --- UNTERES HUD: FÄHIGKEITEN & KRAFTKISTE --- */
+        .bottom-hud {
+            position: fixed;
             bottom: 12px;
             left: 50%;
             transform: translateX(-50%);
-            width: 100%;
-            max-width: 520px;
-            padding: 0 10px;
+            width: min(760px, calc(100% - 20px));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 40;
+            pointer-events: none;
+        }
+        .ability-row {
             display: flex;
             justify-content: center;
-            gap: 6px;
             flex-wrap: wrap;
-            z-index: 25;
+            gap: 6px;
+            pointer-events: auto;
         }
-        .ab-slot {
-            background: rgba(15, 23, 42, 0.92);
+        .ab-key-btn {
+            background: rgba(15, 23, 42, 0.9);
             border: 2px solid #38bdf8;
             box-shadow: 0 3px 0 #0369a1;
             color: #ffffff;
-            padding: 7px 9px;
-            border-radius: 6px;
-            font-size: 11px;
+            padding: 7px 10px;
+            border-radius: 5px;
+            font-size: 12px;
             font-weight: 900;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
-        .ab-slot.active-now {
+        .ab-key-btn.active-effect {
             background: #0284c7;
             border-color: #fde047;
-            box-shadow: 0 0 12px #38bdf8;
+            box-shadow: 0 0 14px #38bdf8;
         }
-        .ab-slot.locked {
-            opacity: 0.4;
+        .ab-key-btn.locked {
+            opacity: 0.42;
             border-color: #475569;
             box-shadow: none;
             cursor: not-allowed;
         }
+        .crate-hint-bar {
+            background: rgba(15, 23, 42, 0.88);
+            border: 2px solid #fbbf24;
+            color: #fde047;
+            padding: 5px 14px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 900;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        .crate-hint-bar:hover {
+            background: #1e293b;
+        }
 
-        /* Startmenü im Pixel-Fantasy-Stil */
-        .menu-overlay {
-            position: absolute;
+        /* --- HAUPTMENÜ OVERLAY (WIE SCREENSHOT 1) --- */
+        .overlay-screen {
+            position: fixed;
             inset: 0;
-            background: linear-gradient(180deg, rgba(28, 63, 110, 0.93) 0%, rgba(16, 33, 62, 0.96) 100%);
-            z-index: 30;
+            background: linear-gradient(180deg, rgba(29, 78, 216, 0.72) 0%, rgba(15, 23, 42, 0.92) 100%);
+            backdrop-filter: blur(2px);
+            z-index: 60;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
-            padding: 56px 14px 24px;
+            padding: 62px 16px 28px;
             overflow-y: auto;
-            text-align: center;
         }
-        .menu-overlay.hidden {
+        .overlay-screen.hidden {
             display: none !important;
         }
-        .menu-inner {
+        .menu-container {
             width: 100%;
-            max-width: 460px;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
         }
-        .title-logo {
-            font-size: 34px;
+        .game-main-title {
+            font-size: clamp(34px, 6vw, 52px);
             font-weight: 900;
             color: #fbbf24;
-            text-shadow: 3px 3px 0 #78350f, 0 0 20px rgba(251, 191, 36, 0.55);
-            letter-spacing: 2px;
-            margin-bottom: 2px;
+            text-shadow: 4px 4px 0 #78350f, -2px -2px 0 #0f172a, 0 0 25px rgba(251, 191, 36, 0.6);
+            letter-spacing: 3px;
+            line-height: 1.05;
         }
-        .subtitle-logo {
-            font-size: 11px;
-            font-weight: 900;
-            color: #bae6fd;
-            letter-spacing: 2px;
-            margin-bottom: 12px;
-        }
-        .player-status-box {
-            background: rgba(15, 23, 42, 0.85);
-            border: 2px solid #fbbf24;
-            box-shadow: 0 4px 0 #78350f;
-            border-radius: 8px;
-            padding: 9px 12px;
+        .game-sub-title {
             font-size: 12px;
-            margin-bottom: 12px;
-            line-height: 1.5;
-        }
-        .play-big-btn {
-            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-            border: 3px solid #fef08a;
-            box-shadow: 0 5px 0 #14532d;
-            color: #ffffff;
-            text-shadow: 2px 2px 0 #14532d;
-            font-size: 20px;
             font-weight: 900;
-            padding: 13px 20px;
-            border-radius: 8px;
-            width: 100%;
-            cursor: pointer;
-            margin-bottom: 14px;
-            letter-spacing: 1px;
+            color: #e0f2fe;
+            letter-spacing: 2.5px;
+            margin-top: 6px;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 0 #0f172a;
         }
-        .play-big-btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 #14532d;
+        .game-stats-line {
+            font-size: 12px;
+            font-weight: 900;
+            color: #fde047;
+            margin-bottom: 14px;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 6px 14px;
+            border-radius: 5px;
+            border: 1px solid #475569;
         }
 
-        .section-box {
-            background: rgba(15, 23, 42, 0.84);
-            border: 2px solid #475569;
+        /* Vertikale Hauptmenü-Buttons wie auf Screenshot 1 */
+        .main-menu-stack {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .menu-nav-btn {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.88);
+            border: 2px solid #64748b;
             box-shadow: 0 4px 0 #090d16;
+            color: #ffffff;
+            padding: 11px 16px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.08s, border-color 0.12s;
+        }
+        .menu-nav-btn:hover {
+            border-color: #fde047;
+            background: #1e293b;
+            transform: scale(1.02);
+        }
+        .menu-nav-btn.play-primary {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            border-color: #fef08a;
+            box-shadow: 0 5px 0 #14532d;
+            font-size: 19px;
+            text-shadow: 2px 2px 0 #14532d;
+        }
+        .menu-nav-btn.play-primary:hover {
+            background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+        }
+
+        /* --- MODAL / UNTERMENÜS (SHOP, KRAFTKISTE, SKINS, WELTEN, REKORDE) --- */
+        .modal-box {
+            width: 100%;
+            max-width: 640px;
+            background: #0f172a;
+            border: 3px solid #fbbf24;
+            box-shadow: 0 8px 0 #090d16;
             border-radius: 8px;
-            padding: 11px;
-            margin-bottom: 12px;
+            padding: 16px;
             text-align: left;
         }
-        .section-box h4 {
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .modal-header h2 {
+            font-size: 18px;
             color: #fde047;
-            font-size: 12px;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 1px;
         }
-        .grid-select {
+        .grid-2 {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 7px;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 10px;
         }
-        .item-btn {
+        .card-item {
             background: #1e293b;
             border: 2px solid #475569;
-            box-shadow: 0 3px 0 #0f172a;
-            color: #ffffff;
-            padding: 8px 9px;
+            box-shadow: 0 3px 0 #090d16;
             border-radius: 6px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            text-align: left;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
         }
-        .item-btn.equipped {
+        .card-item.equipped {
             border-color: #4ade80;
-            background: rgba(22, 163, 74, 0.35);
-            box-shadow: 0 3px 0 #14532d;
+            background: rgba(22, 163, 74, 0.25);
         }
-        .item-btn.locked {
-            opacity: 0.55;
+        .card-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffffff;
         }
+        .card-desc {
+            font-size: 11px;
+            color: #cbd5e1;
+            line-height: 1.35;
+        }
+
+        /* Kraftkisten-Animation */
+        .crate-stage {
+            background: #1e293b;
+            border: 2px dashed #fbbf24;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .crate-icon-big {
+            font-size: 54px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .crate-shake {
+            animation: shakeCrate 0.4s infinite;
+        }
+        @keyframes shakeCrate {
+            0% { transform: rotate(0deg) scale(1.05); }
+            25% { transform: rotate(-10deg) scale(1.1); }
+            50% { transform: rotate(10deg) scale(1.1); }
+            75% { transform: rotate(-6deg) scale(1.05); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        /* Toast-Benachrichtigung oben */
+        .toast-msg {
+            position: fixed;
+            top: 98px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            border: 2px solid #4ade80;
+            color: #4ade80;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 900;
+            z-index: 90;
+            pointer-events: none;
+            box-shadow: 0 4px 0 #090d16;
+            transition: opacity 0.2s;
+        }
+        .toast-msg.hidden { opacity: 0; }
     </style>
 </head>
 <body>
     <div id="gameWrapper">
-        <div class="hud">
-            <button type="button" class="back-portal-btn" onclick="returnToPortal()">⬅ PORTAL</button>
-            <div class="hud-pill" style="color:#4ade80;">⛰️ <span id="hudHeight">0</span>m</div>
-            <div class="hud-pill" style="color:#38bdf8;">💎 <span id="hudGems">200</span></div>
-        </div>
-
-        <div id="worldBanner" class="world-banner" style="display:none;">
-            <div id="worldBannerText" class="world-banner-title">🌍 WELT 1: ERDE • NÄCHSTE DIMENSION IN 1.000m</div>
-            <div class="world-progress-bg">
-                <div id="worldProgressFill" class="world-progress-fill"></div>
+        <!-- OBERES HUD -->
+        <div class="top-hud">
+            <div class="hud-left">
+                <button type="button" class="pixel-btn btn-red" onclick="returnToPortal()">⬅ PORTAL</button>
+                <div id="ownerTag" class="pixel-badge owner-badge">👑 SPIELER: GAST</div>
+                <div class="pixel-badge" style="color:#4ade80;">⛰️ <span id="hudHeight">0</span>m</div>
+                <div class="pixel-badge" style="color:#38bdf8;">💎 <span id="hudGems">200</span></div>
+            </div>
+            <div class="hud-right">
+                <div id="modeBadge" class="pixel-badge" style="color:#fde047;">🎮 SOLO</div>
+                <button type="button" id="soundBtn" class="pixel-btn" onclick="toggleSound()">🔊 AN</button>
+                <button type="button" class="pixel-btn" onclick="toggleFullscreen()">⛶ VOLLBILD</button>
+                <button type="button" id="pauseMenuBtn" class="pixel-btn btn-gold" style="display:none;" onclick="pauseToMenu()">🏠 MENÜ</button>
             </div>
         </div>
 
-        <canvas id="gameCanvas" width="460" height="800"></canvas>
+        <!-- DIMENSIONS-FORTSCHRITTSBALKEN -->
+        <div id="dimensionHud" class="dimension-hud" style="display:none;">
+            <div class="dim-top-row">
+                <span id="dimCurrentLabel">🌍 ERDE • 0 PUNKTE</span>
+                <span id="dimNextLabel">NÄCHSTE DIMENSION IN 1.000m</span>
+            </div>
+            <div class="dim-bar-outer">
+                <div id="dimBarInner" class="dim-bar-inner"></div>
+            </div>
+        </div>
 
-        <div id="abilityHudBar" class="ability-hud-bar" style="display:none;"></div>
+        <!-- TOAST MELDUNG -->
+        <div id="toastMsg" class="toast-msg hidden"></div>
 
-        <div id="startMenu" class="menu-overlay">
-            <div class="menu-inner">
-                <div class="title-logo">MYSTIC JUMP</div>
-                <div class="subtitle-logo">PIXEL FANTASY • 6 WORLDS • V65</div>
-                <div id="playerStatusBox" class="player-status-box">Lädt Spielerdaten...</div>
+        <!-- HAUPT-CANVAS -->
+        <canvas id="gameCanvas"></canvas>
 
-                <button type="button" class="play-big-btn" onclick="startGame()">▶ SPIELEN</button>
+        <!-- UNTERES HUD: FÄHIGKEITEN & KRAFTKISTE -->
+        <div id="bottomHud" class="bottom-hud" style="display:none;">
+            <div id="abilityRow" class="ability-row"></div>
+            <div class="crate-hint-bar" onclick="openSubModal('shop')">
+                ⚡ Tasten 1–6 für Fähigkeiten • 🎁 Hier klicken: Im Shop Kraftkiste öffnen
+            </div>
+        </div>
 
-                <div class="section-box">
-                    <h4>⚡ Freigeschaltete Fähigkeiten (Im Spiel antippen)</h4>
-                    <div id="menuAbilitiesList" class="grid-select"></div>
+        <!-- HAUPTMENÜ OVERLAY (WIE SCREENSHOT 1) -->
+        <div id="mainMenuOverlay" class="overlay-screen">
+            <div class="menu-container">
+                <div class="game-main-title">MYSTIC JUMP</div>
+                <div class="game-sub-title">PIXEL FANTASY • 6 WORLDS</div>
+                <div id="menuSummaryLine" class="game-stats-line">
+                    V65 • LEVEL 1 • XP 0 • 💎 200 DIAMANTEN
                 </div>
 
-                <div class="section-box">
-                    <h4>🎭 Echte Mystic Jump Skins</h4>
-                    <div id="menuSkinsList" class="grid-select"></div>
+                <div class="main-menu-stack">
+                    <button type="button" class="menu-nav-btn play-primary" onclick="startGame('solo')">
+                        ▶ SPIELEN
+                    </button>
+                    <button type="button" class="menu-nav-btn" onclick="startGame('ai')">
+                        🤖 GEGEN KI SPIELEN
+                    </button>
+                    <button type="button" class="menu-nav-btn" onclick="openSubModal('shop')">
+                        🎁 KRAFTKISTEN & SHOP
+                    </button>
+                    <button type="button" class="menu-nav-btn" onclick="openSubModal('abilities')">
+                        ⚡ FÄHIGKEITEN (6)
+                    </button>
+                    <button type="button" class="menu-nav-btn" onclick="openSubModal('skins')">
+                        🎭 CHARAKTERE & SKINS
+                    </button>
+                    <button type="button" class="menu-nav-btn" onclick="openSubModal('doves')">
+                        🕊️ TAUBEN-BEGLEITER
+                    </button>
+                    <button type="button" class="menu-nav-btn" onclick="openSubModal('worlds')">
+                        🌍 6 WELTEN & REKORDE
+                    </button>
                 </div>
+            </div>
+        </div>
 
-                <div class="section-box">
-                    <h4>🕊️ Tauben-Begleiter</h4>
-                    <div id="menuDovesList" class="grid-select"></div>
+        <!-- UNTERMENÜ-MODAL (SHOP, KRAFTKISTEN, SKINS, FÄHIGKEITEN, WELTEN) -->
+        <div id="subModalOverlay" class="overlay-screen hidden" style="z-index: 75;">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h2 id="subModalTitle">MENÜ</h2>
+                    <button type="button" class="pixel-btn btn-red" onclick="closeSubModal()">✖ SCHLIESSEN</button>
                 </div>
+                <div id="subModalContent"></div>
             </div>
         </div>
     </div>
@@ -318,111 +501,202 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        const W = canvas.width;
-        const H = canvas.height;
 
-        // 6 Pixel-Fantasy-Welten passend zum Original
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        function resizeCanvas() {
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = W;
+            canvas.height = H;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- WEB AUDIO 8-BIT SOUND ENGINE ---
+        let soundEnabled = true;
+        let audioCtx = null;
+        function playTone(freq, type = 'square', duration = 0.09, vol = 0.08, slideTo = null) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundBtn').innerText = soundEnabled ? '🔊 AN' : '🔇 AUS';
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function showToast(text, color = '#4ade80') {
+            const el = document.getElementById('toastMsg');
+            el.innerText = text;
+            el.style.borderColor = color;
+            el.style.color = color;
+            el.classList.remove('hidden');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        // --- 6 PIXEL-FANTASY-WELTEN ---
         const WORLDS = [
             {
-                name: 'WELT 1: ERDE',
+                id: 1,
+                name: 'ERDE',
+                icon: '🌍',
                 minHeight: 0,
-                skyTop: '#3b82f6',
-                skyBot: '#bae6fd',
+                skyTop: '#2563eb',
+                skyMid: '#60a5fa',
+                skyBot: '#dbeafe',
                 sunColor: '#fde047',
                 sunGlow: 'rgba(253, 224, 71, 0.35)',
-                mountainFar: '#64748b',
-                mountainNear: '#334155',
-                islandTop: '#22c55e',
-                islandGrassDark: '#15803d',
-                islandDirt: '#78350f',
-                islandDirtDark: '#451a03',
-                hasTrees: true,
+                mountainBack: '#64748b',
+                mountainFront: '#334155',
+                hillColor: '#15803d',
+                grassTop: '#22c55e',
+                grassDark: '#166534',
+                dirtMain: '#78350f',
+                dirtDark: '#451a03',
+                waterColor: '#38bdf8',
+                trees: true,
+                castles: true,
                 stars: false
             },
             {
-                name: 'WELT 2: HIMMELSREICH',
+                id: 2,
+                name: 'HIMMELSREICH',
+                icon: '☁️',
                 minHeight: 1000,
                 skyTop: '#0284c7',
+                skyMid: '#38bdf8',
                 skyBot: '#fef08a',
                 sunColor: '#ffffff',
                 sunGlow: 'rgba(255, 255, 255, 0.45)',
-                mountainFar: '#93c5fd',
-                mountainNear: '#60a5fa',
-                islandTop: '#f8fafc',
-                islandGrassDark: '#cbd5e1',
-                islandDirt: '#eab308',
-                islandDirtDark: '#a16207',
-                hasTrees: false,
+                mountainBack: '#93c5fd',
+                mountainFront: '#60a5fa',
+                hillColor: '#eab308',
+                grassTop: '#f8fafc',
+                grassDark: '#cbd5e1',
+                dirtMain: '#eab308',
+                dirtDark: '#a16207',
+                waterColor: '#fef08a',
+                trees: false,
+                castles: true,
                 stars: false
             },
             {
-                name: 'WELT 3: VULKAN-SCHLUCHT',
+                id: 3,
+                name: 'VULKAN-WELT',
+                icon: '🌋',
                 minHeight: 2500,
                 skyTop: '#450a0a',
-                skyBot: '#ea580c',
+                skyMid: '#9a3412',
+                skyBot: '#f97316',
                 sunColor: '#fb923c',
                 sunGlow: 'rgba(251, 146, 60, 0.45)',
-                mountainFar: '#7c2d12',
-                mountainNear: '#431407',
-                islandTop: '#f97316',
-                islandGrassDark: '#c2410c',
-                islandDirt: '#292524',
-                islandDirtDark: '#1c1917',
-                hasTrees: false,
+                mountainBack: '#7c2d12',
+                mountainFront: '#431407',
+                hillColor: '#292524',
+                grassTop: '#f97316',
+                grassDark: '#c2410c',
+                dirtMain: '#292524',
+                dirtDark: '#0c0a09',
+                waterColor: '#ef4444',
+                trees: false,
+                castles: true,
                 stars: false
             },
             {
-                name: 'WELT 4: KRISTALLHÖHLE',
+                id: 4,
+                name: 'KRISTALLHÖHLE',
+                icon: '💎',
                 minHeight: 4500,
                 skyTop: '#1e1b4b',
-                skyBot: '#0e7490',
+                skyMid: '#155e75',
+                skyBot: '#0891b2',
                 sunColor: '#22d3ee',
-                sunGlow: 'rgba(34, 211, 238, 0.4)',
-                mountainFar: '#312e81',
-                mountainNear: '#1e1b4b',
-                islandTop: '#2dd4bf',
-                islandGrassDark: '#0f766e',
-                islandDirt: '#334155',
-                islandDirtDark: '#0f172a',
-                hasTrees: false,
+                sunGlow: 'rgba(34, 211, 238, 0.45)',
+                mountainBack: '#312e81',
+                mountainFront: '#1e1b4b',
+                hillColor: '#0f766e',
+                grassTop: '#2dd4bf',
+                grassDark: '#0f766e',
+                dirtMain: '#334155',
+                dirtDark: '#0f172a',
+                waterColor: '#67e8f9',
+                trees: false,
+                castles: false,
                 stars: true
             },
             {
-                name: 'WELT 5: SCHATTENWALD',
+                id: 5,
+                name: 'SCHATTENWALD',
+                icon: '🌲',
                 minHeight: 7000,
-                skyTop: '#052e16',
+                skyTop: '#022c22',
+                skyMid: '#064e3b',
                 skyBot: '#14532d',
-                sunColor: '#a3e635',
-                sunGlow: 'rgba(163, 230, 53, 0.3)',
-                mountainFar: '#064e3b',
-                mountainNear: '#022c22',
-                islandTop: '#4ade80',
-                islandGrassDark: '#166534',
-                islandDirt: '#3f2e21',
-                islandDirtDark: '#23170f',
-                hasTrees: true,
+                sunColor: '#bef264',
+                sunGlow: 'rgba(190, 242, 100, 0.3)',
+                mountainBack: '#065f46',
+                mountainFront: '#022c22',
+                hillColor: '#052e16',
+                grassTop: '#4ade80',
+                grassDark: '#166534',
+                dirtMain: '#3f2e21',
+                dirtDark: '#1c1917',
+                waterColor: '#34d399',
+                trees: true,
+                castles: true,
                 stars: true
             },
             {
-                name: 'WELT 6: GALAXIE-DIMENSION',
+                id: 6,
+                name: 'GALAXIE-DIMENSION',
+                icon: '🌌',
                 minHeight: 10000,
-                skyTop: '#090514',
-                skyBot: '#3b0764',
-                sunColor: '#e879f9',
-                sunGlow: 'rgba(232, 121, 249, 0.45)',
-                mountainFar: '#4c1d95',
-                mountainNear: '#2e1065',
-                islandTop: '#c084fc',
-                islandGrassDark: '#7e22ce',
-                islandDirt: '#1e1b4b',
-                islandDirtDark: '#0f172a',
-                hasTrees: false,
+                skyTop: '#05020d',
+                skyMid: '#2e1065',
+                skyBot: '#581c87',
+                sunColor: '#f0abfc',
+                sunGlow: 'rgba(240, 171, 252, 0.45)',
+                mountainBack: '#4c1d95',
+                mountainFront: '#1e1b4b',
+                hillColor: '#3b0764',
+                grassTop: '#c084fc',
+                grassDark: '#7e22ce',
+                dirtMain: '#1e1b4b',
+                dirtDark: '#090514',
+                waterColor: '#e879f9',
+                trees: false,
+                castles: true,
                 stars: true
             }
         ];
 
+        // --- SKINS, FÄHIGKEITEN & TAUBEN ---
         const SKINS = {
-            knight:  { name: '🛡️ Ritter',          body: '#3b82f6', armor: '#93c5fd', visor: '#fbbf24', pants: '#1e3a8a', crown: false, cost: 0 },
+            knight:  { name: '🛡️ Ritter',          body: '#2563eb', armor: '#93c5fd', visor: '#fbbf24', pants: '#1e3a8a', crown: false, cost: 0 },
             elsa:    { name: '❄️ Eis-Königin',     body: '#38bdf8', armor: '#e0f2fe', visor: '#0284c7', pants: '#0369a1', crown: false, cost: 600 },
             ninja:   { name: '🥷 Schatten-Ninja',  body: '#1e293b', armor: '#475569', visor: '#ef4444', pants: '#0f172a', crown: false, cost: 1200 },
             gold:    { name: '👑 Gold-Kaiser',     body: '#f59e0b', armor: '#fef08a', visor: '#ffffff', pants: '#92400e', crown: false, cost: 2500 },
@@ -433,23 +707,26 @@
         };
 
         const ABILITIES = {
-            ice:        { name: '❄️ Eis-Frost' },
-            fire:       { name: '🔥 Feuer-Boost' },
-            shield:     { name: '🛡️ Schutz-Schild' },
-            magnet:     { name: '🧲 Münz-Magnet' },
-            doubleJump: { name: '🦘 Doppelsprung' },
-            jetpack:    { name: '🚀 Jetpack-Flug' }
+            ice:        { keyNum: '1', name: '❄️ Eis-Frost',      cost: 400,  desc: 'Verbreitert alle schwebenden Inseln 8 Sekunden lang.' },
+            fire:       { keyNum: '2', name: '🔥 Feuer-Boost',    cost: 600,  desc: 'Zündet einen Mega-Feuersprung nach oben.' },
+            shield:     { keyNum: '3', name: '🛡️ Schutz-Schild',   cost: 800,  desc: 'Rettet dich einmal automatisch vor dem Absturz.' },
+            magnet:     { keyNum: '4', name: '🧲 Münz-Magnet',    cost: 1000, desc: 'Zieht alle Diamanten & Tokens im großen Radius an.' },
+            doubleJump: { keyNum: '5', name: '🦘 Doppelsprung',   cost: 1200, desc: 'Erlaubt einen zusätzlichen Sprung mitten in der Luft.' },
+            jetpack:    { keyNum: '6', name: '🚀 Jetpack-Flug',   cost: 2000, desc: 'Fliege 4 Sekunden lang unaufhaltsam nach oben.' }
         };
 
         const DOVES = {
-            none:   { name: 'Keine Taube',      icon: '❌', bonus: 1.0 },
-            white:  { name: '🕊️ Weiße Taube',  icon: '🕊️', bonus: 1.15 },
-            gold:   { name: '🌟 Goldene Taube', icon: '🌟', bonus: 1.40 },
-            galaxy: { name: '🌌 Galaxie-Taube', icon: '🌌', bonus: 2.00 }
+            none:   { name: 'Keine Taube',      icon: '❌', bonus: 1.0,  cost: 0,    desc: 'Standard-Sammlung ohne Bonus.' },
+            white:  { name: '🕊️ Weiße Taube',  icon: '🕊️', bonus: 1.15, cost: 500,  desc: '+15 % Diamanten-Bonus & kleiner Magnet.' },
+            gold:   { name: '🌟 Goldene Taube', icon: '🌟', bonus: 1.40, cost: 1800, desc: '+40 % Diamanten-Bonus & mittlerer Magnet.' },
+            galaxy: { name: '🌌 Galaxie-Taube', icon: '🌌', bonus: 2.00, cost: 4500, desc: 'DOPPELTE Diamanten (2.0x) & starker Magnet!' }
         };
 
+        // --- SPIELSTAND & PORTAL-SYNC ---
         let saveData = {
             coins: 200,
+            xp: 8,
+            level: 1,
             highScore: 0,
             equippedSkin: 'knight',
             ownedSkins: ['knight'],
@@ -464,12 +741,12 @@
             try {
                 const raw = localStorage.getItem('mysticJumpV65');
                 if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
-            } catch(e) {}
+            } catch (e) {}
 
             try {
                 const pRaw = localStorage.getItem('mg_active_player_info');
                 if (pRaw) playerInfo = { ...playerInfo, ...JSON.parse(pRaw) };
-            } catch(e) {}
+            } catch (e) {}
 
             try {
                 const pending = JSON.parse(localStorage.getItem('mg_all_pending_gifts') || '{}');
@@ -503,7 +780,7 @@
                     delete pending[key];
                     localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
                 }
-            } catch(e) {}
+            } catch (e) {}
 
             saveData.ownedSkins = (saveData.ownedSkins || ['knight']).filter(k => Boolean(SKINS[k]));
             if (!saveData.ownedSkins.includes('knight')) saveData.ownedSkins.unshift('knight');
@@ -512,54 +789,207 @@
                 if (!saveData.ownedSkins.includes('owner')) saveData.ownedSkins.push('owner');
             }
             if (!SKINS[saveData.equippedSkin]) saveData.equippedSkin = 'knight';
+            saveData.level = Math.max(1, Math.floor((saveData.xp || 0) / 100) + 1);
             saveGameData();
         }
 
         function saveGameData() {
-            try { localStorage.setItem('mysticJumpV65', JSON.stringify(saveData)); } catch(e) {}
-            document.getElementById('hudGems').innerText = saveData.coins;
+            try { localStorage.setItem('mysticJumpV65', JSON.stringify(saveData)); } catch (e) {}
+            document.getElementById('hudGems').innerText = saveData.coins.toLocaleString('de-DE');
+            updateMenuHeader();
         }
 
-        function renderMenu() {
-            loadAllSyncData();
+        function updateMenuHeader() {
+            let rankText = playerInfo.name || 'Gast';
+            if (playerInfo.isOwner) rankText = `OWNER: ${playerInfo.name}`;
+            else if ((playerInfo.adminRank || 0) >= 3) rankText = `CO-OWNER: ${playerInfo.name}`;
+            else if ((playerInfo.adminRank || 0) >= 2) rankText = `ADMIN: ${playerInfo.name}`;
+            else if ((playerInfo.adminRank || 0) >= 1) rankText = `MOD: ${playerInfo.name}`;
 
-            let rankLabel = 'Standard Pass';
-            if (playerInfo.isOwner) rankLabel = '👑 OWNER (OGedinYT)';
-            else if (playerInfo.adminRank === 3) rankLabel = '👑 Co-Owner Pass';
-            else if (playerInfo.adminRank === 2) rankLabel = '⚔️ Mystic Admin Pass';
-            else if (playerInfo.adminRank === 1) rankLabel = '🛡️ Junior-Mod Pass';
-            else if (playerInfo.passLevel > 0) rankLabel = `⭐ Gamepass Stufe ${playerInfo.passLevel}`;
+            document.getElementById('ownerTag').innerText = `👑 ${rankText.toUpperCase()}`;
+            document.getElementById('menuSummaryLine').innerText =
+                `V65 • LEVEL ${saveData.level} • XP ${saveData.xp} • REKORD ${saveData.highScore}m • 💎 ${saveData.coins}`;
+        }
 
-            document.getElementById('playerStatusBox').innerHTML =
-                `Spieler: <strong>${playerInfo.name}</strong> • Rang: <strong style="color:#fbbf24;">${rankLabel}</strong><br>` +
-                `Rekord: <strong style="color:#4ade80;">${saveData.highScore}m</strong> • Diamanten: <strong style="color:#38bdf8;">${saveData.coins} 💎</strong>`;
+        function returnToPortal() {
+            saveGameData();
+            window.location.href = 'index.html';
+        }
 
-            document.getElementById('menuAbilitiesList').innerHTML = Object.keys(ABILITIES).map(key => {
-                const unlocked = saveData.ownedAbilities.includes(key);
-                return `<div class="item-btn ${unlocked ? 'equipped' : 'locked'}">
-                    ${ABILITIES[key].name}<br>
-                    <span style="font-size:10px;color:#cbd5e1;">${unlocked ? '✅ Aktiv & nutzbar' : '🔒 Gesperrt'}</span>
+        // --- UNTERMENÜS (SHOP, KRAFTKISTE, SKINS, TAUBEN, FÄHIGKEITEN, WELTEN) ---
+        function openSubModal(tab) {
+            const overlay = document.getElementById('subModalOverlay');
+            const title = document.getElementById('subModalTitle');
+            const content = document.getElementById('subModalContent');
+            overlay.classList.remove('hidden');
+
+            if (tab === 'shop') {
+                title.innerText = '🎁 KRAFTKISTEN & MYSTIC SHOP';
+                content.innerHTML = `
+                    <div class="crate-stage">
+                        <div id="crateVisual" class="crate-icon-big">🎁</div>
+                        <div id="crateResultText" style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:10px;">
+                            Öffne eine Kraftkiste für seltene Fähigkeiten, Skins oder Jackpot-Diamanten!
+                        </div>
+                        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                            <button type="button" class="pixel-btn btn-green" onclick="openCrate('bronze', 150)">
+                                📦 Bronze-Kiste (150 💎)
+                            </button>
+                            <button type="button" class="pixel-btn btn-gold" onclick="openCrate('mystic', 400)">
+                                👑 Mystic-Kiste (400 💎)
+                            </button>
+                            <button type="button" class="pixel-btn" style="border-color:#c084fc;" onclick="openCrate('galaxy', 900)">
+                                🌌 Galaxie-Kiste (900 💎)
+                            </button>
+                        </div>
+                    </div>
+                    <h3 style="font-size:13px;color:#38bdf8;margin-bottom:8px;">⚡ FÄHIGKEITEN DIREKT FREISCHALTEN</h3>
+                    <div class="grid-2">
+                        ${Object.keys(ABILITIES).map(k => {
+                            const ab = ABILITIES[k];
+                            const owned = saveData.ownedAbilities.includes(k);
+                            return `<div class="card-item ${owned ? 'equipped' : ''}">
+                                <div class="card-title">${ab.name}</div>
+                                <div class="card-desc">${ab.desc}</div>
+                                <button type="button" class="pixel-btn ${owned ? 'btn-green' : 'btn-gold'}"
+                                    onclick="buyAbility('${k}')">
+                                    ${owned ? '✅ FREIGESCHALTET' : `💎 ${ab.cost} KAUFEN`}
+                                </button>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (tab === 'abilities') {
+                title.innerText = '⚡ DEINE FÄHIGKEITEN (TASTEN 1–6)';
+                content.innerHTML = `<div class="grid-2">
+                    ${Object.keys(ABILITIES).map(k => {
+                        const ab = ABILITIES[k];
+                        const owned = saveData.ownedAbilities.includes(k);
+                        return `<div class="card-item ${owned ? 'equipped' : ''}">
+                            <div class="card-title">[Taste ${ab.keyNum}] ${ab.name}</div>
+                            <div class="card-desc">${ab.desc}</div>
+                            <button type="button" class="pixel-btn ${owned ? 'btn-green' : 'btn-gold'}"
+                                onclick="buyAbility('${k}', 'abilities')">
+                                ${owned ? '✅ BEREIT IM SPIEL' : `💎 ${ab.cost} FREISCHALTEN`}
+                            </button>
+                        </div>`;
+                    }).join('')}
                 </div>`;
-            }).join('');
+            } else if (tab === 'skins') {
+                title.innerText = '🎭 CHARAKTERE & PIXEL-SKINS';
+                content.innerHTML = `<div class="grid-2">
+                    ${Object.keys(SKINS).map(k => {
+                        const s = SKINS[k];
+                        const owned = saveData.ownedSkins.includes(k);
+                        const eq = saveData.equippedSkin === k;
+                        let btnLabel = eq ? '✅ AUSGERÜSTET' : (owned ? 'AUSRÜSTEN' : (s.cost < 0 ? '🔒 NUR OWNER / ADMIN' : `💎 ${s.cost} KAUFEN`));
+                        return `<div class="card-item ${eq ? 'equipped' : ''}">
+                            <div class="card-title">${s.name}</div>
+                            <div class="card-desc">Pixel-Rüstung mit individueller Farbe & Visier${s.crown ? ' + Goldener Krone' : ''}.</div>
+                            <button type="button" class="pixel-btn ${eq ? 'btn-green' : (owned ? '' : 'btn-gold')}"
+                                onclick="selectOrBuySkin('${k}')">${btnLabel}</button>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+            } else if (tab === 'doves') {
+                title.innerText = '🕊️ TAUBEN-BEGLEITER';
+                content.innerHTML = `<div class="grid-2">
+                    ${Object.keys(DOVES).map(k => {
+                        const d = DOVES[k];
+                        const owned = saveData.ownedDoves.includes(k);
+                        const eq = saveData.equippedDove === k;
+                        let btnLabel = eq ? '✅ AKTIV' : (owned ? 'AUSRÜSTEN' : `💎 ${d.cost} KAUFEN`);
+                        return `<div class="card-item ${eq ? 'equipped' : ''}">
+                            <div class="card-title">${d.name}</div>
+                            <div class="card-desc">${d.desc}</div>
+                            <button type="button" class="pixel-btn ${eq ? 'btn-green' : (owned ? '' : 'btn-gold')}"
+                                onclick="selectOrBuyDove('${k}')">${btnLabel}</button>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+            } else if (tab === 'worlds') {
+                title.innerText = '🌍 ALLE 6 DIMENSIONEN & REKORDE';
+                content.innerHTML = `
+                    <div style="margin-bottom:12px;padding:10px;background:#1e293b;border-radius:6px;border:1px solid #475569;font-size:13px;">
+                        🏆 Dein persönlicher Rekord: <strong style="color:#4ade80;">${saveData.highScore.toLocaleString('de-DE')} Meter</strong> •
+                        Level <strong style="color:#fde047;">${saveData.level}</strong> (${saveData.xp} XP)
+                    </div>
+                    <div class="grid-2">
+                        ${WORLDS.map(w => {
+                            const unlocked = saveData.highScore >= w.minHeight;
+                            return `<div class="card-item ${unlocked ? 'equipped' : ''}">
+                                <div class="card-title">${w.icon} ${w.name}</div>
+                                <div class="card-desc">Ab ${w.minHeight.toLocaleString('de-DE')}m Höhe • ${unlocked ? '✅ Bereits erreicht!' : '🔒 Noch nicht erreicht'}</div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `;
+            }
+        }
 
-            document.getElementById('menuSkinsList').innerHTML = Object.keys(SKINS).map(key => {
-                const s = SKINS[key];
-                const owned = saveData.ownedSkins.includes(key);
-                const eq = saveData.equippedSkin === key;
-                let sub = eq ? '✅ Ausgerüstet' : (owned ? 'Antippen zum Ausrüsten' : (s.cost < 0 ? '🔒 Nur Owner / Admin-Pass' : `💎 ${s.cost}`));
-                return `<button type="button" class="item-btn ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="selectOrBuySkin('${key}')">
-                    ${s.name}<br><span style="font-size:10px;color:#cbd5e1;">${sub}</span>
-                </button>`;
-            }).join('');
+        function closeSubModal() {
+            document.getElementById('subModalOverlay').classList.add('hidden');
+        }
 
-            document.getElementById('menuDovesList').innerHTML = Object.keys(DOVES).map(key => {
-                const d = DOVES[key];
-                const owned = saveData.ownedDoves.includes(key);
-                const eq = saveData.equippedDove === key;
-                return `<button type="button" class="item-btn ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="selectDove('${key}')">
-                    ${d.name}<br><span style="font-size:10px;color:#cbd5e1;">${eq ? '✅ Aktiv' : (owned ? 'Ausrüsten' : '🔒 Im Portal-Shop')}</span>
-                </button>`;
-            }).join('');
+        function openCrate(tier, cost) {
+            if (saveData.coins < cost) {
+                showToast(`Du brauchst ${cost} 💎 Diamanten!`, '#ef4444');
+                playTone(180, 'sawtooth', 0.2);
+                return;
+            }
+            saveData.coins -= cost;
+            saveGameData();
+
+            const visual = document.getElementById('crateVisual');
+            const resText = document.getElementById('crateResultText');
+            visual.classList.add('crate-shake');
+            resText.innerText = '✨ Kraftkiste wird geöffnet...';
+            playTone(320, 'square', 0.1, 0.08, 640);
+
+            setTimeout(() => {
+                visual.classList.remove('crate-shake');
+                const lockedAbs = Object.keys(ABILITIES).filter(k => !saveData.ownedAbilities.includes(k));
+                const lockedSkins = Object.keys(SKINS).filter(k => SKINS[k].cost > 0 && !saveData.ownedSkins.includes(k));
+                const roll = Math.random();
+
+                if (roll < 0.42 && lockedAbs.length > 0) {
+                    const wonAb = lockedAbs[Math.floor(Math.random() * lockedAbs.length)];
+                    saveData.ownedAbilities.push(wonAb);
+                    resText.innerText = `🎉 GEWONNEN: Fähigkeit ${ABILITIES[wonAb].name}!`;
+                    playTone(523, 'square', 0.25, 0.1, 1046);
+                } else if (roll < 0.72 && lockedSkins.length > 0) {
+                    const wonSkin = lockedSkins[Math.floor(Math.random() * lockedSkins.length)];
+                    saveData.ownedSkins.push(wonSkin);
+                    saveData.equippedSkin = wonSkin;
+                    resText.innerText = `🎭 NEUER SKIN: ${SKINS[wonSkin].name} (ausgerüstet)!`;
+                    playTone(587, 'square', 0.25, 0.1, 1174);
+                } else {
+                    const mult = tier === 'galaxy' ? 1600 : (tier === 'mystic' ? 750 : 300);
+                    saveData.coins += mult;
+                    resText.innerText = `💎 DIAMANTEN-JACKPOT: +${mult} 💎!`;
+                    playTone(659, 'triangle', 0.25, 0.12, 1318);
+                }
+                saveData.xp += 25;
+                saveData.level = Math.floor(saveData.xp / 100) + 1;
+                saveGameData();
+                if (gameRunning) setupAbilityBar();
+            }, 650);
+        }
+
+        function buyAbility(key, returnTab = 'shop') {
+            const ab = ABILITIES[key];
+            if (!ab || saveData.ownedAbilities.includes(key)) return;
+            if (saveData.coins < ab.cost) {
+                showToast(`Du brauchst ${ab.cost} 💎!`, '#ef4444');
+                return;
+            }
+            saveData.coins -= ab.cost;
+            saveData.ownedAbilities.push(key);
+            saveGameData();
+            playTone(523, 'square', 0.18, 0.1, 880);
+            showToast(`${ab.name} freigeschaltet!`);
+            openSubModal(returnTab);
+            if (gameRunning) setupAbilityBar();
         }
 
         function selectOrBuySkin(key) {
@@ -568,56 +998,75 @@
             if (saveData.ownedSkins.includes(key)) {
                 saveData.equippedSkin = key;
                 saveGameData();
-                renderMenu();
+                playTone(440, 'square', 0.1);
+                openSubModal('skins');
                 return;
             }
             if (s.cost < 0) {
-                alert('Dieser exklusive Skin (mit goldener Krone) wird nur durch Owner- oder Admin-Pässe freigeschaltet!');
+                showToast('Nur über Owner- oder Admin-Pass erhältlich!', '#fbbf24');
                 return;
             }
             if (saveData.coins < s.cost) {
-                alert(`Du brauchst ${s.cost} 💎 Diamanten!`);
+                showToast(`Du brauchst ${s.cost} 💎!`, '#ef4444');
                 return;
             }
             saveData.coins -= s.cost;
             saveData.ownedSkins.push(key);
             saveData.equippedSkin = key;
             saveGameData();
-            renderMenu();
+            playTone(523, 'square', 0.2, 0.1, 987);
+            openSubModal('skins');
         }
 
-        function selectDove(key) {
-            if (!saveData.ownedDoves.includes(key)) {
-                alert('Diese Taube kannst du im Portal-Shop mit Website-Münzen holen!');
+        function selectOrBuyDove(key) {
+            const d = DOVES[key];
+            if (!d) return;
+            if (saveData.ownedDoves.includes(key)) {
+                saveData.equippedDove = key;
+                saveGameData();
+                playTone(440, 'square', 0.1);
+                openSubModal('doves');
                 return;
             }
+            if (saveData.coins < d.cost) {
+                showToast(`Du brauchst ${d.cost} 💎!`, '#ef4444');
+                return;
+            }
+            saveData.coins -= d.cost;
+            saveData.ownedDoves.push(key);
             saveData.equippedDove = key;
             saveGameData();
-            renderMenu();
+            playTone(523, 'square', 0.2, 0.1, 987);
+            openSubModal('doves');
         }
 
-        function returnToPortal() {
-            saveGameData();
-            window.location.href = 'index.html';
-        }
+        // --- SPIEL-LOGIK & ENTITIES ---
+        let gameRunning = false;
+        let gameMode = 'solo'; // 'solo' oder 'ai'
+        let platforms = [];
+        let gems = [];
+        let particles = [];
+        let floatingTexts = [];
+        let heightScore = 0;
+        let lastWorldId = 1;
+        let animTick = 0;
 
-        // Spielvariablen & Deko-Elemente
-        let gameRunning = false, platforms = [], gems = [], particles = [], heightScore = 0, animTick = 0;
-        let player = { x: 210, y: 650, w: 34, h: 42, vx: 0, vy: 0, facing: 1, canDoubleJump: false };
+        let player = { x: 0, y: 0, w: 34, h: 42, vx: 0, vy: 0, facing: 1, canDoubleJump: true };
+        let aiBot = { active: false, x: 0, y: 0, w: 34, h: 42, vx: 0, vy: 0, facing: 1 };
         let activeEffects = { ice: 0, fire: 0, shield: false, magnet: false, jetpack: 0 };
         let keys = { left: false, right: false };
 
-        const clouds = [
-            { x: 40, y: 120, w: 72, speed: 0.25 },
-            { x: 260, y: 190, w: 92, speed: 0.18 },
-            { x: 150, y: 310, w: 64, speed: 0.32 },
-            { x: 340, y: 420, w: 80, speed: 0.22 }
-        ];
+        const clouds = Array.from({ length: 8 }, (_, i) => ({
+            x: (i * 210) % 1400,
+            y: 90 + (i * 85) % 420,
+            w: 76 + (i % 3) * 28,
+            speed: 0.18 + (i % 4) * 0.07
+        }));
 
-        const bgStars = Array.from({ length: 35 }, () => ({
-            x: Math.random() * W,
-            y: Math.random() * (H * 0.75),
-            size: Math.random() < 0.5 ? 2 : 3,
+        const bgStars = Array.from({ length: 65 }, () => ({
+            x: Math.random() * 2000,
+            y: Math.random() * 1000,
+            size: Math.random() < 0.6 ? 2 : 3,
             phase: Math.random() * Math.PI * 2
         }));
 
@@ -629,36 +1078,42 @@
                     break;
                 }
             }
-            const current = WORLDS[idx];
-            const next = WORLDS[idx + 1] || null;
-            return { current, next, idx };
+            return { current: WORLDS[idx], next: WORLDS[idx + 1] || null };
         }
 
-        function updateWorldBanner() {
+        function updateDimensionHud() {
             const { current, next } = getCurrentWorldInfo();
-            const textEl = document.getElementById('worldBannerText');
-            const fillEl = document.getElementById('worldProgressFill');
+            if (current.id !== lastWorldId) {
+                lastWorldId = current.id;
+                showToast(`✨ DIMENSION ERREICHT: ${current.icon} ${current.name}!`, '#fde047');
+                playTone(440, 'square', 0.3, 0.1, 880);
+            }
 
+            const leftEl = document.getElementById('dimCurrentLabel');
+            const rightEl = document.getElementById('dimNextLabel');
+            const fillEl = document.getElementById('dimBarInner');
+
+            leftEl.innerText = `${current.icon} ${current.name} • ${heightScore.toLocaleString('de-DE')}m`;
             if (next) {
                 const span = next.minHeight - current.minHeight;
-                const done = heightScore - current.minHeight;
-                const pct = Math.min(100, Math.max(0, (done / span) * 100));
-                const remaining = Math.max(0, next.minHeight - heightScore);
-                textEl.innerText = `🌍 ${current.name} • NÄCHSTE DIMENSION IN ${remaining.toLocaleString('de-DE')}m`;
-                fillEl.style.width = pct + '%';
+                const progress = Math.min(100, Math.max(0, ((heightScore - current.minHeight) / span) * 100));
+                const diff = Math.max(0, next.minHeight - heightScore);
+                rightEl.innerText = `NÄCHSTE DIMENSION (${next.name}) IN ${diff.toLocaleString('de-DE')}m`;
+                fillEl.style.width = progress + '%';
             } else {
-                textEl.innerText = `🌌 ${current.name} • MAXIMALE DIMENSION ERREICHT!`;
+                rightEl.innerText = '🌌 MAXIMALE DIMENSION ERREICHT!';
                 fillEl.style.width = '100%';
             }
         }
 
-        function setupAbilityHud() {
-            const bar = document.getElementById('abilityHudBar');
-            bar.style.display = 'flex';
-            bar.innerHTML = Object.keys(ABILITIES).map(key => {
+        function setupAbilityBar() {
+            const row = document.getElementById('abilityRow');
+            row.innerHTML = Object.keys(ABILITIES).map(key => {
+                const ab = ABILITIES[key];
                 const unlocked = saveData.ownedAbilities.includes(key);
-                return `<button type="button" id="hud_ab_${key}" class="ab-slot ${unlocked ? '' : 'locked'}" onclick="triggerAbility('${key}')">
-                    ${ABILITIES[key].name}
+                return `<button type="button" id="ab_btn_${key}" class="ab-key-btn ${unlocked ? '' : 'locked'}"
+                    onclick="triggerAbility('${key}')">
+                    [${ab.keyNum}] ${ab.name}
                 </button>`;
             }).join('');
         }
@@ -667,43 +1122,49 @@
             if (!gameRunning || !saveData.ownedAbilities.includes(key)) return;
             if (key === 'ice') {
                 activeEffects.ice = 480;
-                platforms.forEach(p => p.w = Math.max(p.w, 118));
-                spawnBurst(player.x + 17, player.y + 20, '#38bdf8', 16);
+                platforms.forEach(p => p.w = Math.max(p.w, 135));
+                spawnBurst(player.x + 17, player.y + 20, '#38bdf8', 18);
+                playTone(580, 'sine', 0.2, 0.09, 880);
             } else if (key === 'fire') {
-                player.vy = -24;
-                activeEffects.fire = 90;
-                spawnBurst(player.x + 17, player.y + 38, '#f97316', 20);
+                player.vy = -25;
+                activeEffects.fire = 95;
+                spawnBurst(player.x + 17, player.y + 40, '#f97316', 24);
+                playTone(220, 'sawtooth', 0.25, 0.1, 660);
             } else if (key === 'shield') {
                 activeEffects.shield = true;
+                playTone(440, 'triangle', 0.18, 0.09, 660);
             } else if (key === 'magnet') {
                 activeEffects.magnet = !activeEffects.magnet;
+                playTone(500, 'square', 0.12);
             } else if (key === 'doubleJump') {
-                player.vy = -15.5;
-                spawnBurst(player.x + 17, player.y + 40, '#fde047', 12);
+                player.vy = -16;
+                spawnBurst(player.x + 17, player.y + 40, '#fde047', 14);
+                playTone(380, 'square', 0.14, 0.08, 620);
             } else if (key === 'jetpack') {
                 activeEffects.jetpack = 240;
+                playTone(260, 'sawtooth', 0.3, 0.1, 780);
             }
-            updateAbilityButtonStyles();
+            refreshAbilityGlow();
         }
 
-        function updateAbilityButtonStyles() {
-            const setAct = (k, cond) => {
-                const el = document.getElementById('hud_ab_' + k);
-                if (el) el.classList.toggle('active-now', Boolean(cond));
+        function refreshAbilityGlow() {
+            const setGlow = (k, active) => {
+                const el = document.getElementById('ab_btn_' + k);
+                if (el) el.classList.toggle('active-effect', Boolean(active));
             };
-            setAct('ice', activeEffects.ice > 0);
-            setAct('fire', activeEffects.fire > 0);
-            setAct('shield', activeEffects.shield);
-            setAct('magnet', activeEffects.magnet);
-            setAct('jetpack', activeEffects.jetpack > 0);
+            setGlow('ice', activeEffects.ice > 0);
+            setGlow('fire', activeEffects.fire > 0);
+            setGlow('shield', activeEffects.shield);
+            setGlow('magnet', activeEffects.magnet);
+            setGlow('jetpack', activeEffects.jetpack > 0);
         }
 
         function spawnBurst(x, y, color, count) {
             for (let i = 0; i < count; i++) {
                 particles.push({
                     x, y,
-                    vx: (Math.random() - 0.5) * 6,
-                    vy: (Math.random() - 0.5) * 6,
+                    vx: (Math.random() - 0.5) * 6.5,
+                    vy: (Math.random() - 0.5) * 6.5,
                     life: 24 + Math.random() * 14,
                     color,
                     size: 4
@@ -711,31 +1172,66 @@
             }
         }
 
-        function createPlatform(y, forcedX = null) {
-            const pw = (activeEffects.ice > 0 || saveData.ownedAbilities.includes('ice')) ? 110 : 88;
-            const px = forcedX !== null ? forcedX : Math.random() * (W - pw - 16) + 8;
+        function addFloatingText(x, y, text, color = '#fde047') {
+            floatingTexts.push({ x, y, text, color, life: 42 });
+        }
+
+        function createPlatform(y, forcedX = null, forcedType = null) {
+            const baseW = (activeEffects.ice > 0 || saveData.ownedAbilities.includes('ice')) ? 124 : 98;
+            let type = forcedType || 'normal';
+            if (!forcedType) {
+                const r = Math.random();
+                if (r < 0.12) type = 'spring';
+                else if (r < 0.24) type = 'moving';
+                else if (r < 0.32 && heightScore > 300) type = 'fragile';
+                else if (r < 0.38) type = 'castle';
+            }
+            const pw = type === 'castle' ? baseW + 42 : baseW;
+            const px = forcedX !== null ? forcedX : 24 + Math.random() * Math.max(60, W - pw - 48);
+
             return {
                 x: px,
                 y: y,
                 w: pw,
-                h: 22,
-                hasTree: Math.random() < 0.34,
-                treeOffset: 10 + Math.random() * (pw - 32),
-                hasBush: Math.random() < 0.45
+                h: 24,
+                type: type,
+                vx: type === 'moving' ? (Math.random() < 0.5 ? 1.8 : -1.8) : 0,
+                broken: false,
+                hasTree: type === 'normal' && Math.random() < 0.42,
+                treeOffset: 12 + Math.random() * Math.max(10, pw - 36),
+                hasWaterfall: (type === 'normal' || type === 'castle') && Math.random() < 0.18
             };
         }
 
-        function startGame() {
+        function startGame(mode = 'solo') {
             loadAllSyncData();
-            document.getElementById('startMenu').classList.add('hidden');
-            document.getElementById('worldBanner').style.display = 'block';
-            setupAbilityHud();
+            gameMode = mode;
+            closeSubModal();
+            document.getElementById('mainMenuOverlay').classList.add('hidden');
+            document.getElementById('dimensionHud').style.display = 'block';
+            document.getElementById('bottomHud').style.display = 'flex';
+            document.getElementById('pauseMenuBtn').style.display = 'inline-block';
+            document.getElementById('modeBadge').innerText = mode === 'ai' ? '🤖 GEGEN KI' : '🎮 SOLO';
+
+            setupAbilityBar();
 
             heightScore = 0;
+            lastWorldId = 1;
             document.getElementById('hudHeight').innerText = '0';
-            updateWorldBanner();
+            updateDimensionHud();
 
-            player = { x: W / 2 - 17, y: 630, w: 34, h: 42, vx: 0, vy: -13.5, facing: 1, canDoubleJump: true };
+            player = { x: W / 2 - 17, y: H - 160, w: 34, h: 42, vx: 0, vy: -14, facing: 1, canDoubleJump: true };
+            aiBot = {
+                active: mode === 'ai',
+                x: W / 2 + 45,
+                y: H - 160,
+                w: 34,
+                h: 42,
+                vx: 0,
+                vy: -14,
+                facing: -1
+            };
+
             activeEffects = {
                 ice: 0,
                 fire: 0,
@@ -743,156 +1239,563 @@
                 magnet: saveData.ownedAbilities.includes('magnet'),
                 jetpack: 0
             };
-            updateAbilityButtonStyles();
+            refreshAbilityGlow();
 
             platforms = [];
             gems = [];
             particles = [];
-            for (let i = 0; i < 12; i++) {
-                const py = 735 - i * 65;
-                const plat = createPlatform(py, i === 0 ? (W / 2 - 48) : null);
+            floatingTexts = [];
+
+            const count = Math.ceil(H / 64) + 3;
+            for (let i = 0; i < count; i++) {
+                const py = (H - 65) - i * 64;
+                const plat = createPlatform(py, i === 0 ? (W / 2 - 55) : null, i === 0 ? 'castle' : null);
                 platforms.push(plat);
-                if (i > 1 && Math.random() < 0.58) {
-                    gems.push({ x: plat.x + plat.w / 2, y: py - 22, collected: false, bob: Math.random() * 6 });
+                if (i > 0 && Math.random() < 0.62) {
+                    const isRare = Math.random() < 0.16;
+                    gems.push({
+                        x: plat.x + plat.w / 2,
+                        y: py - 22,
+                        rare: isRare,
+                        collected: false,
+                        bob: Math.random() * 6
+                    });
                 }
             }
+
+            playTone(330, 'square', 0.15, 0.08, 660);
             gameRunning = true;
             requestAnimationFrame(gameLoop);
         }
 
-        function endGame() {
+        function pauseToMenu() {
             gameRunning = false;
-            document.getElementById('abilityHudBar').style.display = 'none';
-            document.getElementById('worldBanner').style.display = 'none';
+            document.getElementById('dimensionHud').style.display = 'none';
+            document.getElementById('bottomHud').style.display = 'none';
+            document.getElementById('pauseMenuBtn').style.display = 'none';
             if (heightScore > saveData.highScore) saveData.highScore = heightScore;
             saveGameData();
-            renderMenu();
-            document.getElementById('startMenu').classList.remove('hidden');
+            document.getElementById('mainMenuOverlay').classList.remove('hidden');
         }
 
-        // --- PIXEL-GRAFIK ZEICHENFUNKTIONEN ---
+        function endGame() {
+            playTone(260, 'sawtooth', 0.35, 0.1, 90);
+            showToast(`Runde beendet! Höhe: ${heightScore.toLocaleString('de-DE')}m`, '#fbbf24');
+            pauseToMenu();
+        }
 
-        function drawBackground(world) {
-            // Himmel-Verlauf
-            const grad = ctx.createLinearGradient(0, 0, 0, H);
-            grad.addColorStop(0, world.skyTop);
-            grad.addColorStop(1, world.skyBot);
-            ctx.fillStyle = grad;
+        // --- PIXEL-FANTASY GRAFIK-RENDERING ---
+        function drawPixelLandscape(world) {
+            // 1. Himmel-Farbverlauf
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+            skyGrad.addColorStop(0, world.skyTop);
+            skyGrad.addColorStop(0.55, world.skyMid);
+            skyGrad.addColorStop(1, world.skyBot);
+            ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, W, H);
 
-            // Funkelnde Pixel-Sterne in höheren Welten
+            // 2. Sterne (in höheren Dimensionen)
             if (world.stars) {
                 bgStars.forEach(s => {
-                    const blink = Math.sin(animTick * 0.08 + s.phase) > -0.2;
-                    if (blink) {
+                    const sx = s.x % W;
+                    const sy = s.y % (H * 0.78);
+                    if (Math.sin(animTick * 0.07 + s.phase) > -0.25) {
                         ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(Math.floor(s.x), Math.floor(s.y), s.size, s.size);
+                        ctx.fillRect(Math.floor(sx), Math.floor(sy), s.size, s.size);
                     }
                 });
             }
 
-            // Pixel-Sonne / Mond oben rechts
-            const sunX = W - 82;
-            const sunY = 128;
+            // 3. Pixel-Sonne mit Strahlenkranz (wie im Screenshot oben rechts)
+            const sunX = W - 120;
+            const sunY = 145;
             ctx.fillStyle = world.sunGlow;
-            ctx.fillRect(sunX - 28, sunY - 28, 56, 56);
+            ctx.fillRect(sunX - 38, sunY - 38, 76, 76);
             ctx.fillStyle = world.sunColor;
-            ctx.fillRect(sunX - 18, sunY - 18, 36, 36);
+            ctx.fillRect(sunX - 24, sunY - 24, 48, 48);
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(sunX - 10, sunY - 10, 12, 12);
+            ctx.fillRect(sunX - 14, sunY - 14, 16, 16);
 
-            // Ziehende Pixel-Wolken
+            // 4. Pixel-Wolken
             clouds.forEach(c => {
                 c.x += c.speed;
-                if (c.x > W + 30) c.x = -c.w - 20;
+                if (c.x > W + 40) c.x = -c.w - 30;
                 const cx = Math.floor(c.x);
                 const cy = Math.floor(c.y);
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-                ctx.fillRect(cx, cy + 8, c.w, 12);
-                ctx.fillRect(cx + 10, cy, c.w - 20, 10);
-                ctx.fillRect(cx + 18, cy - 6, c.w - 36, 8);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+                ctx.fillRect(cx, cy + 10, c.w, 14);
+                ctx.fillRect(cx + 12, cy + 2, c.w - 24, 10);
+                ctx.fillRect(cx + 22, cy - 5, c.w - 44, 8);
             });
 
-            // Pixel-Berge im Hintergrund (2 Ebenen für Tiefe)
-            const parallax = (heightScore * 0.04) % 120;
-            drawMountainLayer(world.mountainFar, 560 + parallax * 0.3, 130, 115);
-            drawMountainLayer(world.mountainNear, 630 + parallax * 0.6, 95, 95);
+            // 5. Große Pixel-Bergkette im Hintergrund (wie auf Screenshot 1 & 2)
+            drawPixelMountains(world.mountainBack, H - 170, 210, 220);
+            drawPixelMountains(world.mountainFront, H - 110, 145, 175);
+
+            // 6. Grüne Hügel-Silhouetten ganz unten (für Tiefe)
+            ctx.fillStyle = world.hillColor;
+            ctx.fillRect(0, H - 55, W, 55);
+            for (let hx = 0; hx < W; hx += 90) {
+                ctx.fillRect(hx + 10, H - 72, 65, 20);
+                ctx.fillRect(hx + 24, H - 84, 38, 14);
+            }
         }
 
-        function drawMountainLayer(color, baseY, peakHeight, stepWidth) {
+        function drawPixelMountains(color, baseY, peakH, spacing) {
             ctx.fillStyle = color;
-            for (let mx = -stepWidth; mx < W + stepWidth; mx += stepWidth) {
-                const center = mx + stepWidth / 2;
-                // Treppenförmige Pixel-Bergspitze
-                const steps = 6;
+            for (let mx = -spacing; mx < W + spacing; mx += spacing) {
+                const center = mx + spacing / 2;
+                const steps = 8;
                 for (let s = 0; s < steps; s++) {
                     const ratio = (s + 1) / steps;
-                    const w = stepWidth * ratio;
-                    const h = (peakHeight / steps) + 2;
-                    const y = (baseY - peakHeight) + (s * (peakHeight / steps));
-                    ctx.fillRect(Math.floor(center - w / 2), Math.floor(y), Math.ceil(w), Math.ceil(h + 250));
+                    const w = spacing * ratio;
+                    const y = (baseY - peakH) + s * (peakH / steps);
+                    ctx.fillRect(Math.floor(center - w / 2), Math.floor(y), Math.ceil(w), Math.ceil((peakH / steps) + 260));
                 }
             }
         }
 
         function drawFloatingIsland(p, world) {
+            if (p.broken) return;
             const x = Math.floor(p.x);
             const y = Math.floor(p.y);
             const w = Math.floor(p.w);
             const isIce = activeEffects.ice > 0;
 
-            const topCol = isIce ? '#7dd3fc' : world.islandTop;
-            const topDark = isIce ? '#0284c7' : world.islandGrassDark;
-            const dirtCol = isIce ? '#1e3a8a' : world.islandDirt;
-            const dirtDark = isIce ? '#172554' : world.islandDirtDark;
+            let topCol = isIce ? '#7dd3fc' : world.grassTop;
+            let topDark = isIce ? '#0284c7' : world.grassDark;
+            let dirtCol = isIce ? '#1e3a8a' : world.dirtMain;
+            let dirtDark = isIce ? '#172554' : world.dirtDark;
 
-            // Optional: Kleiner Pixel-Baum auf der schwebenden Insel
-            if (p.hasTree && world.hasTrees && !isIce) {
-                const tx = Math.floor(x + p.treeOffset);
-                // Baumstamm
-                ctx.fillStyle = '#78350f';
-                ctx.fillRect(tx + 5, y - 16, 6, 16);
-                // Blätterkrone in Pixel-Stufen
-                ctx.fillStyle = '#15803d';
-                ctx.fillRect(tx - 4, y - 24, 24, 9);
-                ctx.fillStyle = '#22c55e';
-                ctx.fillRect(tx - 1, y - 32, 18, 9);
-                ctx.fillStyle = '#4ade80';
-                ctx.fillRect(tx + 3, y - 38, 10, 7);
+            if (p.type === 'fragile' && !isIce) {
+                topCol = '#d97706';
+                topDark = '#92400e';
             }
 
-            // Gras- / Oberflächenschicht oben (mit Überhang)
+            // Pixel-Burg auf großen Burg-Inseln (wie auf Screenshot 2)
+            if (p.type === 'castle') {
+                const cx = x + Math.floor(w / 2) - 22;
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(cx, y - 26, 44, 26);
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(cx + 4, y - 34, 10, 10);
+                ctx.fillRect(cx + 30, y - 34, 10, 10);
+                // Zinnen
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(cx + 4, y - 38, 4, 4);
+                ctx.fillRect(cx + 10, y - 38, 4, 4);
+                ctx.fillRect(cx + 30, y - 38, 4, 4);
+                ctx.fillRect(cx + 36, y - 38, 4, 4);
+                // Burgtor
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(cx + 17, y - 14, 10, 14);
+            }
+
+            // Pixel-Baum auf normalen Inseln (wie auf Screenshot 2)
+            if (p.hasTree && world.trees && !isIce) {
+                const tx = Math.floor(x + p.treeOffset);
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(tx + 6, y - 18, 6, 18);
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(tx - 5, y - 28, 28, 10);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(tx - 2, y - 37, 22, 10);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(tx + 3, y - 44, 12, 8);
+            }
+
+            // Feder-Sprungkissen auf Spring-Inseln
+            if (p.type === 'spring') {
+                const sx = x + Math.floor(w / 2) - 10;
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(sx, y - 7, 20, 7);
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(sx + 3, y - 10, 14, 4);
+            }
+
+            // Gras-Deckschicht oben
             ctx.fillStyle = topCol;
             ctx.fillRect(x, y, w, 7);
-
-            // Pixel-Graszacken nach unten
             ctx.fillStyle = topDark;
-            for (let gx = x + 4; gx < x + w - 8; gx += 12) {
-                ctx.fillRect(gx, y + 7, 5, 4);
+            for (let gx = x + 5; gx < x + w - 8; gx += 13) {
+                ctx.fillRect(gx, y + 7, 6, 4);
             }
 
-            // Schwebende Erdschicht (nach unten verjüngt wie in den Screenshots)
+            // Schwebende Erdschicht (spitz zulaufend wie im Original)
             ctx.fillStyle = dirtCol;
-            ctx.fillRect(x + 4, y + 7, w - 8, 9);
+            ctx.fillRect(x + 5, y + 7, w - 10, 10);
             ctx.fillStyle = dirtDark;
-            ctx.fillRect(x + 12, y + 16, w - 24, 6);
-            ctx.fillRect(x + 22, y + 22, w - 44, 4);
+            ctx.fillRect(x + 14, y + 17, w - 28, 7);
+            ctx.fillRect(x + 26, y + 24, w - 52, 5);
 
-            // Kleine Pixel-Highlights im Erdreich
-            ctx.fillStyle = 'rgba(255,255,255,0.14)';
-            ctx.fillRect(x + 10, y + 10, 4, 4);
-            ctx.fillRect(x + w - 18, y + 11, 4, 4);
+            // Pixel-Wasserfall unter manchen Inseln (wie auf Screenshot 2)
+            if (p.hasWaterfall) {
+                const wx = x + Math.floor(w / 2) - 5;
+                ctx.fillStyle = world.waterColor;
+                ctx.fillRect(wx, y + 16, 10, 56);
+                ctx.fillStyle = '#ffffff';
+                const flowOffset = (animTick * 3) % 24;
+                ctx.fillRect(wx + 2, y + 18 + flowOffset, 3, 8);
+                ctx.fillRect(wx + 6, y + 32 + (flowOffset % 16), 2, 7);
+            }
         }
 
         function drawPixelGem(g) {
             const gx = Math.floor(g.x);
             const gy = Math.floor(g.y + Math.sin(animTick * 0.1 + g.bob) * 3);
 
-            // Pixel-Diamant (klarer als Emoji und perfekt im Pixel-Stil)
-            ctx.fillStyle = '#0284c7';
-            ctx.fillRect(gx - 7, gy - 4, 14, 8);
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(gx - 5, gy - 7, 10, 14);
-            ctx.fillStyle = '#bae6fd';
-            ctx.fillRect(gx - 3, gy - 5, 4, 4);
+            if (g.rare) {
+                // Seltener Mystic-Token (Gold/Pink)
+                ctx.fillStyle = '#db2777';
+                ctx.fillRect(gx - 8, gy - 5, 16, 10);
+                ctx.fillStyle = '#f472b6';
+                ctx.fillRect(gx - 6, gy - 8, 12, 16);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(gx - 3, gy - 5, 6, 6);
+            } else {
+                // Blauer Mystic-Diamant
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(gx - 7, gy - 4, 14, 8);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(gx - 5, gy - 7, 10, 14);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(gx - 3, gy - 5, 3, 3);
+            }
+        }
+
+        function drawCharacterSprite(entity, skin, labelText, isBot = false) {
+            const x = Math.floor(entity.x);
+            const y = Math.floor(entity.y);
+
+            // Namens-Tag über dem Kopf (wie „Spieler“ auf Screenshot 2)
+            ctx.font = 'bold 11px "Courier New", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(labelText, x + entity.w / 2 + 1, y - (skin.crown ? 16 : 7));
+            ctx.fillStyle = isBot ? '#fca5a5' : '#ffffff';
+            ctx.fillText(labelText, x + entity.w / 2, y - (skin.crown ? 17 : 8));
+            ctx.textAlign = 'left';
+
+            if (!isBot && (activeEffects.fire > 0 || activeEffects.jetpack > 0)) {
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 8, y + 40, 18, 14 + (animTick % 6));
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(x + 12, y + 40, 10, 9 + (animTick % 4));
+            }
+
+            const legStep = entity.vy < 0 ? 2 : 0;
+            ctx.fillStyle = skin.pants;
+            ctx.fillRect(x + 7, y + 30 - legStep, 7, 12);
+            ctx.fillRect(x + 20, y + 30 + legStep, 7, 12);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(x + 6, y + 39 - legStep, 9, 3);
+            ctx.fillRect(x + 19, y + 39 + legStep, 9, 3);
+
+            ctx.fillStyle = skin.body;
+            ctx.fillRect(x + 5, y + 16, 24, 15);
+            ctx.fillStyle = skin.armor;
+            ctx.fillRect(x + 9, y + 18, 16, 10);
+
+            ctx.fillStyle = skin.body;
+            ctx.fillRect(x + 6, y + 2, 22, 15);
+            ctx.fillStyle = skin.armor;
+            ctx.fillRect(x + 8, y, 18, 4);
+
+            ctx.fillStyle = skin.visor;
+            const visorX = entity.facing >= 0 ? x + 13 : x + 7;
+            ctx.fillRect(visorX, y + 6, 14, 6);
             ctx.fillStyle = '#ffffff';
+            ctx.fillRect(visorX + 2, y + 7, 4, 2);
+
+            if (skin.crown) {
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(x + 8, y - 7, 18, 5);
+                ctx.fillRect(x + 8, y - 11, 4, 4);
+                ctx.fillRect(x + 15, y - 12, 4, 5);
+                ctx.fillRect(x + 22, y - 11, 4, 4);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 16, y - 6, 2, 2);
+            }
+
+            if (!isBot && activeEffects.shield) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(x + entity.w / 2, y + entity.h / 2, 31, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawPixelDove(doveKey) {
+            if (doveKey === 'none') return;
+            const dx = Math.floor(player.x - 26);
+            const dy = Math.floor(player.y + 6 + Math.sin(animTick * 0.18) * 5);
+            const wingUp = Math.sin(animTick * 0.35) > 0;
+
+            let bodyCol = '#ffffff';
+            let wingCol = '#cbd5e1';
+            if (doveKey === 'gold') { bodyCol = '#fde047'; wingCol = '#f59e0b'; }
+            if (doveKey === 'galaxy') { bodyCol = '#c084fc'; wingCol = '#38bdf8'; }
+
+            ctx.fillStyle = bodyCol;
+            ctx.fillRect(dx, dy + 4, 14, 9);
+            ctx.fillRect(dx + 10, dy, 6, 6);
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(dx + 16, dy + 2, 3, 2);
+            ctx.fillStyle = wingCol;
+            if (wingUp) ctx.fillRect(dx + 3, dy - 3, 7, 7);
+            else ctx.fillRect(dx + 3, dy + 7, 7, 6);
+        }
+
+        // --- HAUPT-GAME-LOOP ---
+        function gameLoop() {
+            if (!gameRunning) return;
+            animTick++;
+
+            // Spieler-Steuerung
+            if (keys.left) {
+                player.vx = -6.8;
+                player.facing = -1;
+            } else if (keys.right) {
+                player.vx = 6.8;
+                player.facing = 1;
+            } else {
+                player.vx *= 0.82;
+            }
+
+            player.x += player.vx;
+            if (player.x < -player.w) player.x = W;
+            if (player.x > W) player.x = -player.w;
+
+            if (activeEffects.ice > 0) activeEffects.ice--;
+            if (activeEffects.fire > 0) activeEffects.fire--;
+            if (activeEffects.jetpack > 0) {
+                activeEffects.jetpack--;
+                player.vy = -18.5;
+                if (animTick % 2 === 0) spawnBurst(player.x + 17, player.y + 40, '#fb923c', 2);
+            } else {
+                player.vy += 0.44;
+            }
+            player.y += player.vy;
+
+            // Bewegliche Plattformen bewegen
+            platforms.forEach(p => {
+                if (p.type === 'moving' && !p.broken) {
+                    p.x += p.vx;
+                    if (p.x < 12 || p.x + p.w > W - 12) p.vx *= -1;
+                }
+            });
+
+            // Sprungkraft-Bonus für Owner / Admin / Gamepass
+            let jumpBoost = 1.0;
+            if (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) jumpBoost = 1.22;
+            else if ((playerInfo.passLevel || 0) >= 4) jumpBoost = 1.12;
+
+            // Kollision mit Inseln
+            if (player.vy > 0) {
+                platforms.forEach(p => {
+                    if (p.broken) return;
+                    if (player.x + player.w - 4 > p.x && player.x + 4 < p.x + p.w &&
+                        player.y + player.h >= p.y && player.y + player.h <= p.y + p.h + 14) {
+
+                        if (p.type === 'spring') {
+                            player.vy = -21 * jumpBoost;
+                            spawnBurst(player.x + 17, p.y, '#fde047', 12);
+                            playTone(480, 'square', 0.16, 0.09, 920);
+                        } else {
+                            player.vy = -13.6 * jumpBoost;
+                            spawnBurst(player.x + 17, p.y, '#4ade80', 5);
+                            playTone(280, 'square', 0.08, 0.06, 420);
+                        }
+                        player.canDoubleJump = true;
+
+                        if (p.type === 'fragile') {
+                            p.broken = true;
+                            spawnBurst(p.x + p.w / 2, p.y + 10, '#d97706', 14);
+                        }
+                    }
+                });
+            }
+
+            // KI-Gegner Logik (falls „Gegen KI spielen“ gewählt)
+            if (aiBot.active) {
+                aiBot.vy += 0.44;
+                aiBot.y += aiBot.vy;
+                // KI sucht nächste Plattform unter/über sich
+                let targetPlat = platforms.find(p => !p.broken && p.y > aiBot.y + 20 && p.y < aiBot.y + 160) || platforms[0];
+                if (targetPlat) {
+                    const targetX = targetPlat.x + targetPlat.w / 2 - aiBot.w / 2;
+                    if (aiBot.x < targetX - 6) { aiBot.vx = 4.6; aiBot.facing = 1; }
+                    else if (aiBot.x > targetX + 6) { aiBot.vx = -4.6; aiBot.facing = -1; }
+                    else aiBot.vx *= 0.8;
+                }
+                aiBot.x += aiBot.vx;
+                if (aiBot.vy > 0) {
+                    platforms.forEach(p => {
+                        if (!p.broken && aiBot.x + aiBot.w > p.x && aiBot.x < p.x + p.w &&
+                            aiBot.y + aiBot.h >= p.y && aiBot.y + aiBot.h <= p.y + p.h + 14) {
+                            aiBot.vy = p.type === 'spring' ? -20 : -13.5;
+                        }
+                    });
+                }
+                if (aiBot.y > H + 80) {
+                    aiBot.y = player.y - 40;
+                    aiBot.x = Math.max(40, Math.min(W - 80, player.x + 50));
+                    aiBot.vy = -14;
+                }
+            }
+
+            // Kamera nach oben scrollen
+            const scrollLine = H * 0.42;
+            if (player.y < scrollLine) {
+                const diff = scrollLine - player.y;
+                player.y = scrollLine;
+                if (aiBot.active) aiBot.y += diff;
+
+                const gained = Math.floor(diff / 4);
+                heightScore += gained;
+                saveData.xp += Math.floor(gained / 5);
+                saveData.level = Math.floor(saveData.xp / 100) + 1;
+
+                document.getElementById('hudHeight').innerText = heightScore.toLocaleString('de-DE');
+                updateDimensionHud();
+
+                platforms.forEach((p, idx) => {
+                    p.y += diff;
+                    if (p.y > H + 35) {
+                        const fresh = createPlatform(-22);
+                        platforms[idx] = fresh;
+                        if (Math.random() < 0.62) {
+                            gems.push({
+                                x: fresh.x + fresh.w / 2,
+                                y: fresh.y - 22,
+                                rare: Math.random() < 0.16,
+                                collected: false,
+                                bob: Math.random() * 6
+                            });
+                        }
+                    }
+                });
+                gems.forEach(g => g.y += diff);
+                particles.forEach(pt => pt.y += diff);
+                floatingTexts.forEach(ft => ft.y += diff);
+            }
+
+            // Diamanten & Seltene Tokens einsammeln
+            const doveBonus = (DOVES[saveData.equippedDove] || DOVES.none).bonus;
+            const magnetRadius = activeEffects.magnet ? 220 : (saveData.equippedDove !== 'none' ? 110 : 32);
+
+            gems.forEach(g => {
+                if (g.collected) return;
+                const dx = (player.x + player.w / 2) - g.x;
+                const dy = (player.y + player.h / 2) - g.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < magnetRadius) {
+                    g.x += dx * 0.16;
+                    g.y += dy * 0.16;
+                }
+                if (dist < 28) {
+                    g.collected = true;
+                    const baseVal = g.rare ? 25 : 5;
+                    const reward = Math.round(baseVal * doveBonus);
+                    saveData.coins += reward;
+                    document.getElementById('hudGems').innerText = saveData.coins.toLocaleString('de-DE');
+                    spawnBurst(g.x, g.y, g.rare ? '#f472b6' : '#38bdf8', 10);
+                    addFloatingText(g.x, g.y - 10, `+${reward} 💎`, g.rare ? '#f472b6' : '#38bdf8');
+                    playTone(g.rare ? 780 : 620, 'triangle', 0.1, 0.08, g.rare ? 1180 : 880);
+                }
+            });
+            gems = gems.filter(g => !g.collected && g.y < H + 40);
+
+            // Absturz-Prüfung
+            if (player.y > H + 20) {
+                if (activeEffects.shield) {
+                    activeEffects.shield = false;
+                    player.y = H * 0.5;
+                    player.vy = -22;
+                    spawnBurst(player.x + 17, player.y + 20, '#38bdf8', 22);
+                    showToast('🛡️ Schutz-Schild hat dich gerettet!', '#38bdf8');
+                    playTone(350, 'square', 0.25, 0.1, 700);
+                    refreshAbilityGlow();
+                } else {
+                    endGame();
+                    return;
+                }
+            }
+
+            // --- ALLES ZEICHNEN ---
+            const { current: currentWorld } = getCurrentWorldInfo();
+            drawPixelLandscape(currentWorld);
+
+            platforms.forEach(p => drawFloatingIsland(p, currentWorld));
+            gems.forEach(g => drawPixelGem(g));
+
+            particles.forEach(pt => {
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life--;
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), pt.size, pt.size);
+            });
+            particles = particles.filter(pt => pt.life > 0);
+
+            if (aiBot.active) {
+                drawCharacterSprite(aiBot, SKINS.ninja, 'KI-RIVALE', true);
+            }
+
+            drawPixelDove(saveData.equippedDove);
+            drawCharacterSprite(player, SKINS[saveData.equippedSkin] || SKINS.knight, playerInfo.name || 'Spieler', false);
+
+            // Schwebende +💎 Texte
+            ctx.font = 'bold 13px "Courier New", monospace';
+            ctx.textAlign = 'center';
+            floatingTexts.forEach(ft => {
+                ft.y -= 1.1;
+                ft.life--;
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, Math.floor(ft.x), Math.floor(ft.y));
+            });
+            ctx.textAlign = 'left';
+            floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+
+            refreshAbilityGlow();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- STEUERUNG (TASTATUR & TOUCH) ---
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+            if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') &&
+                gameRunning && saveData.ownedAbilities.includes('doubleJump') && player.canDoubleJump) {
+                player.vy = -15.5;
+                player.canDoubleJump = false;
+                spawnBurst(player.x + 17, player.y + 40, '#fde047', 12);
+                playTone(400, 'square', 0.12, 0.08, 680);
+            }
+            if (e.key === '1') triggerAbility('ice');
+            if (e.key === '2') triggerAbility('fire');
+            if (e.key === '3') triggerAbility('shield');
+            if (e.key === '4') triggerAbility('magnet');
+            if (e.key === '5') triggerAbility('doubleJump');
+            if (e.key === '6') triggerAbility('jetpack');
+        });
+        window.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        });
+
+        canvas.addEventListener('touchstart', e => {
+            const tx = e.touches[0].clientX;
+            if (tx < W / 2) { keys.left = true; keys.right = false; }
+            else { keys.right = true; keys.left = false; }
+        });
+        canvas.addEventListener('touchend', () => { keys.left = false; keys.right = false; });
+
+        // Initialisierung beim Laden
+        loadAllSyncData();
+    </script>
+</body>
+</html>
