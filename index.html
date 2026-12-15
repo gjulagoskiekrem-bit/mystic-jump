@@ -6,73 +6,102 @@
     <title>Mystic Jump V65</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: #0f0722; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
-        #gameWrapper { position: relative; width: 100%; max-width: 440px; height: 100vh; max-height: 780px; background: linear-gradient(180deg, #1a0b3b 0%, #0d0620 100%); border: 2px solid #a855f7; overflow: hidden; box-shadow: 0 0 40px rgba(168,85,247,0.4); }
+        html, body { width: 100%; height: 100%; background: #0f0722; color: white; overflow: hidden; }
+        
+        /* VOLLBILD QUERFORMAT WIE MINECRAFT */
+        #gameContainer { position: relative; width: 100vw; height: 100vh; background: linear-gradient(180deg, #1d4ed8 0%, #38bdf8 68%, #15803d 68%, #14532d 100%); overflow: hidden; }
         canvas { display: block; width: 100%; height: 100%; }
 
-        .hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 20; pointer-events: none; gap: 6px; }
-        .hud-pill { background: rgba(18, 11, 41, 0.88); border: 1px solid #a855f7; padding: 6px 11px; border-radius: 14px; font-weight: 800; font-size: 13px; pointer-events: auto; }
-        .back-portal-btn { background: #ef4444; color: white; border: none; padding: 7px 12px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer; pointer-events: auto; }
+        .top-hud { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 20; pointer-events: none; gap: 10px; }
+        .hud-group { display: flex; gap: 10px; align-items: center; pointer-events: auto; }
+        .hud-pill { background: rgba(15, 10, 35, 0.85); border: 2px solid #a855f7; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; }
+        .portal-btn { background: #ef4444; color: white; border: 2px solid #fca5a5; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
 
-        .ability-hud-bar { position: absolute; bottom: 14px; left: 10px; right: 10px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; z-index: 25; }
-        .ab-slot { background: rgba(18, 11, 41, 0.92); border: 2px solid #38bdf8; color: white; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
-        .ab-slot.active-now { background: #0284c7; border-color: #fde047; box-shadow: 0 0 14px #38bdf8; }
-        .ab-slot.locked { opacity: 0.35; border-color: #475569; cursor: not-allowed; }
+        /* MINECRAFT-ÄHNLICHE HOTBAR UNTEN FÜR FÄHIGKEITEN */
+        .hotbar { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(15, 10, 35, 0.88); padding: 8px; border-radius: 14px; border: 2px solid #fbbf24; z-index: 25; }
+        .slot { min-width: 82px; padding: 8px 10px; background: #1e1542; border: 2px solid #64748b; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 800; cursor: pointer; color: white; }
+        .slot.unlocked { border-color: #38bdf8; }
+        .slot.active { border-color: #fde047; background: #0284c7; box-shadow: 0 0 12px #38bdf8; }
+        .slot.locked { opacity: 0.35; cursor: not-allowed; }
 
-        .menu-overlay { position: absolute; inset: 0; background: rgba(11, 6, 28, 0.95); z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 54px 16px 22px; overflow-y: auto; text-align: center; }
-        .menu-overlay.hidden { display: none !important; }
-        .title-logo { font-size: 30px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 20px rgba(251,191,36,0.5); margin-bottom: 6px; }
-        .player-status-box { background: #1e1542; border: 1px solid #fbbf24; border-radius: 14px; padding: 9px 14px; font-size: 12px; margin-bottom: 12px; width: 100%; line-height: 1.4; }
-        .play-big-btn { background: linear-gradient(90deg, #22c55e, #16a34a); border: 2px solid #fde047; color: white; font-size: 19px; font-weight: 900; padding: 13px 24px; border-radius: 16px; width: 100%; cursor: pointer; margin-bottom: 14px; box-shadow: 0 6px 25px rgba(34,197,94,0.4); }
+        /* BREITES STARTMENÜ / SPIND */
+        .overlay-screen { position: absolute; inset: 0; background: rgba(11, 6, 28, 0.92); z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .overlay-screen.hidden { display: none !important; }
+        .panel-box { background: #1e1542; border: 2px solid #a855f7; border-radius: 20px; padding: 22px; width: 100%; max-width: 920px; max-height: 90vh; overflow-y: auto; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(168,85,247,0.35); padding-bottom: 12px; }
+        .play-btn { background: linear-gradient(90deg, #22c55e, #16a34a); border: 2px solid #fde047; color: white; padding: 12px 26px; border-radius: 14px; font-size: 18px; font-weight: 900; cursor: pointer; }
 
-        .section-box { background: #1e1542; border: 1px solid rgba(168,85,247,0.4); border-radius: 16px; padding: 12px; width: 100%; margin-bottom: 12px; text-align: left; }
-        .section-box h4 { color: #c084fc; font-size: 12px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .grid-select { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-        .item-btn { background: #120b29; border: 1px solid rgba(168,85,247,0.4); color: white; padding: 8px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; }
-        .item-btn.equipped { border: 2px solid #22c55e; background: rgba(34,197,94,0.2); }
-        .item-btn.locked { opacity: 0.55; }
+        .locker-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        @media (max-width: 760px) { .locker-columns { grid-template-columns: 1fr; } }
+        .col-card { background: #120b29; border: 1px solid rgba(168,85,247,0.4); border-radius: 14px; padding: 12px; }
+        .col-card h3 { color: #fbbf24; font-size: 14px; margin-bottom: 10px; }
+        .list-item { width: 100%; background: #1e1542; border: 1px solid rgba(168,85,247,0.35); color: white; padding: 9px 10px; border-radius: 10px; margin-bottom: 7px; text-align: left; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .list-item.equipped { border: 2px solid #22c55e; background: rgba(34,197,94,0.2); }
+        .list-item.locked { opacity: 0.5; }
     </style>
 </head>
 <body>
-    <div id="gameWrapper">
-        <div class="hud">
-            <button class="back-portal-btn" onclick="returnToPortal()">⬅ Portal</button>
-            <div class="hud-pill" style="color:#4ade80;">🚀 <span id="hudHeight">0</span>m</div>
-            <div class="hud-pill" style="color:#38bdf8;">💎 <span id="hudGems">200</span></div>
+    <div id="gameContainer">
+        <div class="top-hud">
+            <div class="hud-group">
+                <button type="button" class="portal-btn" onclick="goBackPortal()">⬅ Portal</button>
+                <div class="hud-pill" id="hudPlayerBadge">👑 OGedinYT</div>
+            </div>
+            <div class="hud-group">
+                <div class="hud-pill" style="color:#4ade80;">🏃 Distanz: <span id="hudDist">0</span>m</div>
+                <div class="hud-pill" style="color:#38bdf8;">💎 <span id="hudGems">200</span></div>
+            </div>
         </div>
 
-        <canvas id="gameCanvas" width="440" height="780"></canvas>
+        <canvas id="worldCanvas"></canvas>
 
-        <div id="abilityHudBar" class="ability-hud-bar" style="display:none;"></div>
+        <!-- FÄHIGKEITEN HOTBAR UNTEN -->
+        <div id="abilityHotbar" class="hotbar" style="display:none;"></div>
 
-        <div id="startMenu" class="menu-overlay">
-            <div class="title-logo">🚀 MYSTIC JUMP V65</div>
-            <div id="playerStatusBox" class="player-status-box">Lädt Spielerdaten...</div>
+        <!-- BREITES HAUPTMENÜ -->
+        <div id="mainMenu" class="overlay-screen">
+            <div class="panel-box">
+                <div class="panel-header">
+                    <div>
+                        <h1 style="color:#fbbf24;font-size:26px;">🚀 MYSTIC JUMP V65</h1>
+                        <p id="statusLine" style="color:#cbd5e1;font-size:13px;margin-top:3px;">Lädt Account & Geschenke...</p>
+                    </div>
+                    <div style="display:flex;gap:10px;">
+                        <button type="button" class="portal-btn" onclick="goBackPortal()">⬅ Zurück zum Portal</button>
+                        <button type="button" class="play-btn" onclick="startWorld()">▶ SPIELEN</button>
+                    </div>
+                </div>
 
-            <button class="play-big-btn" onclick="startGame()">▶ SPIEL STARTEN</button>
-
-            <div class="section-box">
-                <h4>⚡ Freigeschaltete Fähigkeiten (Im Spiel antippen)</h4>
-                <div id="menuAbilitiesList" class="grid-select"></div>
-            </div>
-
-            <div class="section-box">
-                <h4>🎭 Echte Mystic Jump Skins</h4>
-                <div id="menuSkinsList" class="grid-select"></div>
-            </div>
-
-            <div class="section-box">
-                <h4>🕊️ Tauben-Begleiter</h4>
-                <div id="menuDovesList" class="grid-select"></div>
+                <div class="locker-columns">
+                    <div class="col-card">
+                        <h3>⚡ Geschenkte Fähigkeiten (Hotbar)</h3>
+                        <div id="lockerAbilities"></div>
+                    </div>
+                    <div class="col-card">
+                        <h3>🎭 Echte Skins (inkl. Owner-Krone)</h3>
+                        <div id="lockerSkins"></div>
+                    </div>
+                    <div class="col-card">
+                        <h3>🕊️ Tauben-Begleiter</h3>
+                        <div id="lockerDoves"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('gameCanvas');
+        const canvas = document.getElementById('worldCanvas');
         const ctx = canvas.getContext('2d');
 
-        // EXAKT DIESELBEN 8 ECHTEN SKINS WIE IM PORTAL
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // NUR DIE ECHTEN SKINS AUS MYSTIC JUMP
         const SKINS = {
             knight:  { name: '🛡️ Ritter',          color: '#38bdf8', visor: '#fbbf24', crown: false, cost: 0 },
             elsa:    { name: '❄️ Eis-Königin',     color: '#bae6fd', visor: '#0284c7', crown: false, cost: 600 },
@@ -85,19 +114,19 @@
         };
 
         const ABILITIES = {
-            ice:        { name: '❄️ Eis-Frost',     desc: 'Plattformen breiter & langsam' },
-            fire:       { name: '🔥 Feuer-Boost',   desc: 'Mega-Katapult nach oben' },
-            shield:     { name: '🛡️ Schutz-Schild', desc: 'Rettet dich einmal vorm Absturz' },
-            magnet:     { name: '🧲 Münz-Magnet',   desc: 'Zieht alle Diamanten an' },
-            doubleJump: { name: '🦘 Doppelsprung',  desc: 'In der Luft nochmal springen' },
-            jetpack:    { name: '🚀 Jetpack-Flug',  desc: 'Fliegt 4 Sek. raketenschnell hoch' }
+            ice:        { key: '1', name: '❄️ Eis-Frost' },
+            fire:       { key: '2', name: '🔥 Feuer-Boost' },
+            shield:     { key: '3', name: '🛡️ Schutz-Schild' },
+            magnet:     { key: '4', name: '🧲 Münz-Magnet' },
+            doubleJump: { key: '5', name: '🦘 Doppelsprung' },
+            jetpack:    { key: '6', name: '🚀 Jetpack' }
         };
 
         const DOVES = {
-            none:   { name: 'Keine Taube',          icon: '❌', bonus: 1.0 },
-            white:  { name: '🕊️ Weiße Taube',      icon: '🕊️', bonus: 1.15 },
-            gold:   { name: '🌟 Goldene Taube',     icon: '🌟', bonus: 1.40 },
-            galaxy: { name: '🌌 Galaxie-Taube',     icon: '🌌', bonus: 2.00 }
+            none:   { name: 'Keine Taube',      icon: '❌', bonus: 1.0 },
+            white:  { name: '🕊️ Weiße Taube',  icon: '🕊️', bonus: 1.15 },
+            gold:   { name: '🌟 Goldene Taube', icon: '🌟', bonus: 1.40 },
+            galaxy: { name: '🌌 Galaxie-Taube', icon: '🌌', bonus: 2.00 }
         };
 
         let saveData = {
@@ -107,391 +136,381 @@
             ownedSkins: ['knight'],
             equippedDove: 'none',
             ownedDoves: ['none'],
-            ownedAbilities: [],
-            activeAbilities: []
+            ownedAbilities: []
         };
-
         let playerInfo = { name: 'Gast', isOwner: false, passLevel: 0, adminRank: 0 };
 
-        function loadAllSyncData() {
+        function syncFromPortal() {
             try {
                 const raw = localStorage.getItem('mysticJumpV65');
-                if (raw) {
-                    const p = JSON.parse(raw);
-                    saveData = { ...saveData, ...p };
-                }
+                if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
             } catch(e) {}
-
             try {
                 const pRaw = localStorage.getItem('mg_active_player_info');
                 if (pRaw) playerInfo = { ...playerInfo, ...JSON.parse(pRaw) };
             } catch(e) {}
 
-            if (!Array.isArray(saveData.ownedSkins)) saveData.ownedSkins = ['knight'];
-            if (!Array.isArray(saveData.ownedDoves)) saveData.ownedDoves = ['none'];
-            if (!Array.isArray(saveData.ownedAbilities)) saveData.ownedAbilities = [];
+            // Prüfe auch eventuell noch offene Geschenke für den aktiven Spieler
+            try {
+                const pending = JSON.parse(localStorage.getItem('mg_all_pending_gifts') || '{}');
+                const key = (playerInfo.name || '').trim().toLowerCase();
+                if (pending[key] && pending[key].length > 0) {
+                    pending[key].forEach(g => {
+                        const t = g.type || '';
+                        if (t === 'mj_ab_all') saveData.ownedAbilities = Object.keys(ABILITIES);
+                        else if (t.startsWith('mj_ab_')) {
+                            const ab = t.replace('mj_ab_', '');
+                            if (!saveData.ownedAbilities.includes(ab)) saveData.ownedAbilities.push(ab);
+                        } else if (t.startsWith('mj_skin_')) {
+                            const sk = t.replace('mj_skin_', '');
+                            if (SKINS[sk] && !saveData.ownedSkins.includes(sk)) saveData.ownedSkins.push(sk);
+                            saveData.equippedSkin = sk;
+                        } else if (t.startsWith('mj_dove_')) {
+                            const dv = t.replace('mj_dove_', '');
+                            if (!saveData.ownedDoves.includes(dv)) saveData.ownedDoves.push(dv);
+                            saveData.equippedDove = dv;
+                        } else if (t.startsWith('mj_gems_')) {
+                            saveData.coins += parseInt(t.replace('mj_gems_', ''), 10);
+                        } else if (t.startsWith('admin_')) {
+                            const r = parseInt(t.replace('admin_', ''), 10);
+                            playerInfo.adminRank = Math.max(playerInfo.adminRank || 0, r);
+                            if (r >= 2) {
+                                saveData.ownedAbilities = Object.keys(ABILITIES);
+                                if (!saveData.ownedSkins.includes('owner')) saveData.ownedSkins.push('owner');
+                            }
+                        }
+                    });
+                    delete pending[key];
+                    localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
+                }
+            } catch(e) {}
 
-            // Ungültige/fremde Skins herausfiltern, damit nur echte Skins bleiben
-            saveData.ownedSkins = saveData.ownedSkins.filter(k => Boolean(SKINS[k]));
+            saveData.ownedSkins = (saveData.ownedSkins || ['knight']).filter(k => Boolean(SKINS[k]));
             if (!saveData.ownedSkins.includes('knight')) saveData.ownedSkins.unshift('knight');
 
-            // Owner & Admin/Co-Owner Pass schalten den Owner-Skin mit Krone automatisch frei
             if (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) {
                 if (!saveData.ownedSkins.includes('owner')) saveData.ownedSkins.push('owner');
             }
             if (!SKINS[saveData.equippedSkin]) saveData.equippedSkin = 'knight';
-            saveGameData();
+            saveToStorage();
         }
 
-        function saveGameData() {
-            try {
-                localStorage.setItem('mysticJumpV65', JSON.stringify(saveData));
-            } catch(e) {}
+        function saveToStorage() {
+            try { localStorage.setItem('mysticJumpV65', JSON.stringify(saveData)); } catch(e) {}
             document.getElementById('hudGems').innerText = saveData.coins;
         }
 
-        function renderMenu() {
-            loadAllSyncData();
+        function renderLocker() {
+            syncFromPortal();
+            let rankText = 'Standard Pass';
+            if (playerInfo.isOwner) rankText = '👑 OWNER (OGedinYT)';
+            else if (playerInfo.adminRank === 3) rankText = '👑 Co-Owner Pass';
+            else if (playerInfo.adminRank === 2) rankText = '⚔️ Mystic Admin Pass';
+            else if (playerInfo.adminRank === 1) rankText = '🛡️ Junior-Mod Pass';
+            else if (playerInfo.passLevel > 0) rankText = `⭐ Gamepass Stufe ${playerInfo.passLevel}`;
 
-            let rankLabel = 'Standard Pass';
-            if (playerInfo.isOwner) rankLabel = '👑 OWNER (OGedinYT)';
-            else if (playerInfo.adminRank === 3) rankLabel = '👑 Co-Owner Pass';
-            else if (playerInfo.adminRank === 2) rankLabel = '⚔️ Mystic Admin Pass';
-            else if (playerInfo.adminRank === 1) rankLabel = '🛡️ Junior-Mod Pass';
-            else if (playerInfo.passLevel > 0) rankLabel = `⭐ Gamepass Stufe ${playerInfo.passLevel}`;
+            document.getElementById('hudPlayerBadge').innerText = `${playerInfo.name} (${rankText})`;
+            document.getElementById('statusLine').innerHTML = `Spieler: <strong>${playerInfo.name}</strong> • Rang: <strong style="color:#fbbf24;">${rankText}</strong> • Rekord: <strong style="color:#4ade80;">${saveData.highScore}m</strong>`;
 
-            document.getElementById('playerStatusBox').innerHTML =
-                `Spieler: <strong>${playerInfo.name}</strong> • Rang: <strong style="color:#fbbf24;">${rankLabel}</strong><br>` +
-                `Rekord: <strong style="color:#4ade80;">${saveData.highScore}m</strong> • Diamanten: <strong style="color:#38bdf8;">${saveData.coins} 💎</strong>`;
-
-            // Fähigkeiten anzeigen
-            document.getElementById('menuAbilitiesList').innerHTML = Object.keys(ABILITIES).map(key => {
-                const unlocked = saveData.ownedAbilities.includes(key);
-                return `<div class="item-btn ${unlocked ? 'equipped' : 'locked'}">
-                    ${ABILITIES[key].name}<br>
-                    <span style="font-size:10px;color:#cbd5e1;">${unlocked ? '✅ Aktiv & nutzbar' : '🔒 Gesperrt (Owner-Geschenk)'}</span>
+            document.getElementById('lockerAbilities').innerHTML = Object.keys(ABILITIES).map(k => {
+                const ok = saveData.ownedAbilities.includes(k);
+                return `<div class="list-item ${ok ? 'equipped' : 'locked'}">
+                    <span>${ABILITIES[k].name} (Taste ${ABILITIES[k].key})</span>
+                    <span>${ok ? '✅ Freigeschaltet' : '🔒'}</span>
                 </div>`;
             }).join('');
 
-            // Echte Skins anzeigen
-            document.getElementById('menuSkinsList').innerHTML = Object.keys(SKINS).map(key => {
-                const s = SKINS[key];
-                const owned = saveData.ownedSkins.includes(key);
-                const eq = saveData.equippedSkin === key;
-                let sub = eq ? '✅ Ausgerüstet' : (owned ? 'Antippen zum Ausrüsten' : (s.cost < 0 ? '🔒 Nur Owner / Admin-Pass' : `💎 ${s.cost}`));
-                return `<button type="button" class="item-btn ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="selectOrBuySkin('${key}')">
-                    ${s.name}<br><span style="font-size:10px;color:#cbd5e1;">${sub}</span>
+            document.getElementById('lockerSkins').innerHTML = Object.keys(SKINS).map(k => {
+                const s = SKINS[k];
+                const owned = saveData.ownedSkins.includes(k);
+                const eq = saveData.equippedSkin === k;
+                const tag = eq ? '✅ Aktiv' : (owned ? 'Wählen' : (s.cost < 0 ? '🔒 Owner/Admin' : `💎 ${s.cost}`));
+                return `<button type="button" class="list-item ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="pickSkin('${k}')">
+                    <span>${s.name}</span><span>${tag}</span>
                 </button>`;
             }).join('');
 
-            // Tauben anzeigen
-            document.getElementById('menuDovesList').innerHTML = Object.keys(DOVES).map(key => {
-                const d = DOVES[key];
-                const owned = saveData.ownedDoves.includes(key);
-                const eq = saveData.equippedDove === key;
-                return `<button type="button" class="item-btn ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="selectDove('${key}')">
-                    ${d.name}<br><span style="font-size:10px;color:#cbd5e1;">${eq ? '✅ Aktiv' : (owned ? 'Ausrüsten' : '🔒 Im Portal-Shop')}</span>
+            document.getElementById('lockerDoves').innerHTML = Object.keys(DOVES).map(k => {
+                const d = DOVES[k];
+                const owned = saveData.ownedDoves.includes(k);
+                const eq = saveData.equippedDove === k;
+                return `<button type="button" class="list-item ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="pickDove('${k}')">
+                    <span>${d.name}</span><span>${eq ? '✅ Aktiv' : (owned ? 'Wählen' : '🔒 Shop')}</span>
                 </button>`;
             }).join('');
         }
 
-        function selectOrBuySkin(key) {
-            const s = SKINS[key];
+        function pickSkin(k) {
+            const s = SKINS[k];
             if (!s) return;
-            if (saveData.ownedSkins.includes(key)) {
-                saveData.equippedSkin = key;
-                saveGameData();
-                renderMenu();
+            if (saveData.ownedSkins.includes(k)) {
+                saveData.equippedSkin = k;
+                saveToStorage();
+                renderLocker();
                 return;
             }
-            if (s.cost < 0) {
-                alert('Dieser exklusive Skin (mit goldener Krone) wird nur durch Owner- oder Admin-Pässe freigeschaltet!');
-                return;
-            }
-            if (saveData.coins < s.cost) {
-                alert(`Du brauchst ${s.cost} 💎 Diamanten!`);
-                return;
-            }
+            if (s.cost < 0) return alert('Wird nur über Owner- oder Admin-Pässe freigeschaltet!');
+            if (saveData.coins < s.cost) return alert(`Du brauchst ${s.cost} 💎!`);
             saveData.coins -= s.cost;
-            saveData.ownedSkins.push(key);
-            saveData.equippedSkin = key;
-            saveGameData();
-            renderMenu();
+            saveData.ownedSkins.push(k);
+            saveData.equippedSkin = k;
+            saveToStorage();
+            renderLocker();
         }
 
-        function selectDove(key) {
-            if (!saveData.ownedDoves.includes(key)) {
-                alert('Diese Taube kannst du im Portal-Shop mit Website-Münzen holen!');
-                return;
-            }
-            saveData.equippedDove = key;
-            saveGameData();
-            renderMenu();
+        function pickDove(k) {
+            if (!saveData.ownedDoves.includes(k)) return alert('Im Portal-Shop freischaltbar!');
+            saveData.equippedDove = k;
+            saveToStorage();
+            renderLocker();
         }
 
-        function returnToPortal() {
-            saveGameData();
+        function goBackPortal() {
+            saveToStorage();
             window.location.href = 'index.html';
         }
 
-        // SPIEL-LOGIK
-        let gameRunning = false, platforms = [], gems = [], heightScore = 0, maxY = 0;
-        let player = { x: 200, y: 650, w: 34, h: 38, vx: 0, vy: 0, canDoubleJump: false };
-        let activeEffects = { ice: 0, fire: 0, shield: false, magnet: false, jetpack: 0 };
-        let keys = { left: false, right: false };
+        // BREITES 2D-SIDE-SCROLLER GAMEPLAY (WIE MINECRAFT 2D)
+        let running = false, dist = 0, speed = 5.5;
+        let blocks = [], gems = [], obstacles = [];
+        let hero = { x: 140, y: 0, w: 38, h: 42, vy: 0, grounded: false, jumpsLeft: 1 };
+        let fx = { ice: 0, fire: 0, shield: false, magnet: false, jetpack: 0 };
 
-        function setupAbilityHud() {
-            const bar = document.getElementById('abilityHudBar');
+        function groundY() { return canvas.height * 0.68; }
+
+        function buildHotbar() {
+            const bar = document.getElementById('abilityHotbar');
             bar.style.display = 'flex';
-            bar.innerHTML = Object.keys(ABILITIES).map(key => {
-                const unlocked = saveData.ownedAbilities.includes(key);
-                return `<button type="button" id="hud_ab_${key}" class="ab-slot ${unlocked ? '' : 'locked'}" onclick="triggerAbility('${key}')">
-                    ${ABILITIES[key].name}
-                </button>`;
+            bar.innerHTML = Object.keys(ABILITIES).map(k => {
+                const ok = saveData.ownedAbilities.includes(k);
+                return `<div id="slot_${k}" class="slot ${ok ? 'unlocked' : 'locked'}" onclick="useSkill('${k}')">
+                    <div>${ABILITIES[k].name}</div>
+                    <div style="font-size:10px;color:#cbd5e1;">[${ABILITIES[k].key}]</div>
+                </div>`;
             }).join('');
         }
 
-        function triggerAbility(key) {
-            if (!gameRunning || !saveData.ownedAbilities.includes(key)) return;
-            if (key === 'ice') {
-                activeEffects.ice = 480;
-                platforms.forEach(p => p.w = Math.max(p.w, 115));
-            } else if (key === 'fire') {
-                player.vy = -24;
-                activeEffects.fire = 90;
-            } else if (key === 'shield') {
-                activeEffects.shield = true;
-            } else if (key === 'magnet') {
-                activeEffects.magnet = !activeEffects.magnet;
-            } else if (key === 'doubleJump') {
-                player.vy = -15.5;
-            } else if (key === 'jetpack') {
-                activeEffects.jetpack = 240;
-            }
-            updateAbilityButtonStyles();
+        function useSkill(k) {
+            if (!running || !saveData.ownedAbilities.includes(k)) return;
+            if (k === 'ice') fx.ice = 360;
+            if (k === 'fire') { fx.fire = 150; hero.vy = -14; }
+            if (k === 'shield') fx.shield = true;
+            if (k === 'magnet') fx.magnet = !fx.magnet;
+            if (k === 'doubleJump') hero.vy = -15;
+            if (k === 'jetpack') fx.jetpack = 220;
+            refreshHotbarUI();
         }
 
-        function updateAbilityButtonStyles() {
-            const setAct = (k, cond) => {
-                const el = document.getElementById('hud_ab_' + k);
-                if (el) el.classList.toggle('active-now', Boolean(cond));
+        function refreshHotbarUI() {
+            const setA = (k, on) => {
+                const el = document.getElementById('slot_' + k);
+                if (el) el.classList.toggle('active', Boolean(on));
             };
-            setAct('ice', activeEffects.ice > 0);
-            setAct('fire', activeEffects.fire > 0);
-            setAct('shield', activeEffects.shield);
-            setAct('magnet', activeEffects.magnet);
-            setAct('jetpack', activeEffects.jetpack > 0);
+            setA('ice', fx.ice > 0);
+            setA('fire', fx.fire > 0);
+            setA('shield', fx.shield);
+            setA('magnet', fx.magnet);
+            setA('jetpack', fx.jetpack > 0);
         }
 
-        function startGame() {
-            loadAllSyncData();
-            document.getElementById('startMenu').classList.add('hidden');
-            setupAbilityHud();
+        function startWorld() {
+            syncFromPortal();
+            document.getElementById('mainMenu').classList.add('hidden');
+            buildHotbar();
 
-            heightScore = 0;
-            maxY = 650;
-            player = { x: 203, y: 630, w: 34, h: 38, vx: 0, vy: -13, canDoubleJump: true };
-            activeEffects = {
+            dist = 0;
+            speed = 5.5;
+            hero = { x: 140, y: groundY() - 42, w: 38, h: 42, vy: 0, grounded: true, jumpsLeft: saveData.ownedAbilities.includes('doubleJump') ? 2 : 1 };
+            fx = {
                 ice: 0,
                 fire: 0,
                 shield: saveData.ownedAbilities.includes('shield'),
                 magnet: saveData.ownedAbilities.includes('magnet'),
                 jetpack: 0
             };
-            updateAbilityButtonStyles();
+            refreshHotbarUI();
 
-            platforms = [];
+            blocks = [];
             gems = [];
-            for (let i = 0; i < 12; i++) {
-                let py = 720 - i * 65;
-                let pw = saveData.ownedAbilities.includes('ice') ? 105 : 82;
-                let px = i === 0 ? 175 : Math.random() * (440 - pw);
-                platforms.push({ x: px, y: py, w: pw, h: 14 });
-                if (i > 1 && Math.random() < 0.55) {
-                    gems.push({ x: px + pw / 2, y: py - 22, collected: false });
-                }
+            obstacles = [];
+            for (let i = 0; i < 8; i++) {
+                let bx = 420 + i * 260;
+                let by = groundY() - 95 - (i % 3) * 55;
+                blocks.push({ x: bx, y: by, w: 120, h: 24 });
+                gems.push({ x: bx + 60, y: by - 26, got: false });
+                if (i > 1) obstacles.push({ x: bx + 130, y: groundY() - 32, w: 30, h: 32 });
             }
-            gameRunning = true;
-            requestAnimationFrame(gameLoop);
+
+            running = true;
+            requestAnimationFrame(loop);
         }
 
-        function endGame() {
-            gameRunning = false;
-            document.getElementById('abilityHudBar').style.display = 'none';
-            if (heightScore > saveData.highScore) saveData.highScore = heightScore;
-            saveGameData();
-            renderMenu();
-            document.getElementById('startMenu').classList.remove('hidden');
+        function jumpAction() {
+            if (!running) return;
+            const maxJumps = saveData.ownedAbilities.includes('doubleJump') ? 2 : 1;
+            const boost = (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) ? 1.18 : 1.0;
+            if (hero.grounded || hero.jumpsLeft > 0) {
+                hero.vy = -14.5 * boost;
+                hero.grounded = false;
+                hero.jumpsLeft--;
+            }
         }
 
-        function gameLoop() {
-            if (!gameRunning) return;
+        function loop() {
+            if (!running) return;
+            const gY = groundY();
 
-            // Steuerung
-            if (keys.left) player.vx = -6.2;
-            else if (keys.right) player.vx = 6.2;
-            else player.vx *= 0.82;
-
-            player.x += player.vx;
-            if (player.x < -player.w) player.x = 440;
-            if (player.x > 440) player.x = -player.w;
-
-            // Effekte-Timer
-            if (activeEffects.ice > 0) activeEffects.ice--;
-            if (activeEffects.fire > 0) activeEffects.fire--;
-            if (activeEffects.jetpack > 0) {
-                activeEffects.jetpack--;
-                player.vy = -18;
+            if (fx.ice > 0) fx.ice--;
+            if (fx.fire > 0) fx.fire--;
+            if (fx.jetpack > 0) {
+                fx.jetpack--;
+                hero.y = Math.max(80, hero.y - 4);
+                hero.vy = 0;
             } else {
-                player.vy += 0.44;
-            }
-            player.y += player.vy;
-
-            // Pass-Sprungkraft Bonus
-            let jumpBoost = 1.0;
-            if (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) jumpBoost = 1.25;
-            else if ((playerInfo.passLevel || 0) >= 4) jumpBoost = 1.15;
-
-            // Plattform-Kollision
-            if (player.vy > 0) {
-                platforms.forEach(p => {
-                    if (player.x + player.w > p.x && player.x < p.x + p.w &&
-                        player.y + player.h >= p.y && player.y + player.h <= p.y + p.h + 14) {
-                        player.vy = -13.2 * jumpBoost;
-                        player.canDoubleJump = true;
-                    }
-                });
+                hero.vy += 0.68;
+                hero.y += hero.vy;
             }
 
-            // Kamera nach oben scrollen
-            if (player.y < 320) {
-                const diff = 320 - player.y;
-                player.y = 320;
-                heightScore += Math.floor(diff / 4);
-                document.getElementById('hudHeight').innerText = heightScore;
+            const curSpeed = (fx.fire > 0 ? speed * 1.7 : (fx.ice > 0 ? speed * 0.75 : speed));
+            dist += curSpeed * 0.08;
+            document.getElementById('hudDist').innerText = Math.floor(dist);
 
-                platforms.forEach(p => {
-                    p.y += diff;
-                    if (p.y > 780) {
-                        p.y = -15;
-                        p.w = (activeEffects.ice > 0) ? 115 : 82;
-                        p.x = Math.random() * (440 - p.w);
-                        if (Math.random() < 0.55) {
-                            gems.push({ x: p.x + p.w / 2, y: p.y - 22, collected: false });
-                        }
-                    }
-                });
-                gems.forEach(g => g.y += diff);
+            // Boden-Kollision
+            if (hero.y + hero.h >= gY) {
+                hero.y = gY - hero.h;
+                hero.vy = 0;
+                hero.grounded = true;
+                hero.jumpsLeft = saveData.ownedAbilities.includes('doubleJump') ? 2 : 1;
             }
+
+            // Plattform-Blöcke (wie Minecraft-Blöcke)
+            blocks.forEach(b => {
+                b.x -= curSpeed;
+                if (hero.vy >= 0 && hero.x + hero.w > b.x && hero.x < b.x + b.w &&
+                    hero.y + hero.h >= b.y && hero.y + hero.h <= b.y + b.h + 14) {
+                    hero.y = b.y - hero.h;
+                    hero.vy = 0;
+                    hero.grounded = true;
+                    hero.jumpsLeft = saveData.ownedAbilities.includes('doubleJump') ? 2 : 1;
+                }
+                if (b.x + b.w < 0) {
+                    b.x = canvas.width + 120 + Math.random() * 140;
+                    b.y = gY - 90 - Math.random() * 120;
+                    gems.push({ x: b.x + b.w / 2, y: b.y - 26, got: false });
+                }
+            });
 
             // Diamanten & Magnet / Taube
-            const doveBonus = (DOVES[saveData.equippedDove] || DOVES.none).bonus;
-            const magnetRadius = activeEffects.magnet ? 190 : (saveData.equippedDove !== 'none' ? 95 : 28);
+            const doveMult = (DOVES[saveData.equippedDove] || DOVES.none).bonus;
+            const magRange = fx.magnet ? 240 : (saveData.equippedDove !== 'none' ? 110 : 35);
             gems.forEach(g => {
-                if (g.collected) return;
-                const dx = (player.x + player.w / 2) - g.x;
-                const dy = (player.y + player.h / 2) - g.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist < magnetRadius) {
-                    g.x += dx * 0.14;
-                    g.y += dy * 0.14;
-                }
-                if (dist < 26) {
-                    g.collected = true;
-                    saveData.coins += Math.round(5 * doveBonus);
+                g.x -= curSpeed;
+                const dx = (hero.x + hero.w / 2) - g.x;
+                const dy = (hero.y + hero.h / 2) - g.y;
+                const d = Math.hypot(dx, dy);
+                if (d < magRange) { g.x += dx * 0.16; g.y += dy * 0.16; }
+                if (!g.got && d < 30) {
+                    g.got = true;
+                    saveData.coins += Math.round(5 * doveMult);
                     document.getElementById('hudGems').innerText = saveData.coins;
                 }
             });
-            gems = gems.filter(g => !g.collected && g.y < 800);
+            gems = gems.filter(g => !g.got && g.x > -40);
 
-            // Absturz-Check (inkl. Schutz-Schild)
-            if (player.y > 780) {
-                if (activeEffects.shield) {
-                    activeEffects.shield = false;
-                    player.y = 400;
-                    player.vy = -20;
-                    updateAbilityButtonStyles();
-                } else {
-                    endGame();
-                    return;
+            // Hindernisse
+            for (let o of obstacles) {
+                o.x -= curSpeed;
+                if (o.x + o.w < 0) o.x = canvas.width + 220 + Math.random() * 240;
+
+                if (fx.jetpack <= 0 && fx.fire <= 0 &&
+                    hero.x + hero.w - 6 > o.x && hero.x + 6 < o.x + o.w &&
+                    hero.y + hero.h - 4 > o.y && hero.y < o.y + o.h) {
+                    if (fx.shield) {
+                        fx.shield = false;
+                        o.x = canvas.width + 300;
+                        refreshHotbarUI();
+                    } else {
+                        running = false;
+                        document.getElementById('abilityHotbar').style.display = 'none';
+                        if (Math.floor(dist) > saveData.highScore) saveData.highScore = Math.floor(dist);
+                        saveToStorage();
+                        renderLocker();
+                        document.getElementById('mainMenu').classList.remove('hidden');
+                        return;
+                    }
                 }
             }
 
-            // ZEICHNEN
-            ctx.clearRect(0, 0, 440, 780);
+            // ZEICHNEN (Himmel, Grasboden, Blöcke, Charakter mit Krone)
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Plattformen
-            platforms.forEach(p => {
-                ctx.fillStyle = activeEffects.ice > 0 ? '#38bdf8' : '#a855f7';
-                ctx.beginPath();
-                ctx.roundRect(p.x, p.y, p.w, p.h, 7);
-                ctx.fill();
+            // Gras-Kante wie Minecraft
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(0, gY, canvas.width, 14);
+
+            // Blöcke
+            blocks.forEach(b => {
+                ctx.fillStyle = fx.ice > 0 ? '#7dd3fc' : '#92400e';
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                ctx.fillStyle = fx.ice > 0 ? '#e0f2fe' : '#22c55e';
+                ctx.fillRect(b.x, b.y, b.w, 6);
+            });
+
+            // Lava-Blöcke (Hindernisse)
+            obstacles.forEach(o => {
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(o.x, o.y, o.w, o.h);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(o.x + 4, o.y + 4, o.w - 8, 6);
             });
 
             // Diamanten
-            ctx.font = '18px sans-serif';
-            gems.forEach(g => ctx.fillText('💎', g.x - 9, g.y + 6));
+            ctx.font = '20px sans-serif';
+            gems.forEach(g => ctx.fillText('💎', g.x - 10, g.y + 7));
 
-            // Tauben-Begleiter neben dem Spieler
+            // Tauben-Begleiter
             if (saveData.equippedDove !== 'none') {
-                const dIcon = (DOVES[saveData.equippedDove] || DOVES.white).icon;
-                ctx.font = '22px sans-serif';
-                ctx.fillText(dIcon, player.x - 26, player.y + 12);
+                ctx.font = '24px sans-serif';
+                ctx.fillText((DOVES[saveData.equippedDove] || DOVES.white).icon, hero.x - 32, hero.y + 10);
             }
 
-            // Spieler-Skin zeichnen
+            // Spieler-Skin
             const skin = SKINS[saveData.equippedSkin] || SKINS.knight;
             ctx.fillStyle = skin.color;
-            ctx.beginPath();
-            ctx.roundRect(player.x, player.y, player.w, player.h, 6);
-            ctx.fill();
-
-            // Visier
+            ctx.fillRect(hero.x, hero.y, hero.w, hero.h);
             ctx.fillStyle = skin.visor;
-            ctx.fillRect(player.x + 12, player.y + 9, 18, 8);
+            ctx.fillRect(hero.x + 16, hero.y + 9, 18, 9);
 
             // GOLDENE KRONE ÜBER DEM KOPF BEIM OWNER-SKIN
             if (skin.crown) {
-                ctx.font = '22px sans-serif';
-                ctx.fillText('👑', player.x + 5, player.y - 4);
+                ctx.font = '24px sans-serif';
+                ctx.fillText('👑', hero.x + 6, hero.y - 5);
             }
 
-            // Schutz-Schild Aura
-            if (activeEffects.shield) {
+            if (fx.shield) {
                 ctx.strokeStyle = '#38bdf8';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 28, 0, Math.PI * 2);
+                ctx.arc(hero.x + hero.w / 2, hero.y + hero.h / 2, 32, 0, Math.PI * 2);
                 ctx.stroke();
             }
 
-            updateAbilityButtonStyles();
-            requestAnimationFrame(gameLoop);
+            refreshHotbarUI();
+            requestAnimationFrame(loop);
         }
 
-        // Tastatur & Touch Steuerung
         window.addEventListener('keydown', e => {
-            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
-            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
-            if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && gameRunning && saveData.ownedAbilities.includes('doubleJump') && player.canDoubleJump) {
-                player.vy = -14.5;
-                player.canDoubleJump = false;
-            }
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') jumpAction();
+            if (e.key === '1') useSkill('ice');
+            if (e.key === '2') useSkill('fire');
+            if (e.key === '3') useSkill('shield');
+            if (e.key === '4') useSkill('magnet');
+            if (e.key === '5') useSkill('doubleJump');
+            if (e.key === '6') useSkill('jetpack');
         });
-        window.addEventListener('keyup', e => {
-            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
-            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
-        });
+        canvas.addEventListener('pointerdown', () => jumpAction());
 
-        canvas.addEventListener('touchstart', e => {
-            const rect = canvas.getBoundingClientRect();
-            const tx = e.touches[0].clientX - rect.left;
-            if (tx < rect.width / 2) { keys.left = true; keys.right = false; }
-            else { keys.right = true; keys.left = false; }
-        });
-        canvas.addEventListener('touchend', () => { keys.left = false; keys.right = false; });
-
-        renderMenu();
+        renderLocker();
     </script>
 </body>
 </html>
