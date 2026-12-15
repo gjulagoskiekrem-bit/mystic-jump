@@ -183,8 +183,8 @@
 
         <div id="games" class="section active">
             <div style="background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.4);padding:12px 18px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:13px;">⏱️ Spielzeit-Belohnung: Du sammelst automatisch alle 10 Sekunden 🪙 Münzen!</span>
-                <span id="playtimeDisplay" style="color:#fbbf24;font-weight:700;font-size:13px;">Spielzeit: 0 Min.</span>
+                <span style="font-size:13px;">⏱️ Spielzeit-Belohnung: Alle 5 Minuten erhältst du automatisch 50 🪙 Münzen!</span>
+                <span id="playtimeDisplay" style="color:#fbbf24;font-weight:700;font-size:13px;">Spielzeit: 0 Min. (+50 Coins / 5 Min.)</span>
             </div>
             <div class="games-grid">
                 <div class="game-card">
@@ -634,6 +634,8 @@
             document.getElementById('authError').style.display = 'none';
             document.getElementById('authOverlay').classList.add('hidden');
             document.getElementById('sidebarOwnerLabel').innerText = ownerFlag ? "Owner Profil & Panel" : "Owner Profil";
+            const mult = (currentUser.passLevel || 0) + 1;
+            document.getElementById('playtimeDisplay').innerText = `Spielzeit: ${Math.floor((currentUser.playSeconds || 0)/60)} Min. (+${50*mult} Coins / 5 Min.)`;
             checkAllIncomingGifts();
             updateUI();
         }
@@ -682,15 +684,17 @@
             }, 3000);
             renderOwnerProfileSection();
 
+            // Alle 5 Minuten (300.000 ms) = 50 Münzen (x Pass-Multiplikator)
             setInterval(() => {
                 if (!currentUser) return;
                 const mult = (currentUser.passLevel || 0) + 1;
-                currentUser.playSeconds = (currentUser.playSeconds || 0) + 10;
-                currentUser.coins += 5 * mult;
+                currentUser.playSeconds = (currentUser.playSeconds || 0) + 300;
+                currentUser.coins += 50 * mult;
                 saveDB();
                 document.getElementById('coinCount').innerText = currentUser.coins;
-                document.getElementById('playtimeDisplay').innerText = `Spielzeit: ${Math.floor(currentUser.playSeconds/60)} Min. (+${5*mult} Coins/10s)`;
-            }, 10000);
+                document.getElementById('playtimeDisplay').innerText = `Spielzeit: ${Math.floor(currentUser.playSeconds/60)} Min. (+${50*mult} Coins / 5 Min.)`;
+                showGiftToast(`⏱️ 5 Minuten Spielzeit-Belohnung: +${50*mult} 🪙!`);
+            }, 300000);
         });
 
         function handlePhotoUpload(ev) {
