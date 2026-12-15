@@ -3,1111 +3,495 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mystic Games Studio | Official Portal</title>
+    <title>Mystic Jump V65</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background: linear-gradient(135deg, #13092b 0%, #1e1145 100%); color: #ffffff; display: flex; min-height: 100vh; overflow-x: hidden; }
-        
-        .modal-overlay { position: fixed; inset: 0; background: rgba(11, 6, 28, 0.97); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .modal-overlay.hidden { display: none !important; }
-        .auth-box { background: #1e1542; border: 2px solid #a855f7; border-radius: 24px; padding: 26px; width: 100%; max-width: 410px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.65); }
-        .auth-btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-        .qr-frame { background: white; padding: 14px; border-radius: 18px; display: inline-block; margin: 14px 0; border: 4px solid #fbbf24; }
-        .qr-frame img { display: block; width: 200px; height: 200px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #0f0722; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        #gameWrapper { position: relative; width: 100%; max-width: 440px; height: 100vh; max-height: 780px; background: linear-gradient(180deg, #1a0b3b 0%, #0d0620 100%); border: 2px solid #a855f7; overflow: hidden; box-shadow: 0 0 40px rgba(168,85,247,0.4); }
+        canvas { display: block; width: 100%; height: 100%; }
 
-        .gift-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, #15803d, #22c55e); border: 2px solid #fde047; color: white; padding: 16px 22px; border-radius: 16px; z-index: 10000; font-weight: 800; font-size: 15px; box-shadow: 0 10px 35px rgba(0,0,0,0.7); text-align: center; max-width: 92%; display: none; }
+        .hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 20; pointer-events: none; gap: 6px; }
+        .hud-pill { background: rgba(18, 11, 41, 0.88); border: 1px solid #a855f7; padding: 6px 11px; border-radius: 14px; font-weight: 800; font-size: 13px; pointer-events: auto; }
+        .back-portal-btn { background: #ef4444; color: white; border: none; padding: 7px 12px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer; pointer-events: auto; }
 
-        .global-broadcast { background: linear-gradient(90deg, #991b1b, #d97706, #991b1b); border: 2px solid #fde047; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; box-shadow: 0 0 25px rgba(251, 191, 36, 0.35); }
-        .broadcast-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #fef08a; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
-        .broadcast-msg { font-size: 16px; font-weight: 700; color: #ffffff; }
-        .poll-options { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-        .poll-btn { flex: 1; min-width: 140px; background: rgba(15, 8, 36, 0.85); border: 1px solid #fde047; color: white; padding: 9px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; }
+        .ability-hud-bar { position: absolute; bottom: 14px; left: 10px; right: 10px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; z-index: 25; }
+        .ab-slot { background: rgba(18, 11, 41, 0.92); border: 2px solid #38bdf8; color: white; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+        .ab-slot.active-now { background: #0284c7; border-color: #fde047; box-shadow: 0 0 14px #38bdf8; }
+        .ab-slot.locked { opacity: 0.35; border-color: #475569; cursor: not-allowed; }
 
-        .event-banner { background: rgba(168, 85, 247, 0.2); border: 1px solid #c084fc; border-radius: 14px; padding: 10px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
-        .event-live-pill { background: #ef4444; color: white; padding: 3px 10px; border-radius: 20px; font-weight: 800; font-size: 11px; }
+        .menu-overlay { position: absolute; inset: 0; background: rgba(11, 6, 28, 0.95); z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 54px 16px 22px; overflow-y: auto; text-align: center; }
+        .menu-overlay.hidden { display: none !important; }
+        .title-logo { font-size: 30px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 20px rgba(251,191,36,0.5); margin-bottom: 6px; }
+        .player-status-box { background: #1e1542; border: 1px solid #fbbf24; border-radius: 14px; padding: 9px 14px; font-size: 12px; margin-bottom: 12px; width: 100%; line-height: 1.4; }
+        .play-big-btn { background: linear-gradient(90deg, #22c55e, #16a34a); border: 2px solid #fde047; color: white; font-size: 19px; font-weight: 900; padding: 13px 24px; border-radius: 16px; width: 100%; cursor: pointer; margin-bottom: 14px; box-shadow: 0 6px 25px rgba(34,197,94,0.4); }
 
-        .sidebar { width: 240px; background: #120b29; border-right: 1px solid rgba(168,85,247,0.3); padding: 20px 12px; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
-        .logo { font-size: 19px; font-weight: 800; color: #c084fc; margin-bottom: 25px; padding-left: 10px; }
-        .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; color: #cbd5e1; font-weight: 600; margin-bottom: 5px; cursor: pointer; touch-action: manipulation; }
-        .nav-item:hover, .nav-item.active { background: rgba(168,85,247,0.25); color: white; }
-        .nav-item.active { border-left: 4px solid #a855f7; }
-        .creator-badge { margin-top: auto; padding: 10px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); border-radius: 12px; text-align: center; font-size: 12px; color: #cbd5e1; cursor: pointer; }
-        .creator-badge strong { color: #fbbf24; }
-        .main-content { margin-left: 240px; flex: 1; padding: 25px 35px; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-        .currency-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .players-pill { background: rgba(34,197,94,0.2); border: 1px solid #22c55e; padding: 7px 14px; border-radius: 50px; font-weight: 700; color: #4ade80; font-size: 13px; cursor: pointer; }
-        .coin-pill { background: #1e1542; border: 1px solid #fbbf24; padding: 7px 15px; border-radius: 50px; font-weight: 700; color: #fbbf24; font-size: 14px; }
-        .owner-corner-btn { background: linear-gradient(45deg,#b91c1c,#f59e0b); color: white; border: 2px solid #fde047; padding: 7px 14px; border-radius: 50px; font-weight: 700; font-size: 13px; cursor: pointer; }
-        .owner-tag { background: linear-gradient(45deg,#b91c1c,#f59e0b); color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-left: 5px; }
-        .admin-tag { background: linear-gradient(45deg,#1d4ed8,#06b6d4); color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-left: 5px; }
-        .section { display: none; }
-        .section.active { display: block; }
-        .games-grid, .shop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(265px,1fr)); gap: 18px; }
-        .game-card, .shop-card { background: #1e1542; border-radius: 20px; border: 1px solid rgba(168,85,247,0.35); overflow: hidden; }
-        .shop-card { padding: 20px; text-align: left; position: relative; display: flex; flex-direction: column; justify-content: space-between; }
-        .shop-card.featured { border: 2px solid #fbbf24; }
-        .shop-card.mythic { border: 2px solid #38bdf8; }
-        .shop-card.omega { border: 2px solid #f43f5e; box-shadow: 0 0 25px rgba(244,63,94,0.25); }
-        .shop-card.dove { border: 2px solid #4ade80; }
-        .perk-list { list-style: none; margin: 12px 0; font-size: 13px; color: #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
-        .perk-list li { background: rgba(18, 11, 41, 0.7); padding: 6px 10px; border-radius: 8px; border-left: 3px solid #a855f7; }
-        .game-thumb { height: 150px; background: linear-gradient(45deg,#3b0764,#6b21a8); display: flex; align-items: center; justify-content: center; font-size: 50px; position: relative; }
-        .game-badge { position: absolute; top: 12px; right: 12px; background: #fbbf24; color: black; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
-        .game-info { padding: 18px; }
-        .avatar-frame { width: 95px; height: 95px; border-radius: 20px; background: #120b29; border: 3px solid #a855f7; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-        .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
-        .skin-pixel-preview { width: 50px; height: 56px; position: relative; border-radius: 6px; }
-        .skin-pixel-visor { width: 26px; height: 11px; position: absolute; top: 13px; right: 5px; border-radius: 2px; }
-        .skin-pixel-feet { position: absolute; bottom: -5px; left: 7px; width: 11px; height: 5px; background: #111; box-shadow: 22px 0 0 #111; }
-        .photo-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-        .btn-small { padding: 9px 12px; font-size: 12px; border-radius: 9px; border: 1px solid rgba(168,85,247,0.4); background: #120b29; color: white; cursor: pointer; font-weight: 600; }
-
-        .ability-picker-box { background: #120b29; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-        .ability-btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-        .ab-quick-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(168,85,247,0.45); background: #1e1542; color: white; font-weight: 700; font-size: 13px; cursor: pointer; text-align: center; transition: 0.15s; }
-        .ab-quick-btn:hover { background: #2e1f66; border-color: #38bdf8; }
-        .ab-quick-btn.all-btn { grid-column: span 2; background: linear-gradient(90deg, #6d28d9, #0284c7); border: 2px solid #fde047; color: #fef08a; font-size: 14px; }
-        
-        .btn { padding: 13px 18px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; width: 100%; touch-action: manipulation; }
-        .btn-primary { background: #a855f7; color: white; }
-        .btn-gold { background: #fbbf24; color: black; }
-        .btn-green { background: #22c55e; color: white; }
-        .btn-dark { background: #120b29; color: #cbd5e1; border: 1px solid rgba(168,85,247,0.4); }
-        .btn-danger { background: #ef4444; color: white; }
-        input, select, textarea { background: #120b29; border: 1px solid rgba(168,85,247,0.4); padding: 13px; border-radius: 12px; color: white; width: 100%; margin-bottom: 10px; outline: none; font-size: 16px; }
-        textarea { min-height: 75px; }
-        .avatar-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; margin: 10px 0; }
-        .av-opt { font-size: 20px; background: #120b29; padding: 7px; border-radius: 9px; text-align: center; cursor: pointer; border: 2px solid transparent; }
-        .av-opt.selected { border-color: #a855f7; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid rgba(168,85,247,0.25); font-size: 14px; }
-        @media (max-width:768px) { 
-            .sidebar { width: 65px; padding: 15px 6px; } 
-            .logo span, .nav-item span, .creator-badge { display: none; } 
-            .nav-item { justify-content: center; padding: 14px 8px; font-size: 20px; }
-            .main-content { margin-left: 65px; padding: 14px; } 
-            th, td { padding: 8px 6px; font-size: 12px; }
-        }
+        .section-box { background: #1e1542; border: 1px solid rgba(168,85,247,0.4); border-radius: 16px; padding: 12px; width: 100%; margin-bottom: 12px; text-align: left; }
+        .section-box h4 { color: #c084fc; font-size: 12px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .grid-select { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+        .item-btn { background: #120b29; border: 1px solid rgba(168,85,247,0.4); color: white; padding: 8px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; }
+        .item-btn.equipped { border: 2px solid #22c55e; background: rgba(34,197,94,0.2); }
+        .item-btn.locked { opacity: 0.55; }
     </style>
 </head>
 <body>
-    <div id="giftToastBanner" class="gift-toast"></div>
-
-    <div id="authOverlay" class="modal-overlay">
-        <div class="auth-box">
-            <div style="font-size:38px;margin-bottom:6px;">🔮</div>
-            <h2>Mystic Studio</h2>
-            <p style="color:#cbd5e1;font-size:13px;margin:4px 0 14px;">Gib deinen Namen und dein Passwort ein:</p>
-            <input type="text" id="authName" placeholder="Spielername" autocomplete="off">
-            <input type="password" id="authPass" placeholder="Passwort" autocomplete="off">
-            <p id="authError" style="color:#f87171;font-size:13px;margin-bottom:10px;font-weight:700;display:none;"></p>
-            <div class="auth-btn-group">
-                <button type="button" id="btnLoginAction" class="btn btn-gold" onclick="doLogin()">🔑 Anmelden</button>
-                <button type="button" id="btnRegisterAction" class="btn btn-green" onclick="doRegister()">✨ Neu hier: Konto erstellen</button>
-                <button type="button" class="btn btn-dark" onclick="openForgotPasswordQR()">❓ Passwort vergessen (QR-Code)</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="qrModal" class="modal-overlay hidden">
-        <div class="auth-box" style="border-color:#fbbf24;">
-            <h2 id="qrModalTitle" style="color:#fbbf24;">📱 Mit iPhone QR-Code anmelden</h2>
-            <p id="qrModalDesc" style="color:#cbd5e1;font-size:13px;margin-top:6px;line-height:1.4;">Scanne diesen QR-Code mit deiner <strong>iPhone-Kamera</strong> und tippe auf <strong>„Ja“</strong>:</p>
-            <div class="qr-frame"><img id="qrImage" src="" alt="QR Code"></div>
-            <div id="qrPinStep" style="margin-top:6px;">
-                <input type="text" id="qrConfirmCodeInput" placeholder="4-stelliger Code vom iPhone" style="text-align:center;font-weight:bold;letter-spacing:3px;">
-                <button type="button" class="btn btn-green" onclick="verifyPhonePin()">✅ Code bestätigen & Anmelden</button>
-            </div>
-            <button type="button" class="btn btn-dark" style="margin-top:10px;" onclick="closeQrModal()">Zurück</button>
-        </div>
-    </div>
-
-    <div id="iphoneApproveModal" class="modal-overlay hidden">
-        <div class="auth-box" style="border-color:#22c55e;">
-            <div style="font-size:44px;margin-bottom:8px;">📱🔐</div>
-            <h2 style="color:#4ade80;">Anmelden lassen?</h2>
-            <p id="approveUserText" style="color:#ffffff;font-size:15px;margin:10px 0;line-height:1.5;">Ein anderes Gerät möchte sich einloggen.</p>
-            <div style="display:flex;gap:10px;margin-top:14px;">
-                <button type="button" class="btn btn-green" onclick="approveRemoteLogin(true)">✅ Ja</button>
-                <button type="button" class="btn btn-danger" onclick="approveRemoteLogin(false)">❌ Nein</button>
-            </div>
-            <div id="approvedPinBox" class="hidden" style="margin-top:16px;padding:14px;background:#120b29;border:2px solid #fbbf24;border-radius:14px;">
-                <p style="color:#cbd5e1;font-size:12px;">Tippe diesen Code jetzt am anderen Gerät ein:</p>
-                <div id="generatedPinDisplay" style="font-size:30px;font-weight:800;color:#fbbf24;letter-spacing:5px;margin:6px 0;">0000</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="sidebar">
-        <div class="logo">🔮 <span>MYSTIC STUDIO</span></div>
-        <div class="nav-item active" onclick="showTab('games',this)">🎮 <span>Spiele</span></div>
-        <div class="nav-item" onclick="showTab('profile',this)">👤 <span>Mein Profil</span></div>
-        <div class="nav-item" onclick="showTab('ownerProfileView',this)">👑 <span id="sidebarOwnerLabel">Owner Profil</span></div>
-        <div class="nav-item" onclick="showTab('leaderboard',this)">🏆 <span>Spieler & Rangliste</span></div>
-        <div class="nav-item" onclick="showTab('shop',this)">🛒 <span>Shop (Pässe & Tauben)</span></div>
-        <div class="creator-badge" onclick="openOwnerPage()">Erstellt von <strong>OGedinYT</strong> 👑</div>
-    </div>
-
-    <div class="main-content">
-        <div class="top-bar">
-            <div><h1 id="pageTitle">Spiele</h1><p style="color:#cbd5e1;font-size:13px;">100% Kostenlos • Von OGedinYT</p></div>
-            <div class="currency-bar">
-                <button type="button" class="owner-corner-btn" onclick="openOwnerPage()">👑 Owner: OGedinYT</button>
-                <button type="button" class="players-pill" onclick="openLeaderboardPage()">👥 <span id="realPlayerCount">1</span> Spieler</button>
-                <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
-                <div id="userTag" onclick="openMyProfile()" style="background:#1e1542;padding:7px 14px;border-radius:12px;font-weight:700;cursor:pointer;">🚀 Gast</div>
-            </div>
+    <div id="gameWrapper">
+        <div class="hud">
+            <button class="back-portal-btn" onclick="returnToPortal()">⬅ Portal</button>
+            <div class="hud-pill" style="color:#4ade80;">🚀 <span id="hudHeight">0</span>m</div>
+            <div class="hud-pill" style="color:#38bdf8;">💎 <span id="hudGems">200</span></div>
         </div>
 
-        <div id="globalBroadcastBox" class="global-broadcast" style="display:none;">
-            <div class="broadcast-header">
-                <span>👑 NACHRICHT VOM OWNER (<span id="broadcastAuthor">OGedinYT</span>)</span>
-                <span>LIVE</span>
-            </div>
-            <div id="broadcastText" class="broadcast-msg"></div>
-            <div id="broadcastPollArea" class="poll-options" style="display:none;">
-                <button type="button" class="poll-btn" onclick="voteBroadcastPoll(1)">
-                    <span id="pollOpt1Text">Option 1</span>
-                    <span id="pollOpt1Count" style="color:#fbbf24;">0 Stimmen</span>
-                </button>
-                <button type="button" class="poll-btn" onclick="voteBroadcastPoll(2)">
-                    <span id="pollOpt2Text">Option 2</span>
-                    <span id="pollOpt2Count" style="color:#fbbf24;">0 Stimmen</span>
-                </button>
-            </div>
-        </div>
+        <canvas id="gameCanvas" width="440" height="780"></canvas>
 
-        <div class="event-banner">
-            <div>⚡ <strong>Nächstes Mega-Event (Samstag 18:00 Uhr):</strong> <span id="saturdayCountdown" style="color:#fbbf24;font-weight:800;">Wird berechnet...</span></div>
-            <div id="eventStatusBadge">3x Münzen & Admin-Event</div>
-        </div>
+        <div id="abilityHudBar" class="ability-hud-bar" style="display:none;"></div>
 
-        <div id="games" class="section active">
-            <div style="background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.4);padding:12px 18px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:13px;">⏱️ Spielzeit-Belohnung: Alle 5 Minuten erhältst du automatisch 50 🪙 Münzen!</span>
-                <span id="playtimeDisplay" style="color:#fbbf24;font-weight:700;font-size:13px;">Spielzeit: 0 Min. (+50 Coins / 5 Min.)</span>
-            </div>
-            <div class="games-grid">
-                <div class="game-card">
-                    <div class="game-thumb">🚀 <span class="game-badge">V65 + EVENTS</span></div>
-                    <div class="game-info">
-                        <h3>Mystic Jump V65</h3>
-                        <p style="color:#cbd5e1;font-size:13px;margin:8px 0 14px;">Springe nach oben, nutze Tauben-Begleiter, seltene Skins & Admin-/Gamepässe!</p>
-                        <button type="button" class="btn btn-primary" onclick="playMysticJump()">▶ Jetzt Spielen</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div id="startMenu" class="menu-overlay">
+            <div class="title-logo">🚀 MYSTIC JUMP V65</div>
+            <div id="playerStatusBox" class="player-status-box">Lädt Spielerdaten...</div>
 
-        <div id="ownerProfileView" class="section">
-            <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #fbbf24;max-width:650px;margin-bottom:20px;">
-                <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;">
-                    <div id="ownerBigAvatar" class="avatar-frame" style="border-color:#fbbf24;font-size:50px;">👑</div>
-                    <div>
-                        <h2 style="font-size:24px;">OGedinYT <span class="owner-tag">EINZIGER OWNER</span></h2>
-                        <p style="color:#fbbf24;font-weight:700;margin-top:4px;">Ersteller von Mystic Jump V65</p>
-                        <p id="ownerActiveSkinLabel" style="color:#cbd5e1;font-size:13px;">Charakter: Ritter</p>
-                    </div>
-                </div>
-                <div style="background:#120b29;padding:15px;border-radius:14px;border:1px solid rgba(168,85,247,0.3);margin-bottom:18px;">
-                    <h4 style="color:#fbbf24;margin-bottom:6px;">📝 Über den Owner:</h4>
-                    <p id="ownerBioDisplay" style="line-height:1.5;font-size:14px;"></p>
-                </div>
-                <div id="ownerEditControls" style="display:none;border-top:1px solid rgba(168,85,247,0.3);padding-top:16px;">
-                    <div class="photo-btn-row">
-                        <button type="button" class="btn-small" onclick="document.getElementById('ownerCamInput').click()">📸 Foto machen</button>
-                        <button type="button" class="btn-small" onclick="document.getElementById('ownerFileInput').click()">🖼️ Bild wählen</button>
-                        <button type="button" class="btn-small" onclick="useGameCharacter()">🎮 Spiel-Charakter</button>
-                    </div>
-                    <input type="file" id="ownerCamInput" accept="image/*" capture="user" style="display:none" onchange="handlePhotoUpload(event)">
-                    <input type="file" id="ownerFileInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
-                    <textarea id="ownerBioInput" placeholder="Beschreibung über dich..."></textarea>
-                    <button type="button" class="btn btn-gold" onclick="saveOwnerProfile()">💾 Profil speichern</button>
-                </div>
+            <button class="play-big-btn" onclick="startGame()">▶ SPIEL STARTEN</button>
+
+            <div class="section-box">
+                <h4>⚡ Freigeschaltete Fähigkeiten (Im Spiel antippen)</h4>
+                <div id="menuAbilitiesList" class="grid-select"></div>
             </div>
 
-            <div id="websiteOwnerPanelBox" style="display:none;max-width:650px;">
-                <h2 style="color:#fbbf24;margin-bottom:14px;">👑 Exklusives Owner-Panel (Nur für OGedinYT)</h2>
-
-                <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #22c55e;margin-bottom:20px;">
-                    <h3 style="color:#4ade80;margin-bottom:6px;">🎁 Alles schenken (inkl. Fähigkeiten einzeln oder alle)</h3>
-                    <p style="color:#cbd5e1;font-size:13px;margin-bottom:14px;">Wähle den Empfänger und entscheide, ob du <strong>ALLE Fähigkeiten</strong> auf einmal oder eine <strong>einzelne Fähigkeit</strong> schenken willst:</p>
-                    
-                    <select id="giftPlayerSelect" onchange="document.getElementById('giftTargetName').value=this.value"><option value="">-- Spieler auswählen --</option></select>
-                    <input type="text" id="giftTargetName" placeholder="Empfänger-Name (leer lassen = direkt für OGedinYT)...">
-
-                    <div class="ability-picker-box">
-                        <p style="font-size:13px;font-weight:800;color:#38bdf8;">⚡ Schnellwahl: Mystic Jump Fähigkeiten vergeben</p>
-                        <p style="font-size:11px;color:#cbd5e1;margin-top:2px;">Tippe einen Button an, um die Fähigkeit direkt zu vergeben:</p>
-                        <div class="ability-btn-grid">
-                            <button type="button" class="ab-quick-btn all-btn" onclick="quickGiveAbility('mj_ab_all', '⚡ ALLE Fähigkeiten (Eis, Feuer, Schild, Magnet, Doppelsprung, Jetpack)')">⚡ ALLE Fähigkeiten auf einmal geben</button>
-                            <button type="button" class="ab-quick-btn" onclick="quickGiveAbility('mj_ab_ice', '❄️ Fähigkeit: Eis-Frost')">❄️ Eis-Frost (Einzeln)</button>
-                            <button type="button" class="ab-quick-btn" onclick="quickGiveAbility('mj_ab_fire', '🔥 Fähigkeit: Feuer-Boost')">🔥 Feuer-Boost (Einzeln)</button>
-                            <button type="button" class="ab-quick-btn" onclick="quickGiveAbility('mj_ab_shield', '🛡️ Fähigkeit: Schutz-Schild')">🛡️ Schutz-Schild (Einzeln)</button>
-                            <button type="button" class="ab-quick-btn" onclick="quickGiveAbility('mj_ab_magnet', '🧲 Fähigkeit: Münz-Magnet')">🧲 Münz-Magnet (Einzeln)</button>
-                            <button type="button" class="ab-quick-btn" onclick="quickGiveAbility('mj_ab_doubleJump', '🦘 Fähigkeit: Doppelsprung')">🦘 Doppelsprung (Einzeln)</button>
-                            <button type="button" class="ab-quick-btn" onclick="quickGiveAbility('mj_ab_jetpack', '🚀 Fähigkeit: Jetpack-Flug')">🚀 Jetpack (Einzeln)</button>
-                        </div>
-                    </div>
-
-                    <p style="font-size:12px;color:#cbd5e1;margin-bottom:6px;font-weight:700;">Oder wähle Pässe, Tauben, Skins & Münzen aus der Liste:</p>
-                    <select id="giftTypeSelect">
-                        <optgroup label="👑 NICHT KAUFBARE OWNER- & ADMIN-PÄSSE (Nur von OGedinYT)">
-                            <option value="admin_1">🛡️ Junior-Mod Pass (Spezial-Tag + 2x Sprung + Schild)</option>
-                            <option value="admin_2">⚔️ Mystic Admin Pass (Admin-Tag + Alle Fähigkeiten + 50.000 💎)</option>
-                            <option value="admin_3">👑 Co-Owner Pass (Wie Owner-Kräfte im Spiel, aber OHNE Owner-Panel!)</option>
-                        </optgroup>
-                        <optgroup label="⚡ Mystic Jump: Fähigkeiten (Alle oder Einzeln)">
-                            <option value="mj_ab_all">⚡ ALLE Fähigkeiten (Eis, Feuer, Schild, Magnet, Doppelsprung, Jetpack)</option>
-                            <option value="mj_ab_ice">❄️ Einzeln: Eis-Frost</option>
-                            <option value="mj_ab_fire">🔥 Einzeln: Feuer-Boost</option>
-                            <option value="mj_ab_shield">🛡️ Einzeln: Schutz-Schild</option>
-                            <option value="mj_ab_magnet">🧲 Einzeln: Münz-Magnet</option>
-                            <option value="mj_ab_doubleJump">🦘 Einzeln: Doppelsprung</option>
-                            <option value="mj_ab_jetpack">🚀 Einzeln: Jetpack-Flug</option>
-                        </optgroup>
-                        <optgroup label="🕊️ Mystic Jump: Tauben-Begleiter">
-                            <option value="mj_dove_white">🕊️ Weiße Friedens-Taube</option>
-                            <option value="mj_dove_gold">🌟 Goldene Königs-Taube (ULTRA SELTEN)</option>
-                            <option value="mj_dove_galaxy">🌌 Galaxie-Taube (MYTHISCH)</option>
-                        </optgroup>
-                        <optgroup label="🎭 Mystic Jump: Seltene Charaktere / Skins">
-                            <option value="mj_skin_galaxy">🌌 Skin: Galaxie-Gott</option>
-                            <option value="mj_skin_diamond">💎 Skin: Diamant-Phantom</option>
-                            <option value="mj_skin_owner">👑 Skin: OG Owner-Krone</option>
-                            <option value="mj_skin_elsa">❄️ Skin: Eis-Königin</option>
-                            <option value="mj_skin_demon">🔥 Skin: Lava-Dämon</option>
-                        </optgroup>
-                        <optgroup label="💎 Ingame-Diamanten & Website-Münzen / Gamepässe">
-                            <option value="mj_gems_5000">💎 5.000 Mystic-Jump Diamanten</option>
-                            <option value="mj_gems_50000">💎 50.000 Mystic-Jump Diamanten</option>
-                            <option value="coins_500">🪙 500 Website-Münzen</option>
-                            <option value="coins_5000">💰 5.000 Website-Münzen</option>
-                            <option value="coins_50000">🌌 50.000 Website-Münzen</option>
-                            <option value="coins_100000">⚡ 100.000 Website-Münzen</option>
-                            <option value="pass_1">1. ⭐ Mystic Gold Pass</option>
-                            <option value="pass_2">2. 👑 Mystic Ultra Pass</option>
-                            <option value="pass_3">3. 💎 Diamant VIP Pass</option>
-                            <option value="pass_4">4. 🔥 Titan Legenden Pass</option>
-                            <option value="pass_5">5. 🌌 Galaxie Mythic Pass</option>
-                            <option value="pass_6">6. ⚡ Gottheits-Pass OMEGA</option>
-                        </optgroup>
-                    </select>
-                    <button type="button" class="btn btn-green" onclick="sendUniversalGift()">🎁 Auswahl aus Liste jetzt vergeben</button>
-                    <p id="giftFeedback" style="color:#4ade80;font-size:13px;margin-top:10px;font-weight:700;"></p>
-                    <div id="giftCodeBox" style="display:none;margin-top:10px;background:#120b29;border:1px solid #fbbf24;padding:12px;border-radius:12px;">
-                        <p style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">Code für zweites Gerät (Handy/PC):</p>
-                        <input type="text" id="generatedGiftCodeOutput" readonly style="margin-bottom:0;color:#fbbf24;font-weight:800;text-align:center;">
-                    </div>
-                </div>
-
-                <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #f59e0b;">
-                    <h3 style="color:#fbbf24;margin-bottom:6px;">📢 An Mystic Jump Leute schreiben & Abstimmung</h3>
-                    <p style="color:#cbd5e1;font-size:13px;margin-bottom:12px;">Nur OGedinYT kann an alle Spieler schreiben:</p>
-                    <input type="text" id="broadcastMsgInput" placeholder="Nachricht an alle Spieler (z.B. Samstag 18 Uhr Mega-Event!)...">
-                    <div style="display:flex;gap:10px;">
-                        <input type="text" id="pollOpt1Input" placeholder="Abstimmung Option 1 (optional)">
-                        <input type="text" id="pollOpt2Input" placeholder="Abstimmung Option 2 (optional)">
-                    </div>
-                    <div style="display:flex;gap:10px;">
-                        <button type="button" class="btn btn-gold" onclick="publishOwnerBroadcast()">📢 Jetzt veröffentlichen</button>
-                        <button type="button" class="btn btn-danger" style="width:auto;" onclick="clearOwnerBroadcast()">🗑️ Löschen</button>
-                    </div>
-                </div>
+            <div class="section-box">
+                <h4>🎭 Echte Mystic Jump Skins</h4>
+                <div id="menuSkinsList" class="grid-select"></div>
             </div>
-        </div>
 
-        <div id="profile" class="section">
-            <div style="background:#1e1542;padding:25px;border-radius:20px;border:1px solid rgba(168,85,247,0.35);max-width:550px;">
-                <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;">
-                    <div id="profAvDisplay" class="avatar-frame" style="font-size:46px;">🚀</div>
-                    <div>
-                        <h2 id="profNameDisplay">Spieler</h2>
-                        <p id="profIDDisplay" style="color:#c084fc;font-weight:700;">ID: #MG-0001</p>
-                        <p id="profPassDisplay" style="color:#fbbf24;font-size:13px;font-weight:700;">Standard Pass</p>
-                        <p id="profHighscoreDisplay" style="color:#4ade80;font-size:13px;font-weight:700;">Mystic Jump Highscore: 0m</p>
-                        <p id="profSkinDisplay" style="color:#cbd5e1;font-size:12px;">Skin: Ritter</p>
-                    </div>
-                </div>
-                <div class="photo-btn-row">
-                    <button type="button" class="btn-small" onclick="document.getElementById('userCamInput').click()">📸 Foto machen</button>
-                    <button type="button" class="btn-small" onclick="document.getElementById('userFileInput').click()">🖼️ Bild wählen</button>
-                    <button type="button" class="btn-small" onclick="useGameCharacter()">🎮 Mein Spiel-Skin</button>
-                </div>
-                <input type="file" id="userCamInput" accept="image/*" capture="user" style="display:none" onchange="handlePhotoUpload(event)">
-                <input type="file" id="userFileInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
-                <div class="avatar-grid">
-                    <div class="av-opt selected" onclick="selectAv('🚀',this)">🚀</div>
-                    <div class="av-opt" onclick="selectAv('👑',this)">👑</div>
-                    <div class="av-opt" onclick="selectAv('🧙‍♂️',this)">🧙‍♂️</div>
-                    <div class="av-opt" onclick="selectAv('👾',this)">👾</div>
-                    <div class="av-opt" onclick="selectAv('🦊',this)">🦊</div>
-                    <div class="av-opt" onclick="selectAv('🐉',this)">🐉</div>
-                </div>
-                <textarea id="userBioInput" placeholder="Über mich..."></textarea>
-
-                <div style="background:#120b29;padding:12px;border-radius:12px;border:1px solid rgba(34,197,94,0.4);margin-bottom:10px;">
-                    <p style="font-size:12px;color:#4ade80;font-weight:700;margin-bottom:6px;">🎁 Geschenk-Code von OGedinYT einlösen:</p>
-                    <div style="display:flex;gap:8px;">
-                        <input type="text" id="redeemGiftCodeInput" placeholder="Code einfügen..." style="margin-bottom:0;">
-                        <button type="button" class="btn btn-green" style="width:auto;" onclick="redeemGiftCode()">Einlösen</button>
-                    </div>
-                </div>
-
-                <button type="button" class="btn btn-primary" onclick="saveProfile()" style="margin-bottom:10px;">💾 Speichern</button>
-                <button type="button" class="btn btn-gold" onclick="showMyAccountQR()" style="margin-bottom:10px;">📱 Mein Account-QR-Code</button>
-                <button type="button" class="btn btn-danger" onclick="logoutAccount()">Abmelden / Konto wechseln</button>
+            <div class="section-box">
+                <h4>🕊️ Tauben-Begleiter</h4>
+                <div id="menuDovesList" class="grid-select"></div>
             </div>
-        </div>
-
-        <div id="leaderboard" class="section">
-            <div style="background:#1e1542;padding:25px;border-radius:20px;border:1px solid rgba(168,85,247,0.35);">
-                <h3 style="margin-bottom:4px;">🏆 Spieler & Echter Mystic Jump Highscore</h3>
-                <p style="color:#cbd5e1;font-size:13px;margin-bottom:10px;">Sortiert nach dem echten Rekord (Höhe) aus Mystic Jump V65:</p>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Spieler</th>
-                            <th>Pass-Rang</th>
-                            <th>Mystic Jump Highscore</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leaderTable"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div id="shop" class="section">
-            <h2 style="margin-bottom:6px;">🕊️ Tauben-Begleiter (Für Mystic Jump V65)</h2>
-            <p style="color:#cbd5e1;font-size:13px;margin-bottom:16px;">Hol dir eine Taube, die im Spiel neben dir fliegt und Diamanten sammelt!</p>
-            <div class="shop-grid" id="dovesShopGrid" style="margin-bottom:28px;"></div>
-
-            <h2 style="margin-bottom:6px;">🛒 Kaufbare Gamepässe (6 Stufen)</h2>
-            <p style="color:#cbd5e1;font-size:13px;margin-bottom:16px;">Hinweis: Exklusive Admin- & Co-Owner-Pässe können nicht gekauft werden – sie werden nur von <strong>OGedinYT</strong> vergeben!</p>
-            <div class="shop-grid" id="passesShopGrid"></div>
         </div>
     </div>
 
     <script>
-        const EXCLUSIVE_OWNER_NAME = "ogedinyt";
-        const BLOCKED_FAKE_NAMES = ["og edin yt", "og18yt", "og 18 jt", "ogdt", "owner", "admin"];
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
 
-        const DOVES_SHOP = [
-            { id: "white", name: "Weiße Friedens-Taube", icon: "🕊️", cost: 400, perks: ["Fliegt neben dir im Spiel", "Sammelt nahe Diamanten automatisch ein", "+15% Bonus-Diamanten pro Runde"] },
-            { id: "gold", name: "Goldene Königs-Taube", icon: "🌟", cost: 2500, perks: ["ULTRA SELTEN • Goldener Schweif", "Großer Diamanten-Sammelradius", "+40% Bonus-Diamanten pro Runde"] },
-            { id: "galaxy", name: "Galaxie-Taube (MYTHISCH)", icon: "🌌", cost: 12000, perks: ["MYTHISCH • Galaxie-Aura", "Mega-Magnet für alle Diamanten", "+100% Doppelte Diamanten"] }
-        ];
-
-        const GAME_PASSES = [
-            { level: 1, name: "Mystic Gold Pass", icon: "⭐", cost: 500, styleClass: "", perks: ["🪙 +25% Spiel-Münzen", "💎 +500 Start-Diamanten in Mystic Jump", "🛡️ Schutz-Schild Fähigkeit freigeschaltet", "⭐ Goldener Stern in der Rangliste"] },
-            { level: 2, name: "Mystic Ultra Pass", icon: "👑", cost: 1500, styleClass: "featured", perks: ["🪙 +50% Spiel-Münzen", "🕊️ Weiße Friedens-Taube gratis dabei", "❄️ Eis-Fähigkeit + Schutz-Schild", "🎭 Gold-Kaiser Skin in Mystic Jump"] },
-            { level: 3, name: "Diamant VIP Pass", icon: "💎", cost: 5000, styleClass: "mythic", perks: ["🪙 2x Spiel-Münzen", "🧲 Automatischer Münz-Magnet im Spiel", "🔥 Feuer-Boost + Eis + Schutz-Schild", "💎 +5.000 Ingame-Diamanten Geschenk"] },
-            { level: 4, name: "Titan Legenden Pass", icon: "🔥", cost: 10000, styleClass: "featured", perks: ["🪙 2,5x Spiel-Münzen", "🦘 +25% Höhere Super-Sprünge", "🔥 Lava-Dämon Skin + Eis-Königin Skin", "💎 +15.000 Ingame-Diamanten Geschenk"] },
-            { level: 5, name: "Galaxie Mythic Pass", icon: "🌌", cost: 50000, styleClass: "mythic", perks: ["🪙 3,5x Spiel-Münzen & Galaxie-Aura", "🌟 Goldene Königs-Taube gratis dabei", "🌌 Galaxie-Gott Skin freigeschaltet", "💎 +50.000 Ingame-Diamanten Geschenk"] },
-            { level: 6, name: "Gottheits-Pass OMEGA", icon: "⚡", cost: 100000, styleClass: "omega", perks: ["🪙 5x Spiel-Münzen & Höchster Spieler-Pass", "🌌 Galaxie-Taube (MYTHISCH) gratis dabei", "💎 Diamant-Phantom Skin + Alle Fähigkeiten", "🦘 +40% Mega-Sprungkraft & 150.000 💎"] }
-        ];
-
-        const GAME_SKINS = {
-            knight:{name:'Ritter',color:'#38bdf8',visor:'#fbbf24'},
-            elsa:{name:'Eis-Königin',color:'#bae6fd',visor:'#0284c7'},
-            ninja:{name:'Schatten-Ninja',color:'#334155',visor:'#ef4444'},
-            gold:{name:'Gold-Kaiser',color:'#fbbf24',visor:'#ffffff'},
-            demon:{name:'Lava-Dämon',color:'#dc2626',visor:'#fde047'},
-            galaxy:{name:'Galaxie-Gott',color:'#9333ea',visor:'#2dd4bf'},
-            diamond:{name:'Diamant-Phantom',color:'#38bdf8',visor:'#ffffff'},
-            owner:{name:'OG Owner-Krone',color:'#f59e0b',visor:'#ef4444'}
+        // EXAKT DIESELBEN 8 ECHTEN SKINS WIE IM PORTAL
+        const SKINS = {
+            knight:  { name: '🛡️ Ritter',          color: '#38bdf8', visor: '#fbbf24', crown: false, cost: 0 },
+            elsa:    { name: '❄️ Eis-Königin',     color: '#bae6fd', visor: '#0284c7', crown: false, cost: 600 },
+            ninja:   { name: '🥷 Schatten-Ninja',  color: '#334155', visor: '#ef4444', crown: false, cost: 1200 },
+            gold:    { name: '👑 Gold-Kaiser',     color: '#fbbf24', visor: '#ffffff', crown: false, cost: 2500 },
+            demon:   { name: '🔥 Lava-Dämon',      color: '#dc2626', visor: '#fde047', crown: false, cost: 5000 },
+            galaxy:  { name: '🌌 Galaxie-Gott',    color: '#9333ea', visor: '#2dd4bf', crown: false, cost: 15000 },
+            diamond: { name: '💎 Diamant-Phantom', color: '#38bdf8', visor: '#ffffff', crown: false, cost: 35000 },
+            owner:   { name: '👑 OG Owner-Krone',  color: '#f59e0b', visor: '#ef4444', crown: true,  cost: -1 }
         };
 
-        let usersDB = [];
-        try { usersDB = JSON.parse(localStorage.getItem('mg_users_db')) || []; } catch(e) { usersDB = []; }
-        let currentUser = null, selectedAvatar = "🚀", activeChallengeSeed = 0;
+        const ABILITIES = {
+            ice:        { name: '❄️ Eis-Frost',     desc: 'Plattformen breiter & langsam' },
+            fire:       { name: '🔥 Feuer-Boost',   desc: 'Mega-Katapult nach oben' },
+            shield:     { name: '🛡️ Schutz-Schild', desc: 'Rettet dich einmal vorm Absturz' },
+            magnet:     { name: '🧲 Münz-Magnet',   desc: 'Zieht alle Diamanten an' },
+            doubleJump: { name: '🦘 Doppelsprung',  desc: 'In der Luft nochmal springen' },
+            jetpack:    { name: '🚀 Jetpack-Flug',  desc: 'Fliegt 4 Sek. raketenschnell hoch' }
+        };
 
-        function reloadDB() {
-            try { usersDB = JSON.parse(localStorage.getItem('mg_users_db')) || []; } catch(e) {}
-        }
-        function saveDB() { try { localStorage.setItem('mg_users_db', JSON.stringify(usersDB)); } catch(e) {} }
+        const DOVES = {
+            none:   { name: 'Keine Taube',          icon: '❌', bonus: 1.0 },
+            white:  { name: '🕊️ Weiße Taube',      icon: '🕊️', bonus: 1.15 },
+            gold:   { name: '🌟 Goldene Taube',     icon: '🌟', bonus: 1.40 },
+            galaxy: { name: '🌌 Galaxie-Taube',     icon: '🌌', bonus: 2.00 }
+        };
 
-        function isUserOwner(u) {
-            if (!u || !u.name) return false;
-            return u.name.trim().toLowerCase() === EXCLUSIVE_OWNER_NAME;
-        }
+        let saveData = {
+            coins: 200,
+            highScore: 0,
+            equippedSkin: 'knight',
+            ownedSkins: ['knight'],
+            equippedDove: 'none',
+            ownedDoves: ['none'],
+            ownedAbilities: [],
+            activeAbilities: []
+        };
 
-        function showGiftToast(text) {
-            const toast = document.getElementById('giftToastBanner');
-            toast.innerHTML = text;
-            toast.style.display = 'block';
-            setTimeout(() => { toast.style.display = 'none'; }, 6500);
-        }
+        let playerInfo = { name: 'Gast', isOwner: false, passLevel: 0, adminRank: 0 };
 
-        function getLocalGameSave() {
+        function loadAllSyncData() {
             try {
                 const raw = localStorage.getItem('mysticJumpV65');
-                const parsed = raw ? JSON.parse(raw) : {};
-                return {
-                    coins: parsed.coins !== undefined ? parsed.coins : 200,
-                    highScore: parsed.highScore || 0,
-                    equippedSkin: parsed.equippedSkin || "knight",
-                    ownedSkins: Array.isArray(parsed.ownedSkins) ? parsed.ownedSkins : ["knight"],
-                    equippedDove: parsed.equippedDove || "none",
-                    ownedDoves: Array.isArray(parsed.ownedDoves) ? parsed.ownedDoves : ["none"],
-                    ownedAbilities: Array.isArray(parsed.ownedAbilities) ? parsed.ownedAbilities : [],
-                    unlockedAbilities: Array.isArray(parsed.unlockedAbilities) ? parsed.unlockedAbilities : [],
-                    abilities: (parsed.abilities && typeof parsed.abilities === 'object') ? parsed.abilities : {},
-                    equippedAbility: parsed.equippedAbility || "none",
-                    ...parsed
-                };
-            } catch(e) {
-                return { coins: 200, highScore: 0, equippedSkin: "knight", ownedSkins: ["knight"], equippedDove: "none", ownedDoves: ["none"], ownedAbilities: [], unlockedAbilities: [], abilities: {} };
-            }
-        }
-
-        function getEquippedGameSkin() {
-            const g = getLocalGameSave();
-            return GAME_SKINS[g.equippedSkin || 'knight'] || GAME_SKINS.knight;
-        }
-        function renderAvatarHTML(u) {
-            if (u.avatarMode === 'photo' && u.photoData) return `<img src="${u.photoData}">`;
-            if (u.avatarMode === 'skin') {
-                const s = getEquippedGameSkin();
-                return `<div class="skin-pixel-preview" style="background:${s.color}"><div class="skin-pixel-visor" style="background:${s.visor}"></div><div class="skin-pixel-feet"></div></div>`;
-            }
-            return u.avatar || (isUserOwner(u) ? "👑" : "🚀");
-        }
-
-        function showAuthError(msg) {
-            const err = document.getElementById('authError');
-            err.innerText = msg;
-            err.style.display = 'block';
-        }
-
-        function doRegister() {
-            reloadDB();
-            const n = document.getElementById('authName').value.trim();
-            const p = document.getElementById('authPass').value.trim();
-            if (!n || !p) { showAuthError("Bitte gib Name und Passwort ein!"); return; }
-            const lower = n.toLowerCase();
-
-            if (BLOCKED_FAKE_NAMES.includes(lower)) {
-                showAuthError("Dieser Name ist gesperrt! Bitte wähle einen anderen Spielernamen.");
-                return;
-            }
-            if (usersDB.some(u => u.name.trim().toLowerCase() === lower)) {
-                showAuthError("Dieser Name existiert schon! Tippe oben auf 'Anmelden'.");
-                return;
-            }
-            const isOwnerAccount = (lower === EXCLUSIVE_OWNER_NAME);
-            const nu = {
-                name: isOwnerAccount ? "OGedinYT" : n,
-                pass: p,
-                id: isOwnerAccount ? "#MG-0001" : ("#MG-" + Math.floor(1000 + Math.random() * 9000)),
-                highScore: 0,
-                coins: isOwnerAccount ? 999999 : 200,
-                passLevel: isOwnerAccount ? 6 : 0,
-                adminRank: 0,
-                avatar: isOwnerAccount ? "👑" : "🚀",
-                avatarMode: "emoji",
-                photoData: "",
-                bio: isOwnerAccount ? "Offizieller Owner von Mystic Jump V65!" : "Mystic Jump Spieler!",
-                playSeconds: 0
-            };
-            usersDB.push(nu);
-            saveDB();
-            loginSuccess(nu);
-        }
-
-        function doLogin() {
-            reloadDB();
-            const n = document.getElementById('authName').value.trim();
-            const p = document.getElementById('authPass').value.trim();
-            if (!n || !p) { showAuthError("Bitte gib deinen Namen und dein Passwort ein!"); return; }
-
-            let u = usersDB.find(x => x.name.trim().toLowerCase() === n.toLowerCase());
-
-            if (!u && n.toLowerCase() === EXCLUSIVE_OWNER_NAME) {
-                u = {
-                    name: "OGedinYT",
-                    pass: p,
-                    id: "#MG-0001",
-                    highScore: 0,
-                    coins: 999999,
-                    passLevel: 6,
-                    adminRank: 0,
-                    avatar: "👑",
-                    avatarMode: "emoji",
-                    photoData: "",
-                    bio: "Offizieller Owner von Mystic Jump V65!",
-                    playSeconds: 0
-                };
-                usersDB.push(u);
-                saveDB();
-                loginSuccess(u);
-                return;
-            }
-
-            if (!u) {
-                showAuthError("Konto noch nicht gefunden! Tippe unten auf 'Neu hier: Konto erstellen'.");
-                return;
-            }
-            if (u.pass && u.pass.trim() !== p) {
-                showAuthError("Falsches Passwort für " + u.name + "!");
-                return;
-            }
-            loginSuccess(u);
-        }
-
-        function publishOwnerBroadcast() {
-            if (!isUserOwner(currentUser)) return;
-            const msg = document.getElementById('broadcastMsgInput').value.trim();
-            const opt1 = document.getElementById('pollOpt1Input').value.trim();
-            const opt2 = document.getElementById('pollOpt2Input').value.trim();
-            if (!msg) return alert("Bitte schreibe zuerst eine Nachricht!");
-            const data = {
-                author: "OGedinYT", text: msg, hasPoll: Boolean(opt1 && opt2),
-                opt1: opt1, opt2: opt2, votes1: 0, votes2: 0, voters: [], timestamp: Date.now()
-            };
-            localStorage.setItem('mg_global_broadcast', JSON.stringify(data));
-            renderBroadcast();
-            showGiftToast("📢 Nachricht live veröffentlicht!");
-        }
-        function clearOwnerBroadcast() {
-            if (!isUserOwner(currentUser)) return;
-            localStorage.removeItem('mg_global_broadcast');
-            renderBroadcast();
-        }
-        function voteBroadcastPoll(choice) {
-            const raw = localStorage.getItem('mg_global_broadcast');
-            if (!raw || !currentUser) return;
-            const data = JSON.parse(raw);
-            if (data.voters.includes(currentUser.name)) return alert("Du hast bereits abgestimmt!");
-            if (choice === 1) data.votes1++; else data.votes2++;
-            data.voters.push(currentUser.name);
-            localStorage.setItem('mg_global_broadcast', JSON.stringify(data));
-            renderBroadcast();
-        }
-        function renderBroadcast() {
-            const box = document.getElementById('globalBroadcastBox');
-            const raw = localStorage.getItem('mg_global_broadcast');
-            if (!raw) { box.style.display = 'none'; return; }
-            const data = JSON.parse(raw);
-            box.style.display = 'block';
-            document.getElementById('broadcastAuthor').innerText = data.author;
-            document.getElementById('broadcastText').innerText = data.text;
-            const pollArea = document.getElementById('broadcastPollArea');
-            if (data.hasPoll) {
-                pollArea.style.display = 'flex';
-                document.getElementById('pollOpt1Text').innerText = data.opt1;
-                document.getElementById('pollOpt1Count').innerText = data.votes1 + " Stimmen";
-                document.getElementById('pollOpt2Text').innerText = data.opt2;
-                document.getElementById('pollOpt2Count').innerText = data.votes2 + " Stimmen";
-            } else { pollArea.style.display = 'none'; }
-        }
-
-        function updateSaturdayEventTimer() {
-            const now = new Date();
-            const target = new Date(now);
-            const day = now.getDay();
-            let daysUntilSat = (6 - day + 7) % 7;
-            target.setDate(now.getDate() + daysUntilSat);
-            target.setHours(18, 0, 0, 0);
-
-            const isLiveNow = (day === 6 && now.getHours() === 18);
-            const badge = document.getElementById('eventStatusBadge');
-            const cdEl = document.getElementById('saturdayCountdown');
-
-            if (isLiveNow) {
-                cdEl.innerText = "JETZT LIVE!";
-                badge.innerHTML = `<span class="event-live-pill">🔴 LIVE: 3X MÜNZEN & ADMIN-EVENT</span>`;
-                return;
-            }
-            if (target <= now) target.setDate(target.getDate() + 7);
-            const diff = target - now;
-            const d = Math.floor(diff / 86400000);
-            const h = Math.floor((diff % 86400000) / 3600000);
-            const m = Math.floor((diff % 3600000) / 60000);
-            const s = Math.floor((diff % 60000) / 1000);
-            cdEl.innerText = `${d}T ${h}Std ${m}Min ${s}Sek`;
-            badge.innerText = "3x Münzen & Meteoren-Regen";
-        }
-
-        function computePinFromSeed(seed) { return String(((seed * 7919 + 104729) % 9000) + 1000); }
-        function openForgotPasswordQR() {
-            activeChallengeSeed = Math.floor(100000 + Math.random() * 899999);
-            const approveUrl = `${window.location.origin + window.location.pathname}?qr_approve=${activeChallengeSeed}`;
-            document.getElementById('qrModalTitle').innerText = "❓ Passwort vergessen (QR-Code)";
-            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(approveUrl)}`;
-            document.getElementById('qrPinStep').style.display = 'block';
-            document.getElementById('qrModal').classList.remove('hidden');
-        }
-        function showMyAccountQR() {
-            if (!currentUser) return;
-            const token = btoa(encodeURIComponent(JSON.stringify({ ...currentUser, photoData: "" })));
-            const directLoginUrl = `${window.location.origin + window.location.pathname}?qr_login=${encodeURIComponent(token)}`;
-            document.getElementById('qrModalTitle').innerText = "📱 Dein Account-QR-Code";
-            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(directLoginUrl)}`;
-            document.getElementById('qrPinStep').style.display = 'none';
-            document.getElementById('qrModal').classList.remove('hidden');
-        }
-        function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
-        function approveRemoteLogin(isYes) {
-            if (!isYes) { document.getElementById('iphoneApproveModal').classList.add('hidden'); window.history.replaceState({}, document.title, window.location.pathname); return; }
-            const seed = parseInt(new URLSearchParams(window.location.search).get('qr_approve') || '0', 10);
-            document.getElementById('generatedPinDisplay').innerText = computePinFromSeed(seed);
-            document.getElementById('approvedPinBox').classList.remove('hidden');
-        }
-        function verifyPhonePin() {
-            if (document.getElementById('qrConfirmCodeInput').value.trim() !== computePinFromSeed(activeChallengeSeed)) return alert("Falscher Code!");
-            const typedName = document.getElementById('authName').value.trim();
-            let targetUser = usersDB.find(u => u.name.trim().toLowerCase() === typedName.toLowerCase()) || usersDB[0];
-            if (targetUser) { closeQrModal(); loginSuccess(targetUser); }
-        }
-
-        function syncRealMysticJumpHighscore() {
-            if (!currentUser) return;
-            const gs = getLocalGameSave();
-            const realScore = Number(gs.highScore || 0);
-            if (realScore > (currentUser.highScore || 0)) {
-                currentUser.highScore = realScore;
-                saveDB();
-            }
-        }
-
-        function syncActivePlayerToStorage() {
-            if (!currentUser) return;
-            const ownerFlag = isUserOwner(currentUser);
-            const gs = getLocalGameSave();
-            try {
-                localStorage.setItem('mg_current_session', currentUser.name);
-                localStorage.setItem('mg_active_player_info', JSON.stringify({
-                    name: currentUser.name,
-                    isOwner: ownerFlag,
-                    passLevel: currentUser.passLevel || 0,
-                    adminRank: currentUser.adminRank || 0,
-                    ownedAbilities: gs.ownedAbilities || [],
-                    abilities: gs.abilities || {}
-                }));
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    saveData = { ...saveData, ...p };
+                }
             } catch(e) {}
+
+            try {
+                const pRaw = localStorage.getItem('mg_active_player_info');
+                if (pRaw) playerInfo = { ...playerInfo, ...JSON.parse(pRaw) };
+            } catch(e) {}
+
+            if (!Array.isArray(saveData.ownedSkins)) saveData.ownedSkins = ['knight'];
+            if (!Array.isArray(saveData.ownedDoves)) saveData.ownedDoves = ['none'];
+            if (!Array.isArray(saveData.ownedAbilities)) saveData.ownedAbilities = [];
+
+            // Ungültige/fremde Skins herausfiltern, damit nur echte Skins bleiben
+            saveData.ownedSkins = saveData.ownedSkins.filter(k => Boolean(SKINS[k]));
+            if (!saveData.ownedSkins.includes('knight')) saveData.ownedSkins.unshift('knight');
+
+            // Owner & Admin/Co-Owner Pass schalten den Owner-Skin mit Krone automatisch frei
+            if (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) {
+                if (!saveData.ownedSkins.includes('owner')) saveData.ownedSkins.push('owner');
+            }
+            if (!SKINS[saveData.equippedSkin]) saveData.equippedSkin = 'knight';
+            saveGameData();
         }
 
-        function loginSuccess(u) {
-            currentUser = u;
-            syncRealMysticJumpHighscore();
-            syncActivePlayerToStorage();
-            const ownerFlag = isUserOwner(u);
-
-            const overlay = document.getElementById('authOverlay');
-            overlay.classList.add('hidden');
-            overlay.style.display = 'none';
-
-            document.getElementById('authError').style.display = 'none';
-            document.getElementById('sidebarOwnerLabel').innerText = ownerFlag ? "Owner Profil & Panel" : "Owner Profil";
-            document.getElementById('playtimeDisplay').innerText = `Spielzeit: ${Math.floor((currentUser.playSeconds || 0)/60)} Min. (+50 Coins / 5 Min.)`;
-            checkAllIncomingGifts();
-            updateUI();
-        }
-        function logoutAccount() {
-            try { localStorage.removeItem('mg_current_session'); } catch(e) {}
-            currentUser = null;
-            document.getElementById('authError').style.display = 'none';
-            const overlay = document.getElementById('authOverlay');
-            overlay.classList.remove('hidden');
-            overlay.style.display = 'flex';
+        function saveGameData() {
+            try {
+                localStorage.setItem('mysticJumpV65', JSON.stringify(saveData));
+            } catch(e) {}
+            document.getElementById('hudGems').innerText = saveData.coins;
         }
 
-        window.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('authPass').addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') doLogin();
+        function renderMenu() {
+            loadAllSyncData();
+
+            let rankLabel = 'Standard Pass';
+            if (playerInfo.isOwner) rankLabel = '👑 OWNER (OGedinYT)';
+            else if (playerInfo.adminRank === 3) rankLabel = '👑 Co-Owner Pass';
+            else if (playerInfo.adminRank === 2) rankLabel = '⚔️ Mystic Admin Pass';
+            else if (playerInfo.adminRank === 1) rankLabel = '🛡️ Junior-Mod Pass';
+            else if (playerInfo.passLevel > 0) rankLabel = `⭐ Gamepass Stufe ${playerInfo.passLevel}`;
+
+            document.getElementById('playerStatusBox').innerHTML =
+                `Spieler: <strong>${playerInfo.name}</strong> • Rang: <strong style="color:#fbbf24;">${rankLabel}</strong><br>` +
+                `Rekord: <strong style="color:#4ade80;">${saveData.highScore}m</strong> • Diamanten: <strong style="color:#38bdf8;">${saveData.coins} 💎</strong>`;
+
+            // Fähigkeiten anzeigen
+            document.getElementById('menuAbilitiesList').innerHTML = Object.keys(ABILITIES).map(key => {
+                const unlocked = saveData.ownedAbilities.includes(key);
+                return `<div class="item-btn ${unlocked ? 'equipped' : 'locked'}">
+                    ${ABILITIES[key].name}<br>
+                    <span style="font-size:10px;color:#cbd5e1;">${unlocked ? '✅ Aktiv & nutzbar' : '🔒 Gesperrt (Owner-Geschenk)'}</span>
+                </div>`;
+            }).join('');
+
+            // Echte Skins anzeigen
+            document.getElementById('menuSkinsList').innerHTML = Object.keys(SKINS).map(key => {
+                const s = SKINS[key];
+                const owned = saveData.ownedSkins.includes(key);
+                const eq = saveData.equippedSkin === key;
+                let sub = eq ? '✅ Ausgerüstet' : (owned ? 'Antippen zum Ausrüsten' : (s.cost < 0 ? '🔒 Nur Owner / Admin-Pass' : `💎 ${s.cost}`));
+                return `<button type="button" class="item-btn ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="selectOrBuySkin('${key}')">
+                    ${s.name}<br><span style="font-size:10px;color:#cbd5e1;">${sub}</span>
+                </button>`;
+            }).join('');
+
+            // Tauben anzeigen
+            document.getElementById('menuDovesList').innerHTML = Object.keys(DOVES).map(key => {
+                const d = DOVES[key];
+                const owned = saveData.ownedDoves.includes(key);
+                const eq = saveData.equippedDove === key;
+                return `<button type="button" class="item-btn ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="selectDove('${key}')">
+                    ${d.name}<br><span style="font-size:10px;color:#cbd5e1;">${eq ? '✅ Aktiv' : (owned ? 'Ausrüsten' : '🔒 Im Portal-Shop')}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function selectOrBuySkin(key) {
+            const s = SKINS[key];
+            if (!s) return;
+            if (saveData.ownedSkins.includes(key)) {
+                saveData.equippedSkin = key;
+                saveGameData();
+                renderMenu();
+                return;
+            }
+            if (s.cost < 0) {
+                alert('Dieser exklusive Skin (mit goldener Krone) wird nur durch Owner- oder Admin-Pässe freigeschaltet!');
+                return;
+            }
+            if (saveData.coins < s.cost) {
+                alert(`Du brauchst ${s.cost} 💎 Diamanten!`);
+                return;
+            }
+            saveData.coins -= s.cost;
+            saveData.ownedSkins.push(key);
+            saveData.equippedSkin = key;
+            saveGameData();
+            renderMenu();
+        }
+
+        function selectDove(key) {
+            if (!saveData.ownedDoves.includes(key)) {
+                alert('Diese Taube kannst du im Portal-Shop mit Website-Münzen holen!');
+                return;
+            }
+            saveData.equippedDove = key;
+            saveGameData();
+            renderMenu();
+        }
+
+        function returnToPortal() {
+            saveGameData();
+            window.location.href = 'index.html';
+        }
+
+        // SPIEL-LOGIK
+        let gameRunning = false, platforms = [], gems = [], heightScore = 0, maxY = 0;
+        let player = { x: 200, y: 650, w: 34, h: 38, vx: 0, vy: 0, canDoubleJump: false };
+        let activeEffects = { ice: 0, fire: 0, shield: false, magnet: false, jetpack: 0 };
+        let keys = { left: false, right: false };
+
+        function setupAbilityHud() {
+            const bar = document.getElementById('abilityHudBar');
+            bar.style.display = 'flex';
+            bar.innerHTML = Object.keys(ABILITIES).map(key => {
+                const unlocked = saveData.ownedAbilities.includes(key);
+                return `<button type="button" id="hud_ab_${key}" class="ab-slot ${unlocked ? '' : 'locked'}" onclick="triggerAbility('${key}')">
+                    ${ABILITIES[key].name}
+                </button>`;
+            }).join('');
+        }
+
+        function triggerAbility(key) {
+            if (!gameRunning || !saveData.ownedAbilities.includes(key)) return;
+            if (key === 'ice') {
+                activeEffects.ice = 480;
+                platforms.forEach(p => p.w = Math.max(p.w, 115));
+            } else if (key === 'fire') {
+                player.vy = -24;
+                activeEffects.fire = 90;
+            } else if (key === 'shield') {
+                activeEffects.shield = true;
+            } else if (key === 'magnet') {
+                activeEffects.magnet = !activeEffects.magnet;
+            } else if (key === 'doubleJump') {
+                player.vy = -15.5;
+            } else if (key === 'jetpack') {
+                activeEffects.jetpack = 240;
+            }
+            updateAbilityButtonStyles();
+        }
+
+        function updateAbilityButtonStyles() {
+            const setAct = (k, cond) => {
+                const el = document.getElementById('hud_ab_' + k);
+                if (el) el.classList.toggle('active-now', Boolean(cond));
+            };
+            setAct('ice', activeEffects.ice > 0);
+            setAct('fire', activeEffects.fire > 0);
+            setAct('shield', activeEffects.shield);
+            setAct('magnet', activeEffects.magnet);
+            setAct('jetpack', activeEffects.jetpack > 0);
+        }
+
+        function startGame() {
+            loadAllSyncData();
+            document.getElementById('startMenu').classList.add('hidden');
+            setupAbilityHud();
+
+            heightScore = 0;
+            maxY = 650;
+            player = { x: 203, y: 630, w: 34, h: 38, vx: 0, vy: -13, canDoubleJump: true };
+            activeEffects = {
+                ice: 0,
+                fire: 0,
+                shield: saveData.ownedAbilities.includes('shield'),
+                magnet: saveData.ownedAbilities.includes('magnet'),
+                jetpack: 0
+            };
+            updateAbilityButtonStyles();
+
+            platforms = [];
+            gems = [];
+            for (let i = 0; i < 12; i++) {
+                let py = 720 - i * 65;
+                let pw = saveData.ownedAbilities.includes('ice') ? 105 : 82;
+                let px = i === 0 ? 175 : Math.random() * (440 - pw);
+                platforms.push({ x: px, y: py, w: pw, h: 14 });
+                if (i > 1 && Math.random() < 0.55) {
+                    gems.push({ x: px + pw / 2, y: py - 22, collected: false });
+                }
+            }
+            gameRunning = true;
+            requestAnimationFrame(gameLoop);
+        }
+
+        function endGame() {
+            gameRunning = false;
+            document.getElementById('abilityHudBar').style.display = 'none';
+            if (heightScore > saveData.highScore) saveData.highScore = heightScore;
+            saveGameData();
+            renderMenu();
+            document.getElementById('startMenu').classList.remove('hidden');
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            // Steuerung
+            if (keys.left) player.vx = -6.2;
+            else if (keys.right) player.vx = 6.2;
+            else player.vx *= 0.82;
+
+            player.x += player.vx;
+            if (player.x < -player.w) player.x = 440;
+            if (player.x > 440) player.x = -player.w;
+
+            // Effekte-Timer
+            if (activeEffects.ice > 0) activeEffects.ice--;
+            if (activeEffects.fire > 0) activeEffects.fire--;
+            if (activeEffects.jetpack > 0) {
+                activeEffects.jetpack--;
+                player.vy = -18;
+            } else {
+                player.vy += 0.44;
+            }
+            player.y += player.vy;
+
+            // Pass-Sprungkraft Bonus
+            let jumpBoost = 1.0;
+            if (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) jumpBoost = 1.25;
+            else if ((playerInfo.passLevel || 0) >= 4) jumpBoost = 1.15;
+
+            // Plattform-Kollision
+            if (player.vy > 0) {
+                platforms.forEach(p => {
+                    if (player.x + player.w > p.x && player.x < p.x + p.w &&
+                        player.y + player.h >= p.y && player.y + player.h <= p.y + p.h + 14) {
+                        player.vy = -13.2 * jumpBoost;
+                        player.canDoubleJump = true;
+                    }
+                });
+            }
+
+            // Kamera nach oben scrollen
+            if (player.y < 320) {
+                const diff = 320 - player.y;
+                player.y = 320;
+                heightScore += Math.floor(diff / 4);
+                document.getElementById('hudHeight').innerText = heightScore;
+
+                platforms.forEach(p => {
+                    p.y += diff;
+                    if (p.y > 780) {
+                        p.y = -15;
+                        p.w = (activeEffects.ice > 0) ? 115 : 82;
+                        p.x = Math.random() * (440 - p.w);
+                        if (Math.random() < 0.55) {
+                            gems.push({ x: p.x + p.w / 2, y: p.y - 22, collected: false });
+                        }
+                    }
+                });
+                gems.forEach(g => g.y += diff);
+            }
+
+            // Diamanten & Magnet / Taube
+            const doveBonus = (DOVES[saveData.equippedDove] || DOVES.none).bonus;
+            const magnetRadius = activeEffects.magnet ? 190 : (saveData.equippedDove !== 'none' ? 95 : 28);
+            gems.forEach(g => {
+                if (g.collected) return;
+                const dx = (player.x + player.w / 2) - g.x;
+                const dy = (player.y + player.h / 2) - g.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < magnetRadius) {
+                    g.x += dx * 0.14;
+                    g.y += dy * 0.14;
+                }
+                if (dist < 26) {
+                    g.collected = true;
+                    saveData.coins += Math.round(5 * doveBonus);
+                    document.getElementById('hudGems').innerText = saveData.coins;
+                }
+            });
+            gems = gems.filter(g => !g.collected && g.y < 800);
+
+            // Absturz-Check (inkl. Schutz-Schild)
+            if (player.y > 780) {
+                if (activeEffects.shield) {
+                    activeEffects.shield = false;
+                    player.y = 400;
+                    player.vy = -20;
+                    updateAbilityButtonStyles();
+                } else {
+                    endGame();
+                    return;
+                }
+            }
+
+            // ZEICHNEN
+            ctx.clearRect(0, 0, 440, 780);
+
+            // Plattformen
+            platforms.forEach(p => {
+                ctx.fillStyle = activeEffects.ice > 0 ? '#38bdf8' : '#a855f7';
+                ctx.beginPath();
+                ctx.roundRect(p.x, p.y, p.w, p.h, 7);
+                ctx.fill();
             });
 
-            const urlParams = new URLSearchParams(window.location.search);
-            const activeName = localStorage.getItem('mg_current_session');
-            if (activeName) {
-                const found = usersDB.find(u => u.name.trim().toLowerCase() === activeName.trim().toLowerCase());
-                if (found) loginSuccess(found);
-            }
-            if (urlParams.has('qr_approve')) {
-                document.getElementById('approveUserText').innerHTML = `Möchtest du <strong>${currentUser ? currentUser.name : "deinen Account"}</strong> auf dem anderen Gerät <strong>anmelden lassen</strong>?`;
-                document.getElementById('iphoneApproveModal').classList.remove('hidden');
-            }
-            if (urlParams.has('qr_login')) {
-                try {
-                    const importedUser = JSON.parse(decodeURIComponent(atob(urlParams.get('qr_login'))));
-                    if (importedUser && importedUser.name) {
-                        const idx = usersDB.findIndex(u => u.name.trim().toLowerCase() === importedUser.name.trim().toLowerCase());
-                        if (idx >= 0) usersDB[idx] = { ...usersDB[idx], ...importedUser }; else usersDB.push(importedUser);
-                        saveDB(); loginSuccess(importedUser);
-                        window.history.replaceState({}, document.title, window.location.pathname);
-                    }
-                } catch(e) {}
-            }
-            renderBroadcast();
-            updateSaturdayEventTimer();
-            setInterval(updateSaturdayEventTimer, 1000);
-            setInterval(renderBroadcast, 4000);
-            setInterval(() => {
-                if (currentUser) {
-                    syncRealMysticJumpHighscore();
-                    checkAllIncomingGifts();
-                }
-            }, 3000);
-            renderOwnerProfileSection();
+            // Diamanten
+            ctx.font = '18px sans-serif';
+            gems.forEach(g => ctx.fillText('💎', g.x - 9, g.y + 6));
 
-            setInterval(() => {
-                if (!currentUser) return;
-                currentUser.playSeconds = (currentUser.playSeconds || 0) + 300;
-                currentUser.coins += 50;
-                saveDB();
-                document.getElementById('coinCount').innerText = currentUser.coins;
-                document.getElementById('playtimeDisplay').innerText = `Spielzeit: ${Math.floor(currentUser.playSeconds/60)} Min. (+50 Coins / 5 Min.)`;
-                showGiftToast("⏱️ 5 Minuten Spielzeit-Belohnung: +50 🪙!");
-            }, 300000);
+            // Tauben-Begleiter neben dem Spieler
+            if (saveData.equippedDove !== 'none') {
+                const dIcon = (DOVES[saveData.equippedDove] || DOVES.white).icon;
+                ctx.font = '22px sans-serif';
+                ctx.fillText(dIcon, player.x - 26, player.y + 12);
+            }
+
+            // Spieler-Skin zeichnen
+            const skin = SKINS[saveData.equippedSkin] || SKINS.knight;
+            ctx.fillStyle = skin.color;
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.w, player.h, 6);
+            ctx.fill();
+
+            // Visier
+            ctx.fillStyle = skin.visor;
+            ctx.fillRect(player.x + 12, player.y + 9, 18, 8);
+
+            // GOLDENE KRONE ÜBER DEM KOPF BEIM OWNER-SKIN
+            if (skin.crown) {
+                ctx.font = '22px sans-serif';
+                ctx.fillText('👑', player.x + 5, player.y - 4);
+            }
+
+            // Schutz-Schild Aura
+            if (activeEffects.shield) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 28, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            updateAbilityButtonStyles();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Tastatur & Touch Steuerung
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+            if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && gameRunning && saveData.ownedAbilities.includes('doubleJump') && player.canDoubleJump) {
+                player.vy = -14.5;
+                player.canDoubleJump = false;
+            }
+        });
+        window.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
         });
 
-        function handlePhotoUpload(ev) {
-            const file = ev.target.files[0]; if (!file) return;
-            const r = new FileReader();
-            r.onload = e => {
-                const img = new Image();
-                img.onload = () => {
-                    const c = document.createElement('canvas'); c.width = 200; c.height = 200;
-                    c.getContext('2d').drawImage(img, 0, 0, 200, 200);
-                    const data = c.toDataURL('image/jpeg', 0.8);
-                    if (currentUser) { currentUser.avatarMode = 'photo'; currentUser.photoData = data; }
-                    saveDB(); updateUI();
-                };
-                img.src = e.target.result;
-            };
-            r.readAsDataURL(file);
-        }
-        function useGameCharacter() {
-            if (currentUser) currentUser.avatarMode = 'skin';
-            saveDB(); updateUI();
-        }
-        function openOwnerPage() { showTab('ownerProfileView', document.querySelectorAll('.nav-item')[2]); }
-        function openMyProfile() { showTab('profile', document.querySelectorAll('.nav-item')[1]); }
-        function openLeaderboardPage() { showTab('leaderboard', document.querySelectorAll('.nav-item')[3]); }
+        canvas.addEventListener('touchstart', e => {
+            const rect = canvas.getBoundingClientRect();
+            const tx = e.touches[0].clientX - rect.left;
+            if (tx < rect.width / 2) { keys.left = true; keys.right = false; }
+            else { keys.right = true; keys.left = false; }
+        });
+        canvas.addEventListener('touchend', () => { keys.left = false; keys.right = false; });
 
-        function renderOwnerProfileSection() {
-            const o = usersDB.find(u => isUserOwner(u)) || { name: "OGedinYT", avatar: "👑", bio: "Offizieller Owner von Mystic Jump V65!" };
-            document.getElementById('ownerBigAvatar').innerHTML = renderAvatarHTML(o);
-            document.getElementById('ownerBioDisplay').innerText = o.bio || "Offizieller Owner von Mystic Jump V65!";
-            document.getElementById('ownerActiveSkinLabel').innerText = "Charakter: " + getEquippedGameSkin().name;
-
-            const ownerFlag = isUserOwner(currentUser);
-            document.getElementById('ownerEditControls').style.display = ownerFlag ? 'block' : 'none';
-            document.getElementById('websiteOwnerPanelBox').style.display = ownerFlag ? 'block' : 'none';
-            if (ownerFlag) document.getElementById('ownerBioInput').value = o.bio || "";
-        }
-        function saveOwnerProfile() {
-            if (!isUserOwner(currentUser)) return;
-            currentUser.bio = document.getElementById('ownerBioInput').value.trim() || currentUser.bio;
-            saveDB(); updateUI(); showGiftToast("💾 Owner-Profil gespeichert!");
-        }
-
-        function unlockAbilityInSave(gs, abKey) {
-            if (!Array.isArray(gs.ownedAbilities)) gs.ownedAbilities = [];
-            if (!Array.isArray(gs.unlockedAbilities)) gs.unlockedAbilities = [];
-            if (!gs.abilities || typeof gs.abilities !== 'object') gs.abilities = {};
-
-            const variants = [abKey, abKey.toLowerCase()];
-            if (abKey === 'doubleJump') variants.push('doublejump', 'double_jump');
-
-            variants.forEach(v => {
-                if (!gs.ownedAbilities.includes(v)) gs.ownedAbilities.push(v);
-                if (!gs.unlockedAbilities.includes(v)) gs.unlockedAbilities.push(v);
-                gs.abilities[v] = true;
-            });
-            gs.equippedAbility = abKey;
-        }
-
-        function applyIngameItemToLocalSave(cleanItem) {
-            let gs = getLocalGameSave();
-            if (!Array.isArray(gs.ownedDoves)) gs.ownedDoves = ["none"];
-            if (!Array.isArray(gs.ownedSkins)) gs.ownedSkins = ["knight"];
-
-            if (cleanItem.startsWith('dove_')) {
-                const d = cleanItem.replace('dove_', '');
-                if (!gs.ownedDoves.includes(d)) gs.ownedDoves.push(d);
-                gs.equippedDove = d;
-            } else if (cleanItem.startsWith('skin_')) {
-                const s = cleanItem.replace('skin_', '');
-                if (!gs.ownedSkins.includes(s)) gs.ownedSkins.push(s);
-                gs.equippedSkin = s;
-            } else if (cleanItem === 'ab_all') {
-                ['ice', 'fire', 'shield', 'magnet', 'doubleJump', 'jetpack'].forEach(a => unlockAbilityInSave(gs, a));
-            } else if (cleanItem.startsWith('ab_')) {
-                unlockAbilityInSave(gs, cleanItem.replace('ab_', ''));
-            } else if (cleanItem.startsWith('gems_')) {
-                gs.coins = (gs.coins || 0) + parseInt(cleanItem.replace('gems_', ''), 10);
-            }
-
-            const serialized = JSON.stringify(gs);
-            localStorage.setItem('mysticJumpV65', serialized);
-            localStorage.setItem('mysticJumpSave', serialized);
-            localStorage.setItem('mg_unlocked_abilities', JSON.stringify(gs.ownedAbilities || []));
-        }
-
-        function quickGiveAbility(type, label) {
-            if (!isUserOwner(currentUser)) return;
-            let name = document.getElementById('giftTargetName').value.trim();
-            if (!name) {
-                name = currentUser.name;
-                document.getElementById('giftTargetName').value = name;
-            }
-            document.getElementById('giftTypeSelect').value = type;
-            processGiftDispatch(name, type, label);
-        }
-
-        function sendUniversalGift() {
-            if (!isUserOwner(currentUser)) return;
-            let name = document.getElementById('giftTargetName').value.trim();
-            if (!name) {
-                name = currentUser.name;
-                document.getElementById('giftTargetName').value = name;
-            }
-            const type = document.getElementById('giftTypeSelect').value;
-            const label = document.getElementById('giftTypeSelect').selectedOptions[0].text;
-            processGiftDispatch(name, type, label);
-        }
-
-        function processGiftDispatch(name, type, label) {
-            const fb = document.getElementById('giftFeedback');
-            const key = name.toLowerCase();
-            const codeToken = "GIFT-" + btoa(encodeURIComponent(JSON.stringify({ to: key, type: type, label: label })));
-            document.getElementById('giftCodeBox').style.display = 'block';
-            document.getElementById('generatedGiftCodeOutput').value = codeToken;
-
-            if (key === currentUser.name.trim().toLowerCase()) {
-                if (type.startsWith('mj_')) {
-                    applyIngameItemToLocalSave(type.replace('mj_', ''));
-                } else {
-                    applyWebsiteGift(currentUser, type);
-                    saveDB();
-                }
-                syncActivePlayerToStorage();
-                updateUI();
-                fb.innerText = `✅ "${label}" direkt für dich freigeschaltet!`;
-                showGiftToast(`🎁 Direkt für dich freigeschaltet:<br>${label}`);
-                return;
-            }
-
-            let pending = JSON.parse(localStorage.getItem('mg_all_pending_gifts') || '{}');
-            if (!pending[key]) pending[key] = [];
-            pending[key].push({ type: type, label: label, from: "OGedinYT" });
-            localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
-
-            if (!type.startsWith('mj_')) {
-                let t = usersDB.find(u => u.name.trim().toLowerCase() === key);
-                if (t) {
-                    applyWebsiteGift(t, type);
-                    saveDB();
-                }
-            }
-            fb.innerText = `✅ "${label}" an ${name} gesendet!`;
-            updateUI();
-        }
-
-        function redeemGiftCode() {
-            if (!currentUser) return;
-            const rawCode = document.getElementById('redeemGiftCodeInput').value.trim();
-            if (!rawCode.startsWith("GIFT-")) return alert("Ungültiger Geschenk-Code!");
-            try {
-                const payload = JSON.parse(decodeURIComponent(atob(rawCode.replace("GIFT-", ""))));
-                if (payload.to && payload.to !== currentUser.name.trim().toLowerCase()) {
-                    return alert("Dieser Geschenk-Code ist für den Spieler: " + payload.to);
-                }
-                if (payload.type.startsWith('mj_')) {
-                    applyIngameItemToLocalSave(payload.type.replace('mj_', ''));
-                } else {
-                    applyWebsiteGift(currentUser, payload.type);
-                    saveDB();
-                }
-                syncActivePlayerToStorage();
-                document.getElementById('redeemGiftCodeInput').value = "";
-                updateUI();
-                showGiftToast(`🎁 Geschenk von OGedinYT eingelöst:<br>${payload.label}`);
-            } catch(e) {
-                alert("Geschenk-Code konnte nicht gelesen werden!");
-            }
-        }
-
-        function applyWebsiteGift(u, type) {
-            if (type.startsWith('coins_')) u.coins += parseInt(type.replace('coins_', ''), 10);
-            if (type.startsWith('pass_')) u.passLevel = Math.max(u.passLevel || 0, parseInt(type.replace('pass_', ''), 10));
-            if (type.startsWith('admin_')) {
-                u.adminRank = Math.max(u.adminRank || 0, parseInt(type.replace('admin_', ''), 10));
-                if (u.adminRank >= 2 && currentUser && u.name.toLowerCase() === currentUser.name.toLowerCase()) {
-                    applyIngameItemToLocalSave('ab_all');
-                }
-            }
-        }
-
-        function checkAllIncomingGifts() {
-            if (!currentUser) return;
-            let pending = JSON.parse(localStorage.getItem('mg_all_pending_gifts') || '{}');
-            const key = currentUser.name.trim().toLowerCase();
-            if (pending[key] && pending[key].length > 0) {
-                const receivedNames = [];
-                pending[key].forEach(g => {
-                    if (g.type.startsWith('mj_')) {
-                        applyIngameItemToLocalSave(g.type.replace('mj_', ''));
-                    } else if (!usersDB.some(u => u.name.trim().toLowerCase() === key)) {
-                        applyWebsiteGift(currentUser, g.type);
-                    }
-                    receivedNames.push(g.label);
-                });
-                delete pending[key];
-                localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
-                saveDB();
-                syncActivePlayerToStorage();
-                updateUI();
-                showGiftToast(`🎁 Neues Geschenk von OGedinYT erhalten:<br>${receivedNames.join(", ")}`);
-            }
-        }
-
-        function getPassTitle(u) {
-            if (isUserOwner(u)) return "👑 Owner Pass (OGedinYT)";
-            if (u.adminRank === 3) return "👑 Co-Owner Pass (Spezial)";
-            if (u.adminRank === 2) return "⚔️ Mystic Admin Pass";
-            if (u.adminRank === 1) return "🛡️ Junior-Mod Pass";
-            const p = GAME_PASSES.find(x => x.level === u.passLevel);
-            return p ? `${p.icon} ${p.name}` : "Standard Pass";
-        }
-
-        function getNameBadgeHTML(u) {
-            if (isUserOwner(u)) return `<span class="owner-tag">OWNER</span>`;
-            if (u.adminRank === 3) return `<span class="admin-tag">CO-OWNER</span>`;
-            if (u.adminRank === 2) return `<span class="admin-tag">ADMIN</span>`;
-            if (u.adminRank === 1) return `<span class="admin-tag">MOD</span>`;
-            return '';
-        }
-
-        function buyDoveWithCoins(doveId, cost) {
-            if (!currentUser) return;
-            if (currentUser.coins < cost) return alert(`Du brauchst ${cost.toLocaleString('de-DE')} Website-Münzen!`);
-            currentUser.coins -= cost;
-            saveDB();
-            applyIngameItemToLocalSave('dove_' + doveId);
-            updateUI();
-            showGiftToast("🕊️ Taube gekauft & in Mystic Jump V65 ausgerüstet!");
-        }
-
-        function buyPassWithCoins(level, cost) {
-            if (!currentUser) return;
-            if (currentUser.coins < cost) return alert(`Du brauchst ${cost.toLocaleString('de-DE')} Website-Münzen!`);
-            currentUser.coins -= cost;
-            currentUser.passLevel = Math.max(currentUser.passLevel || 0, level);
-            if (level >= 1) applyIngameItemToLocalSave('ab_shield');
-            if (level >= 2) { applyIngameItemToLocalSave('dove_white'); applyIngameItemToLocalSave('ab_ice'); }
-            if (level >= 3) applyIngameItemToLocalSave('ab_all');
-            if (level >= 5) applyIngameItemToLocalSave('dove_gold');
-            if (level >= 6) applyIngameItemToLocalSave('dove_galaxy');
-            saveDB();
-            syncActivePlayerToStorage();
-            updateUI();
-            showGiftToast("🎉 Gamepass freigeschaltet!");
-        }
-
-        function updateUI() {
-            if (!currentUser) return;
-            reloadDB();
-            const freshMe = usersDB.find(x => x.name.trim().toLowerCase() === currentUser.name.trim().toLowerCase());
-            if (freshMe) currentUser = freshMe;
-            syncRealMysticJumpHighscore();
-
-            const badge = getNameBadgeHTML(currentUser);
-            document.getElementById('userTag').innerHTML = `${currentUser.avatar} ${currentUser.name} ${badge}`;
-            document.getElementById('profNameDisplay').innerHTML = `${currentUser.name} ${badge}`;
-            document.getElementById('profIDDisplay').innerText = "ID: " + currentUser.id;
-            document.getElementById('profAvDisplay').innerHTML = renderAvatarHTML(currentUser);
-            document.getElementById('profSkinDisplay').innerText = "Skin: " + getEquippedGameSkin().name;
-            document.getElementById('profHighscoreDisplay').innerText = "Mystic Jump Highscore: " + (currentUser.highScore || 0) + "m";
-            document.getElementById('userBioInput').value = currentUser.bio || "";
-            document.getElementById('coinCount').innerText = currentUser.coins;
-            document.getElementById('realPlayerCount').innerText = usersDB.length;
-            document.getElementById('profPassDisplay').innerText = getPassTitle(currentUser);
-
-            const sel = document.getElementById('giftPlayerSelect');
-            sel.innerHTML = `<option value="">-- Spieler wählen (${usersDB.length}) --</option>` + usersDB.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
-
-            const gs = getLocalGameSave();
-            const ownedDoves = gs.ownedDoves || ["none"];
-            document.getElementById('dovesShopGrid').innerHTML = DOVES_SHOP.map(d => {
-                const isOwned = ownedDoves.includes(d.id);
-                return `
-                    <div class="shop-card dove">
-                        <div>
-                            <div style="font-size:36px;margin-bottom:6px;text-align:center;">${d.icon}</div>
-                            <h3 style="text-align:center;">${d.name}</h3>
-                            <ul class="perk-list">${d.perks.map(p => `<li>${p}</li>`).join('')}</ul>
-                        </div>
-                        <div>
-                            <p style="font-size:21px;font-weight:800;color:#4ade80;margin:12px 0;text-align:center;">${d.cost.toLocaleString('de-DE')} 🪙</p>
-                            <button type="button" class="btn ${isOwned ? 'btn-dark' : 'btn-green'}" ${isOwned ? 'disabled' : ''} onclick="buyDoveWithCoins('${d.id}', ${d.cost})">
-                                ${isOwned ? 'Im Besitz ✓' : 'Taube holen'}
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('passesShopGrid').innerHTML = GAME_PASSES.map(p => {
-                const owned = (currentUser.passLevel || 0) >= p.level;
-                return `
-                    <div class="shop-card ${p.styleClass}">
-                        <div>
-                            <div style="font-size:34px;margin-bottom:6px;text-align:center;">${p.icon}</div>
-                            <h3 style="text-align:center;">${p.name}</h3>
-                            <ul class="perk-list">${p.perks.map(item => `<li>${item}</li>`).join('')}</ul>
-                        </div>
-                        <div>
-                            <p style="font-size:21px;font-weight:800;color:#fbbf24;margin:12px 0;text-align:center;">${p.cost.toLocaleString('de-DE')} 🪙</p>
-                            <button type="button" class="btn ${owned ? 'btn-dark' : 'btn-gold'}" ${owned ? 'disabled' : ''} onclick="buyPassWithCoins(${p.level}, ${p.cost})">
-                                ${owned ? 'Freigeschaltet ✓' : 'Mit Coins holen'}
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('leaderTable').innerHTML = [...usersDB]
-                .sort((a, b) => (b.highScore || 0) - (a.highScore || 0))
-                .map((u, i) => `
-                    <tr>
-                        <td><strong>#${i + 1}</strong></td>
-                        <td>${u.avatar} ${u.name} ${getNameBadgeHTML(u)}</td>
-                        <td>${getPassTitle(u)}</td>
-                        <td style="color:#4ade80;font-weight:800;">🚀 ${(u.highScore || 0).toLocaleString('de-DE')} m</td>
-                    </tr>
-                `).join('');
-
-            renderOwnerProfileSection();
-        }
-        function showTab(id, el) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            if (el) el.classList.add('active');
-            document.getElementById('pageTitle').innerText = el ? el.innerText.replace(/^[^\w]+/,'') : id;
-            updateUI();
-        }
-        function playMysticJump() {
-            checkAllIncomingGifts();
-            syncActivePlayerToStorage();
-            window.location.href = "MYSTIC_JUMP_V65.html";
-        }
-        function selectAv(av, el) {
-            selectedAvatar = av;
-            if (currentUser) { currentUser.avatarMode = 'emoji'; currentUser.avatar = av; }
-            document.querySelectorAll('.av-opt').forEach(o => o.classList.remove('selected'));
-            el.classList.add('selected'); updateUI();
-        }
-        function saveProfile() {
-            if (!currentUser) return;
-            currentUser.bio = document.getElementById('userBioInput').value.trim();
-            saveDB(); updateUI(); showGiftToast("💾 Profil gespeichert!");
-        }
+        renderMenu();
     </script>
 </body>
 </html>
