@@ -3,514 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mystic Jump V65</title>
+    <title>Mystic Games Studio | Official Portal</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        html, body { width: 100%; height: 100%; background: #0f0722; color: white; overflow: hidden; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: linear-gradient(135deg, #13092b 0%, #1e1145 100%); color: #ffffff; display: flex; min-height: 100vh; overflow-x: hidden; }
         
-        /* VOLLBILD QUERFORMAT WIE MINECRAFT */
-        #gameContainer { position: relative; width: 100vw; height: 100vh; background: linear-gradient(180deg, #1d4ed8 0%, #38bdf8 68%, #15803d 68%, #14532d 100%); overflow: hidden; }
-        canvas { display: block; width: 100%; height: 100%; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(11, 6, 28, 0.97); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.hidden { display: none !important; }
+        .auth-box { background: #1e1542; border: 2px solid #a855f7; border-radius: 24px; padding: 26px; width: 100%; max-width: 410px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.65); }
+        .auth-btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+        .qr-frame { background: white; padding: 14px; border-radius: 18px; display: inline-block; margin: 14px 0; border: 4px solid #fbbf24; }
+        .qr-frame img { display: block; width: 200px; height: 200px; }
 
-        .top-hud { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 20; pointer-events: none; gap: 10px; }
-        .hud-group { display: flex; gap: 10px; align-items: center; pointer-events: auto; }
-        .hud-pill { background: rgba(15, 10, 35, 0.85); border: 2px solid #a855f7; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; }
-        .portal-btn { background: #ef4444; color: white; border: 2px solid #fca5a5; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+        .gift-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, #15803d, #22c55e); border: 2px solid #fde047; color: white; padding: 16px 22px; border-radius: 16px; z-index: 10000; font-weight: 800; font-size: 15px; box-shadow: 0 10px 35px rgba(0,0,0,0.7); text-align: center; max-width: 92%; display: none; }
 
-        /* MINECRAFT-ÄHNLICHE HOTBAR UNTEN FÜR FÄHIGKEITEN */
-        .hotbar { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(15, 10, 35, 0.88); padding: 8px; border-radius: 14px; border: 2px solid #fbbf24; z-index: 25; }
-        .slot { min-width: 82px; padding: 8px 10px; background: #1e1542; border: 2px solid #64748b; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 800; cursor: pointer; color: white; }
-        .slot.unlocked { border-color: #38bdf8; }
-        .slot.active { border-color: #fde047; background: #0284c7; box-shadow: 0 0 12px #38bdf8; }
-        .slot.locked { opacity: 0.35; cursor: not-allowed; }
+        .global-broadcast { background: linear-gradient(90deg, #991b1b, #d97706, #991b1b); border: 2px solid #fde047; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; box-shadow: 0 0 25px rgba(251, 191, 36, 0.35); }
+        .broadcast-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #fef08a; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .broadcast-msg { font-size: 16px; font-weight: 700; color: #ffffff; }
+        .poll-options { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .poll-btn { flex: 1; min-width: 140px; background: rgba(15, 8, 36, 0.85); border: 1px solid #fde047; color: white; padding: 9px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; }
 
-        /* BREITES STARTMENÜ / SPIND */
-        .overlay-screen { position: absolute; inset: 0; background: rgba(11, 6, 28, 0.92); z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .overlay-screen.hidden { display: none !important; }
-        .panel-box { background: #1e1542; border: 2px solid #a855f7; border-radius: 20px; padding: 22px; width: 100%; max-width: 920px; max-height: 90vh; overflow-y: auto; }
-        .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(168,85,247,0.35); padding-bottom: 12px; }
-        .play-btn { background: linear-gradient(90deg, #22c55e, #16a34a); border: 2px solid #fde047; color: white; padding: 12px 26px; border-radius: 14px; font-size: 18px; font-weight: 900; cursor: pointer; }
+        .event-banner { background: rgba(168, 85, 247, 0.2); border: 1px solid #c084fc; border-radius: 14px; padding: 10px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+        .event-live-pill { background: #ef4444; color: white; padding: 3px 10px; border-radius: 20px; font-weight: 800; font-size: 11px; }
 
-        .locker-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        @media (max-width: 760px) { .locker-columns { grid-template-columns: 1fr; } }
-        .col-card { background: #120b29; border: 1px solid rgba(168,85,247,0.4); border-radius: 14px; padding: 12px; }
-        .col-card h3 { color: #fbbf24; font-size: 14px; margin-bottom: 10px; }
-        .list-item { width: 100%; background: #1e1542; border: 1px solid rgba(168,85,247,0.35); color: white; padding: 9px 10px; border-radius: 10px; margin-bottom: 7px; text-align: left; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-        .list-item.equipped { border: 2px solid #22c55e; background: rgba(34,197,94,0.2); }
-        .list-item.locked { opacity: 0.5; }
-    </style>
-</head>
-<body>
-    <div id="gameContainer">
-        <div class="top-hud">
-            <div class="hud-group">
-                <button type="button" class="portal-btn" onclick="goBackPortal()">⬅ Portal</button>
-                <div class="hud-pill" id="hudPlayerBadge">👑 OGedinYT</div>
-            </div>
-            <div class="hud-group">
-                <div class="hud-pill" style="color:#4ade80;">🏃 Distanz: <span id="hudDist">0</span>m</div>
-                <div class="hud-pill" style="color:#38bdf8;">💎 <span id="hudGems">200</span></div>
-            </div>
-        </div>
-
-        <canvas id="worldCanvas"></canvas>
-
-        <!-- FÄHIGKEITEN HOTBAR UNTEN -->
-        <div id="abilityHotbar" class="hotbar" style="display:none;"></div>
-
-        <!-- BREITES HAUPTMENÜ -->
-        <div id="mainMenu" class="overlay-screen">
-            <div class="panel-box">
-                <div class="panel-header">
-                    <div>
-                        <h1 style="color:#fbbf24;font-size:26px;">🚀 MYSTIC JUMP V65</h1>
-                        <p id="statusLine" style="color:#cbd5e1;font-size:13px;margin-top:3px;">Lädt Account & Geschenke...</p>
-                    </div>
-                    <div style="display:flex;gap:10px;">
-                        <button type="button" class="portal-btn" onclick="goBackPortal()">⬅ Zurück zum Portal</button>
-                        <button type="button" class="play-btn" onclick="startWorld()">▶ SPIELEN</button>
-                    </div>
-                </div>
-
-                <div class="locker-columns">
-                    <div class="col-card">
-                        <h3>⚡ Geschenkte Fähigkeiten (Hotbar)</h3>
-                        <div id="lockerAbilities"></div>
-                    </div>
-                    <div class="col-card">
-                        <h3>🎭 Echte Skins (inkl. Owner-Krone)</h3>
-                        <div id="lockerSkins"></div>
-                    </div>
-                    <div class="col-card">
-                        <h3>🕊️ Tauben-Begleiter</h3>
-                        <div id="lockerDoves"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        const canvas = document.getElementById('worldCanvas');
-        const ctx = canvas.getContext('2d');
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        // NUR DIE ECHTEN SKINS AUS MYSTIC JUMP
-        const SKINS = {
-            knight:  { name: '🛡️ Ritter',          color: '#38bdf8', visor: '#fbbf24', crown: false, cost: 0 },
-            elsa:    { name: '❄️ Eis-Königin',     color: '#bae6fd', visor: '#0284c7', crown: false, cost: 600 },
-            ninja:   { name: '🥷 Schatten-Ninja',  color: '#334155', visor: '#ef4444', crown: false, cost: 1200 },
-            gold:    { name: '👑 Gold-Kaiser',     color: '#fbbf24', visor: '#ffffff', crown: false, cost: 2500 },
-            demon:   { name: '🔥 Lava-Dämon',      color: '#dc2626', visor: '#fde047', crown: false, cost: 5000 },
-            galaxy:  { name: '🌌 Galaxie-Gott',    color: '#9333ea', visor: '#2dd4bf', crown: false, cost: 15000 },
-            diamond: { name: '💎 Diamant-Phantom', color: '#38bdf8', visor: '#ffffff', crown: false, cost: 35000 },
-            owner:   { name: '👑 OG Owner-Krone',  color: '#f59e0b', visor: '#ef4444', crown: true,  cost: -1 }
-        };
-
-        const ABILITIES = {
-            ice:        { key: '1', name: '❄️ Eis-Frost' },
-            fire:       { key: '2', name: '🔥 Feuer-Boost' },
-            shield:     { key: '3', name: '🛡️ Schutz-Schild' },
-            magnet:     { key: '4', name: '🧲 Münz-Magnet' },
-            doubleJump: { key: '5', name: '🦘 Doppelsprung' },
-            jetpack:    { key: '6', name: '🚀 Jetpack' }
-        };
-
-        const DOVES = {
-            none:   { name: 'Keine Taube',      icon: '❌', bonus: 1.0 },
-            white:  { name: '🕊️ Weiße Taube',  icon: '🕊️', bonus: 1.15 },
-            gold:   { name: '🌟 Goldene Taube', icon: '🌟', bonus: 1.40 },
-            galaxy: { name: '🌌 Galaxie-Taube', icon: '🌌', bonus: 2.00 }
-        };
-
-        let saveData = {
-            coins: 200,
-            highScore: 0,
-            equippedSkin: 'knight',
-            ownedSkins: ['knight'],
-            equippedDove: 'none',
-            ownedDoves: ['none'],
-            ownedAbilities: []
-        };
-        let playerInfo = { name: 'Gast', isOwner: false, passLevel: 0, adminRank: 0 };
-
-        function syncFromPortal() {
-            try {
-                const raw = localStorage.getItem('mysticJumpV65');
-                if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
-            } catch(e) {}
-            try {
-                const pRaw = localStorage.getItem('mg_active_player_info');
-                if (pRaw) playerInfo = { ...playerInfo, ...JSON.parse(pRaw) };
-            } catch(e) {}
-
-            // Prüfe auch eventuell noch offene Geschenke für den aktiven Spieler
-            try {
-                const pending = JSON.parse(localStorage.getItem('mg_all_pending_gifts') || '{}');
-                const key = (playerInfo.name || '').trim().toLowerCase();
-                if (pending[key] && pending[key].length > 0) {
-                    pending[key].forEach(g => {
-                        const t = g.type || '';
-                        if (t === 'mj_ab_all') saveData.ownedAbilities = Object.keys(ABILITIES);
-                        else if (t.startsWith('mj_ab_')) {
-                            const ab = t.replace('mj_ab_', '');
-                            if (!saveData.ownedAbilities.includes(ab)) saveData.ownedAbilities.push(ab);
-                        } else if (t.startsWith('mj_skin_')) {
-                            const sk = t.replace('mj_skin_', '');
-                            if (SKINS[sk] && !saveData.ownedSkins.includes(sk)) saveData.ownedSkins.push(sk);
-                            saveData.equippedSkin = sk;
-                        } else if (t.startsWith('mj_dove_')) {
-                            const dv = t.replace('mj_dove_', '');
-                            if (!saveData.ownedDoves.includes(dv)) saveData.ownedDoves.push(dv);
-                            saveData.equippedDove = dv;
-                        } else if (t.startsWith('mj_gems_')) {
-                            saveData.coins += parseInt(t.replace('mj_gems_', ''), 10);
-                        } else if (t.startsWith('admin_')) {
-                            const r = parseInt(t.replace('admin_', ''), 10);
-                            playerInfo.adminRank = Math.max(playerInfo.adminRank || 0, r);
-                            if (r >= 2) {
-                                saveData.ownedAbilities = Object.keys(ABILITIES);
-                                if (!saveData.ownedSkins.includes('owner')) saveData.ownedSkins.push('owner');
-                            }
-                        }
-                    });
-                    delete pending[key];
-                    localStorage.setItem('mg_all_pending_gifts', JSON.stringify(pending));
-                }
-            } catch(e) {}
-
-            saveData.ownedSkins = (saveData.ownedSkins || ['knight']).filter(k => Boolean(SKINS[k]));
-            if (!saveData.ownedSkins.includes('knight')) saveData.ownedSkins.unshift('knight');
-
-            if (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) {
-                if (!saveData.ownedSkins.includes('owner')) saveData.ownedSkins.push('owner');
-            }
-            if (!SKINS[saveData.equippedSkin]) saveData.equippedSkin = 'knight';
-            saveToStorage();
-        }
-
-        function saveToStorage() {
-            try { localStorage.setItem('mysticJumpV65', JSON.stringify(saveData)); } catch(e) {}
-            document.getElementById('hudGems').innerText = saveData.coins;
-        }
-
-        function renderLocker() {
-            syncFromPortal();
-            let rankText = 'Standard Pass';
-            if (playerInfo.isOwner) rankText = '👑 OWNER (OGedinYT)';
-            else if (playerInfo.adminRank === 3) rankText = '👑 Co-Owner Pass';
-            else if (playerInfo.adminRank === 2) rankText = '⚔️ Mystic Admin Pass';
-            else if (playerInfo.adminRank === 1) rankText = '🛡️ Junior-Mod Pass';
-            else if (playerInfo.passLevel > 0) rankText = `⭐ Gamepass Stufe ${playerInfo.passLevel}`;
-
-            document.getElementById('hudPlayerBadge').innerText = `${playerInfo.name} (${rankText})`;
-            document.getElementById('statusLine').innerHTML = `Spieler: <strong>${playerInfo.name}</strong> • Rang: <strong style="color:#fbbf24;">${rankText}</strong> • Rekord: <strong style="color:#4ade80;">${saveData.highScore}m</strong>`;
-
-            document.getElementById('lockerAbilities').innerHTML = Object.keys(ABILITIES).map(k => {
-                const ok = saveData.ownedAbilities.includes(k);
-                return `<div class="list-item ${ok ? 'equipped' : 'locked'}">
-                    <span>${ABILITIES[k].name} (Taste ${ABILITIES[k].key})</span>
-                    <span>${ok ? '✅ Freigeschaltet' : '🔒'}</span>
-                </div>`;
-            }).join('');
-
-            document.getElementById('lockerSkins').innerHTML = Object.keys(SKINS).map(k => {
-                const s = SKINS[k];
-                const owned = saveData.ownedSkins.includes(k);
-                const eq = saveData.equippedSkin === k;
-                const tag = eq ? '✅ Aktiv' : (owned ? 'Wählen' : (s.cost < 0 ? '🔒 Owner/Admin' : `💎 ${s.cost}`));
-                return `<button type="button" class="list-item ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="pickSkin('${k}')">
-                    <span>${s.name}</span><span>${tag}</span>
-                </button>`;
-            }).join('');
-
-            document.getElementById('lockerDoves').innerHTML = Object.keys(DOVES).map(k => {
-                const d = DOVES[k];
-                const owned = saveData.ownedDoves.includes(k);
-                const eq = saveData.equippedDove === k;
-                return `<button type="button" class="list-item ${eq ? 'equipped' : (!owned ? 'locked' : '')}" onclick="pickDove('${k}')">
-                    <span>${d.name}</span><span>${eq ? '✅ Aktiv' : (owned ? 'Wählen' : '🔒 Shop')}</span>
-                </button>`;
-            }).join('');
-        }
-
-        function pickSkin(k) {
-            const s = SKINS[k];
-            if (!s) return;
-            if (saveData.ownedSkins.includes(k)) {
-                saveData.equippedSkin = k;
-                saveToStorage();
-                renderLocker();
-                return;
-            }
-            if (s.cost < 0) return alert('Wird nur über Owner- oder Admin-Pässe freigeschaltet!');
-            if (saveData.coins < s.cost) return alert(`Du brauchst ${s.cost} 💎!`);
-            saveData.coins -= s.cost;
-            saveData.ownedSkins.push(k);
-            saveData.equippedSkin = k;
-            saveToStorage();
-            renderLocker();
-        }
-
-        function pickDove(k) {
-            if (!saveData.ownedDoves.includes(k)) return alert('Im Portal-Shop freischaltbar!');
-            saveData.equippedDove = k;
-            saveToStorage();
-            renderLocker();
-        }
-
-        function goBackPortal() {
-            saveToStorage();
-            window.location.href = 'index.html';
-        }
-
-        // BREITES 2D-SIDE-SCROLLER GAMEPLAY (WIE MINECRAFT 2D)
-        let running = false, dist = 0, speed = 5.5;
-        let blocks = [], gems = [], obstacles = [];
-        let hero = { x: 140, y: 0, w: 38, h: 42, vy: 0, grounded: false, jumpsLeft: 1 };
-        let fx = { ice: 0, fire: 0, shield: false, magnet: false, jetpack: 0 };
-
-        function groundY() { return canvas.height * 0.68; }
-
-        function buildHotbar() {
-            const bar = document.getElementById('abilityHotbar');
-            bar.style.display = 'flex';
-            bar.innerHTML = Object.keys(ABILITIES).map(k => {
-                const ok = saveData.ownedAbilities.includes(k);
-                return `<div id="slot_${k}" class="slot ${ok ? 'unlocked' : 'locked'}" onclick="useSkill('${k}')">
-                    <div>${ABILITIES[k].name}</div>
-                    <div style="font-size:10px;color:#cbd5e1;">[${ABILITIES[k].key}]</div>
-                </div>`;
-            }).join('');
-        }
-
-        function useSkill(k) {
-            if (!running || !saveData.ownedAbilities.includes(k)) return;
-            if (k === 'ice') fx.ice = 360;
-            if (k === 'fire') { fx.fire = 150; hero.vy = -14; }
-            if (k === 'shield') fx.shield = true;
-            if (k === 'magnet') fx.magnet = !fx.magnet;
-            if (k === 'doubleJump') hero.vy = -15;
-            if (k === 'jetpack') fx.jetpack = 220;
-            refreshHotbarUI();
-        }
-
-        function refreshHotbarUI() {
-            const setA = (k, on) => {
-                const el = document.getElementById('slot_' + k);
-                if (el) el.classList.toggle('active', Boolean(on));
-            };
-            setA('ice', fx.ice > 0);
-            setA('fire', fx.fire > 0);
-            setA('shield', fx.shield);
-            setA('magnet', fx.magnet);
-            setA('jetpack', fx.jetpack > 0);
-        }
-
-        function startWorld() {
-            syncFromPortal();
-            document.getElementById('mainMenu').classList.add('hidden');
-            buildHotbar();
-
-            dist = 0;
-            speed = 5.5;
-            hero = { x: 140, y: groundY() - 42, w: 38, h: 42, vy: 0, grounded: true, jumpsLeft: saveData.ownedAbilities.includes('doubleJump') ? 2 : 1 };
-            fx = {
-                ice: 0,
-                fire: 0,
-                shield: saveData.ownedAbilities.includes('shield'),
-                magnet: saveData.ownedAbilities.includes('magnet'),
-                jetpack: 0
-            };
-            refreshHotbarUI();
-
-            blocks = [];
-            gems = [];
-            obstacles = [];
-            for (let i = 0; i < 8; i++) {
-                let bx = 420 + i * 260;
-                let by = groundY() - 95 - (i % 3) * 55;
-                blocks.push({ x: bx, y: by, w: 120, h: 24 });
-                gems.push({ x: bx + 60, y: by - 26, got: false });
-                if (i > 1) obstacles.push({ x: bx + 130, y: groundY() - 32, w: 30, h: 32 });
-            }
-
-            running = true;
-            requestAnimationFrame(loop);
-        }
-
-        function jumpAction() {
-            if (!running) return;
-            const maxJumps = saveData.ownedAbilities.includes('doubleJump') ? 2 : 1;
-            const boost = (playerInfo.isOwner || (playerInfo.adminRank || 0) >= 2) ? 1.18 : 1.0;
-            if (hero.grounded || hero.jumpsLeft > 0) {
-                hero.vy = -14.5 * boost;
-                hero.grounded = false;
-                hero.jumpsLeft--;
-            }
-        }
-
-        function loop() {
-            if (!running) return;
-            const gY = groundY();
-
-            if (fx.ice > 0) fx.ice--;
-            if (fx.fire > 0) fx.fire--;
-            if (fx.jetpack > 0) {
-                fx.jetpack--;
-                hero.y = Math.max(80, hero.y - 4);
-                hero.vy = 0;
-            } else {
-                hero.vy += 0.68;
-                hero.y += hero.vy;
-            }
-
-            const curSpeed = (fx.fire > 0 ? speed * 1.7 : (fx.ice > 0 ? speed * 0.75 : speed));
-            dist += curSpeed * 0.08;
-            document.getElementById('hudDist').innerText = Math.floor(dist);
-
-            // Boden-Kollision
-            if (hero.y + hero.h >= gY) {
-                hero.y = gY - hero.h;
-                hero.vy = 0;
-                hero.grounded = true;
-                hero.jumpsLeft = saveData.ownedAbilities.includes('doubleJump') ? 2 : 1;
-            }
-
-            // Plattform-Blöcke (wie Minecraft-Blöcke)
-            blocks.forEach(b => {
-                b.x -= curSpeed;
-                if (hero.vy >= 0 && hero.x + hero.w > b.x && hero.x < b.x + b.w &&
-                    hero.y + hero.h >= b.y && hero.y + hero.h <= b.y + b.h + 14) {
-                    hero.y = b.y - hero.h;
-                    hero.vy = 0;
-                    hero.grounded = true;
-                    hero.jumpsLeft = saveData.ownedAbilities.includes('doubleJump') ? 2 : 1;
-                }
-                if (b.x + b.w < 0) {
-                    b.x = canvas.width + 120 + Math.random() * 140;
-                    b.y = gY - 90 - Math.random() * 120;
-                    gems.push({ x: b.x + b.w / 2, y: b.y - 26, got: false });
-                }
-            });
-
-            // Diamanten & Magnet / Taube
-            const doveMult = (DOVES[saveData.equippedDove] || DOVES.none).bonus;
-            const magRange = fx.magnet ? 240 : (saveData.equippedDove !== 'none' ? 110 : 35);
-            gems.forEach(g => {
-                g.x -= curSpeed;
-                const dx = (hero.x + hero.w / 2) - g.x;
-                const dy = (hero.y + hero.h / 2) - g.y;
-                const d = Math.hypot(dx, dy);
-                if (d < magRange) { g.x += dx * 0.16; g.y += dy * 0.16; }
-                if (!g.got && d < 30) {
-                    g.got = true;
-                    saveData.coins += Math.round(5 * doveMult);
-                    document.getElementById('hudGems').innerText = saveData.coins;
-                }
-            });
-            gems = gems.filter(g => !g.got && g.x > -40);
-
-            // Hindernisse
-            for (let o of obstacles) {
-                o.x -= curSpeed;
-                if (o.x + o.w < 0) o.x = canvas.width + 220 + Math.random() * 240;
-
-                if (fx.jetpack <= 0 && fx.fire <= 0 &&
-                    hero.x + hero.w - 6 > o.x && hero.x + 6 < o.x + o.w &&
-                    hero.y + hero.h - 4 > o.y && hero.y < o.y + o.h) {
-                    if (fx.shield) {
-                        fx.shield = false;
-                        o.x = canvas.width + 300;
-                        refreshHotbarUI();
-                    } else {
-                        running = false;
-                        document.getElementById('abilityHotbar').style.display = 'none';
-                        if (Math.floor(dist) > saveData.highScore) saveData.highScore = Math.floor(dist);
-                        saveToStorage();
-                        renderLocker();
-                        document.getElementById('mainMenu').classList.remove('hidden');
-                        return;
-                    }
-                }
-            }
-
-            // ZEICHNEN (Himmel, Grasboden, Blöcke, Charakter mit Krone)
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Gras-Kante wie Minecraft
-            ctx.fillStyle = '#22c55e';
-            ctx.fillRect(0, gY, canvas.width, 14);
-
-            // Blöcke
-            blocks.forEach(b => {
-                ctx.fillStyle = fx.ice > 0 ? '#7dd3fc' : '#92400e';
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-                ctx.fillStyle = fx.ice > 0 ? '#e0f2fe' : '#22c55e';
-                ctx.fillRect(b.x, b.y, b.w, 6);
-            });
-
-            // Lava-Blöcke (Hindernisse)
-            obstacles.forEach(o => {
-                ctx.fillStyle = '#dc2626';
-                ctx.fillRect(o.x, o.y, o.w, o.h);
-                ctx.fillStyle = '#fbbf24';
-                ctx.fillRect(o.x + 4, o.y + 4, o.w - 8, 6);
-            });
-
-            // Diamanten
-            ctx.font = '20px sans-serif';
-            gems.forEach(g => ctx.fillText('💎', g.x - 10, g.y + 7));
-
-            // Tauben-Begleiter
-            if (saveData.equippedDove !== 'none') {
-                ctx.font = '24px sans-serif';
-                ctx.fillText((DOVES[saveData.equippedDove] || DOVES.white).icon, hero.x - 32, hero.y + 10);
-            }
-
-            // Spieler-Skin
-            const skin = SKINS[saveData.equippedSkin] || SKINS.knight;
-            ctx.fillStyle = skin.color;
-            ctx.fillRect(hero.x, hero.y, hero.w, hero.h);
-            ctx.fillStyle = skin.visor;
-            ctx.fillRect(hero.x + 16, hero.y + 9, 18, 9);
-
-            // GOLDENE KRONE ÜBER DEM KOPF BEIM OWNER-SKIN
-            if (skin.crown) {
-                ctx.font = '24px sans-serif';
-                ctx.fillText('👑', hero.x + 6, hero.y - 5);
-            }
-
-            if (fx.shield) {
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(hero.x + hero.w / 2, hero.y + hero.h / 2, 32, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-
-            refreshHotbarUI();
-            requestAnimationFrame(loop);
-        }
-
-        window.addEventListener('keydown', e => {
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') jumpAction();
-            if (e.key === '1') useSkill('ice');
-            if (e.key === '2') useSkill('fire');
-            if (e.key === '3') useSkill('shield');
-            if (e.key === '4') useSkill('magnet');
-            if (e.key === '5') useSkill('doubleJump');
-            if (e.key === '6') useSkill('jetpack');
-        });
-        canvas.addEventListener('pointerdown', () => jumpAction());
-
-        renderLocker();
-    </script>
-</body>
-</html>
+        .sidebar { width: 240px; background: #120b29; border-right: 1px solid rgba(168,85,247,0.3); padding: 20px 12px; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
+        .logo { font-size: 19px; font-weight: 800; color: #c084fc; margin-bottom: 25px; padding-left: 10px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; color: #cbd5e1; font-weight: 600; margin-bottom: 5px; cursor: pointer; touch-action: manipulation; }
+        .nav-item:hover, .nav-item.active { background: rgba(168,85,247,0.25); color: white; }
+        .nav-item.active { border-left: 4px solid #a855f7; }
+        .creator-badge { margin-top: auto; padding: 10px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); border-radius: 12px; text-align: center; font-size: 12px; color: #cbd5e1; cursor: pointer; }
+        .creator-badge strong { color: #fbbf24; }
+        .main-content { margin-left: 240px; flex: 1; padding: 25px 35px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .currency-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .players-pill { background: rgba(34,197,94,0.2); border: 1px solid #22c55e; padding: 7px 14px; border-radius: 50px; font-weight: 700; color: #4ade80; font-size: 13px; cursor: pointer; }
+        .coin-pill { background: #1e1542; border: 1px solid #fbbf24; padding: 7px 15px; border-radius: 50px; font-weight: 700; color: #fbbf24; font-size: 14px; }
+        .owner-corner-btn { background: linear-gradient(45deg,#b91c1c,#f59e0b); color: white; border: 2px solid #fde047; padding: 7px 14px; border-radius: 50px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .owner-tag { background: linear-gradient(45deg,#b91c1c,#f59e0b); color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-left: 5px; }
+        .admin-tag { background: linear-gradient(45deg,#1d4ed8,#06b6d4); color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-left: 5px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .games-grid, .shop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(265px,1fr)); gap: 18px; }
+        .game-card, .shop-card { background: #1e1542; border-radius: 20px; border: 1px solid rgba(168,85,247,0.35); overflow: hidden; }
+        .shop-card { padding: 20px; text-align: left; position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+        .shop-card.featured { border: 2px solid #fbbf24; }
+        .shop-card.mythic { border: 2px solid #38bdf8; }
+        .shop-card.omega { border: 2px solid #f43f5e; box-shadow: 0 0 25px rgba(244,63,94,0.25); }
+        .shop-card.dove { border: 2px solid #4ade80; }
+        .perk-list { list-style: none; margin: 12px 0; font-size: 13px; color: #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
+        .perk-list li { background: rgba(18, 11, 41, 0.7); padding: 6px 10px; border-radius: 8px; border-left: 3px solid #a855f7; }
+        .game-thumb { height: 150px; background: linear-gradient(45deg,#3b0764,#6b21a8); display: flex; align-items: center; justify-content: center; font-size: 50px; position: relative; }
+        .game-badge { position: absolute; top: 12px; right: 12px; background: #fbbf24; color: black; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .game-info { padding: 18px; }
+        .avatar-frame { width: 95px; height: 95px; border-radius: 20px; background: #120b29; border: 3px solid #a855f7; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
+        .skin-pixel-preview { width: 50px; height: 56px; position: relative; border-radius: 6px; margin-top: 12px; }
+        .skin-pixel-crown { position: absolute; top: -16px; left: 8px; font-size: 22px; }
+        .skin-pixel-visor { width: 26px; height: 11px; position: absolute; top: 13px; right: 5px; border-radius: 2px; }
+        .skin-pixel-feet { position: absolute; bottom
