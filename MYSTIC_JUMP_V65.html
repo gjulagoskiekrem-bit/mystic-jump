@@ -2285,7 +2285,7 @@ async function passwordHash(password,salt){
   const derived=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},key,256);
   return Array.from(new Uint8Array(derived),v=>v.toString(16).padStart(2,'0')).join('');
 }
-function enterGuest(){const portal=localStorage.getItem('studioSession')&&localStorage.getItem('mg_current_session');currentAccount=portal?'portal:'+portal.toLowerCase():'gast';if(portal)preferences.playerName=portal;bestScore=0;selectedHero=0;try{loadProfile()}catch(e){bestScore=0;selectedHero=0;}showHome();}
+function enterGuest(){const portal=!location.search.includes('guest=1')&&localStorage.getItem('studioSession')&&localStorage.getItem('mg_current_session');currentAccount=portal?'portal:'+portal.toLowerCase():'gast';if(portal)preferences.playerName=portal;bestScore=0;selectedHero=0;try{loadProfile()}catch(e){bestScore=0;selectedHero=0;}showHome();}
 function showAuth(mode='welcome'){
   cancelAnimationFrame(animation);running=false;paused=false;currentAccount=null;activateMenuScene();message.style.display='flex';
   if(mode==='welcome'){
@@ -2314,7 +2314,7 @@ function showAuth(mode='welcome'){
 const onlineConnected=false;
 // Offline-Version: direkt das sichtbare Hauptmenü anzeigen; Login bleibt optional.
 enterGuest();devicePicker();
-if(currentAccount.startsWith('portal:')){
+if(currentAccount.startsWith('portal:')||location.search.includes('guest=1')){
  const back=document.createElement('a');back.href='./index.html';back.textContent='‹ Portal';back.className='portalBack';game.append(back);
  const style=document.createElement('style');style.textContent='.portalBack{display:none}.menu-mode .portalBack{display:block;position:absolute;z-index:12;top:7px;left:8px;background:#17294b;border:1px solid #efcd87;color:#fff4d8;text-decoration:none;padding:6px 12px;border-radius:6px;font:bold 13px monospace}.menu-mode #ownerTag{display:none}@media(max-width:720px){.menu-mode #playerCount{display:none}}';document.head.append(style)
 }
