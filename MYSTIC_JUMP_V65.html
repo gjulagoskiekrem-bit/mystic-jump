@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MYSTIC JUMP V65 – Token Events</title>
+<title>MYSTIC JUMP V66 – Pixel Fantasy</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -264,7 +264,31 @@ button:hover { filter: brightness(1.14); }
 button:active { transform: translateY(2px); }
 canvas { image-rendering: pixelated; }
 </style>
-</head>
+<style>
+#game #fullscreenToggle{min-width:0;width:auto;margin:0;padding:8px 13px;font-size:12px}
+#game #playerCount{right:146px;top:21px}
+#game #highscore{left:16px;right:auto;top:40px}
+#game #title{display:none}
+#game #score{margin:auto;top:40px;font:bold 14px monospace!important}
+#game #dimensionProgress{top:75px;font-family:monospace}
+#game.menu-mode #message:has(> #v64modes){justify-content:safe center!important;padding:38px 6px 36px!important;background:linear-gradient(90deg,transparent 28%,#10244535,transparent 72%)!important}
+#game.menu-mode #message:has(> #v64modes)>h1{font-size:clamp(34px,min(7vw,7.8vh),72px)!important}
+#game.menu-mode #message:has(> #v64modes)>button.pixel-choice{font-size:clamp(14px,2.4vh,20px)!important;padding:0!important;height:clamp(26px,4.38vh,39px)!important}
+#game.menu-mode #message:has(> #v64modes)>.menu-note{display:none!important}
+#game.menu-mode #sceneLabel{bottom:9px; font-size:12px;color:#ffefb9}
+#game.menu-mode:has(#message:not(:has(> #v64modes))) #sceneLabel{display:none}
+@media(max-width:720px){
+ #game #ownerTag{font-size:9px;left:8px;top:12px}
+ #game #playerCount{font-size:9px;left:8px;right:auto;top:25px}
+ #game #fullscreenToggle{top:7px;right:7px;font-size:10px}
+ #game #highscore{left:auto;right:7px;top:43px;font-size:10px;padding:4px}
+ #game #score{right:auto;font-size:11px!important;top:42px}
+ #game #dimensionProgress{width:96%;left:2%;top:70px;font-size:10px}
+ #game.menu-mode #message:has(> #v64modes)>h1{font-size:clamp(32px,10vw,50px)!important}
+ #game #mjAbilityHud{bottom:33px;max-width:65vw;font-size:10px;white-space:normal}
+}
+@media(max-height:650px){#game.menu-mode #sceneLabel{display:none}}
+</style></head>
 <body>
 <div id="game">
   <button id="fullscreenToggle" type="button" title="Vollbild ein- oder ausschalten">⛶ VOLLBILD</button>
@@ -317,7 +341,7 @@ function saveBest(){if(score>bestScore){bestScore=Math.floor(score);if(currentAc
 function updateHud(){const now=currentWorld(),next=worldThresholds[now+1];scoreEl.textContent="✦ "+worldNames[now]+"  •  "+Math.floor(score)+" Punkte";const label=document.getElementById('dimensionProgress');if(label){label.textContent=next?'NÄCHSTE DIMENSION IN '+Math.max(0,Math.ceil(next-score)).toLocaleString('de-DE')+' PUNKTEN':'✦ LETZTE DIMENSION ERREICHT ✦';label.style.display=running?'block':'none';}document.getElementById("highscore").textContent="🏆 Highscore: "+bestScore;}
 
 const worldNames = ['🌳 ERDE','☁️ WOLKENHIMMEL','⛈️ STURM','🌙 MOND','🌋 LAVAFELD','✨ GÖTTERHIMMEL'];
-const prefDefaults={showName:true,showHud:true,glow:true,particles:true,animations:true,musicVolume:55,sfxVolume:65,playerName:'Spieler',brightMode:false,brightKey:'g',abilityKey:'f'};
+const prefDefaults={dayCycle:false,showName:true,showHud:true,glow:true,particles:true,animations:true,musicVolume:55,sfxVolume:65,playerName:'Spieler',brightMode:false,brightKey:'g',abilityKey:'f'};
 let preferences={...prefDefaults};
 try{preferences={...preferences,...JSON.parse(localStorage.getItem('mj_v5_preferences')||'{}')}}catch(e){}
 function savePreferences(){try{localStorage.setItem('mj_v5_preferences',JSON.stringify(preferences))}catch(e){}}
@@ -332,6 +356,9 @@ function updateNameTag(){
 let menuActive = false, menuFrame = 0, menuAnimation = null;
 function menuBackground(time) {
   if (!menuActive) return;
+  if(running && !worldTransition){menuAnimation=requestAnimationFrame(menuBackground);return}
+  if(!menuBackground.epoch)menuBackground.epoch=time;
+  time=preferences.animations?time-menuBackground.epoch:0;
   const W = menuCanvas.width, H = menuCanvas.height;
   const cycle = 8500, index = running ? (worldTransition ? worldTransition.from : currentWorld()) : Math.floor(time / cycle) % 6;
   const phase = (time % cycle) / cycle;
@@ -353,7 +380,9 @@ function menuBackground(time) {
     const visual=which===2?1:which===3?2:which===4?3:which;
     const palettes=[['#4c9cc0','#c3eff5'],['#55a6e5','#d8f7ff'],['#02040e','#111b34'],['#150b17','#6d201d'],['#83d9f7','#e0faff'],['#211b42','#a07986']];
     let pal=which===2?['#142744','#546783']:palettes[visual];
-    for(let y=0;y<PH;y+=2){let t=y/PH;px.fillStyle=t<.5?pal[0]:pal[1];px.fillRect(0,y,PW,2)}
+    const sky=px.createLinearGradient(0,0,0,PH*.68);
+    sky.addColorStop(0,pal[0]);sky.addColorStop(.26,pal[0]);sky.addColorStop(1,pal[1]);
+    px.fillStyle=sky;px.fillRect(0,0,PW,PH);
     const rect=(x,y,w,h,c)=>{px.fillStyle=c;px.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))};
     const seed=(n)=>{let v=Math.sin(n*127.1+which*89.3)*43758.5453;return v-Math.floor(v)};
     const poly=(pts,c)=>{px.fillStyle=c;px.beginPath();px.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)px.lineTo(...pts[i]);px.closePath();px.fill()};
@@ -686,7 +715,7 @@ function startBackgroundMusic(){
  else mjCurrentTrack.pause();
 }
 function updateBackgroundMusic(){
- const night=(Math.floor(Date.now()/120000)%2)===1;
+ const night=mjIsNightV28();
  const next=night?mjNightBackground:mjBackground;
  if(next!==mjCurrentTrack){mjCurrentTrack.pause();mjCurrentTrack=next;startBackgroundMusic();}
  else startBackgroundMusic();
@@ -722,6 +751,7 @@ function showSettings(){
  ${checkbox('showName','Spielername über Figur')}
  <label><span>Mein Anzeigename</span><input id="playerNameInput" type="text" maxlength="20" autocomplete="off"></label>
  ${checkbox('showHud','Punkte & Highscore anzeigen')}
+ ${checkbox('dayCycle','Automatischer Tag-Nacht-Wechsel')}
  ${checkbox('glow','Sonnenlicht & Leuchten')}
  ${checkbox('particles','Funkelnde Partikel')}
  ${checkbox('animations','Hintergrundanimationen')}
@@ -1097,6 +1127,7 @@ function v65Draw(){ctx.save();for(const p of v65Particles){p.x+=p.vx;p.y+=p.vy;p
 
 function v64Modes(){message.innerHTML='<div class="menu-panel"><h2>SPIELMODI</h2><button id="v64classic">KLASSISCH</button><button id="v64time">ZEITANGRIFF · 60s</button><button id="v64hard">HARDCORE · kleine Plattformen</button><button id="v64world" '+(!v64Active()?'disabled':'')+'>MYSTIC-WELT</button><button id="v64back">ZURÜCK</button></div>';for(const m of ['classic','time','hard','world'])document.getElementById('v64'+m).onclick=()=>{v64Mode=m;start()};document.getElementById('v64back').onclick=showHome;}
 function showHome() {
+  menuBackground.epoch=0;
   defeatMusic=false;
   startBackgroundMusic();
   message.classList.remove('defeat-screen');
@@ -1123,7 +1154,7 @@ function showHome() {
   message.style.display = 'flex';
   const t=textSets[language]||textSets.de;
   message.innerHTML = `<h1>MYSTIC<br>JUMP</h1><p class="subtitle">PIXEL FANTASY · 6 WORLDS</p>`+
-    `<p class="subtitle">V65 · ${v64Info()}</p>`+menuButton('start',t[0],'play')+menuButton('v64modes','SPIELMODI','play')+menuButton('v64token','💎 MYSTIC TOKEN','chest')+menuButton('v65rare','SELTENE TOKENS','chest')+menuButton('v65events','EVENTS','chest')+
+    `<p class="subtitle">V66 · ${v64Info()}</p>`+menuButton('start',t[0],'play')+menuButton('v64modes','SPIELMODI','play')+menuButton('v64token','💎 MYSTIC TOKEN','chest')+menuButton('v65rare','SELTENE TOKENS','chest')+menuButton('v65events','EVENTS','chest')+
     menuButton('ai',t[1],'robot')+
     menuButton('characters',t[2],'hero')+
     menuButton('skins','🎨 SKINS','hero')+
@@ -1288,7 +1319,18 @@ function drawPlatform(p){
   pr(ww-13,8,6,4,'#4d352f');
   // Kleine Blumen und glänzende Kanten – rein dekorativ.
   if(ww>62){pr(ww-24,-9,3,4,'#ffe8a1');pr(ww-25,-7,5,2,'#ff9fbd');pr(ww-23,-4,1,3,'#38994b')}
-  pr(4,-3,Math.max(8,ww-8),1,'#d4ff99');
+  pr(4,-3,Math.max(8,ww-8),1,'#edffae');
+  pr(4,9,ww-8,2,'#43283c99');pr(12,26,ww-24,2,'#2d273b');
+  for(let j=7;j<ww-9;j+=10){
+    const d=Math.floor(3+3*Math.sin(p.phase*5+j));
+    pr(j,4,4,d,'#328943');pr(j+1,3,2,2,'#85db55');
+    pr(j,16+d,4,2,'#38243d88');
+    if(d>3){pr(j,-8,2,5,'#85da59');pr(j+2,-9,2,3,'#c7fa82')}
+  }
+  if(p.moving)for(let k=0;k<3;k++){
+    pr(7-k*2,13+k*2,3,3,'#ffe891');pr(ww-10+k*2,13+k*2,3,3,'#ffe891');
+    pr(7-k*2,21-k*2,3,3,'#ffe891');pr(ww-10+k*2,21-k*2,3,3,'#ffe891')
+  }
  }else{
   const cols={meteor:['#e2d9eb','#8c819f','#514d78'],rock:['#ffd08b','#ad6052','#543343'],ice:['#f6ffff','#7fd8f5','#387fb2'],gold:['#fff5a9','#d3a5ed','#7d68af']};
   const [light,mid,dark]=cols[p.type]||cols.meteor;
@@ -1475,13 +1517,25 @@ function sceneryCastle(x,y,scale=1){const c=sceneryCtx;c.save();c.translate(Math
  sceneryPixel(-35,-47,70,47,'#57688c');sceneryPixel(-32,-43,64,36,'#8898b3');
  for(let k=-35;k<35;k+=10){sceneryPixel(k,-53,7,12,'#b1b7c9');sceneryPixel(k+3,-27,5,2,'#556587')}
  ;[-29,23].forEach(xx=>{sceneryPixel(xx,-81,15,42,'#687ca1');sceneryPixel(xx+2,-78,10,34,'#a1b1c5');sceneryPixel(xx-5,-88,24,10,'#b8a4ba');sceneryPixel(xx+4,-73,4,8,'#ffdb82')});
+ for(const x of [-34,18]){
+  for(let j=0;j<8;j++){
+    sceneryPixel(x+j,-89-3*j,25-j*3,3,'#575889');
+    sceneryPixel(x+12,-89-3*j,13-j*1.5,3,'#907fad')
+  }
+  sceneryPixel(x+11,-130,2,21,'#485174');
+  sceneryPixel(x+13,-129,15,8,'#da5774');sceneryPixel(x+28,-127,6,6,'#ff9b72')
+ }
  sceneryPixel(-8,-67,17,22,'#687a9b');sceneryPixel(-13,-70,27,6,'#d8b8c7');sceneryPixel(-5,-22,11,22,'#374a67');sceneryPixel(-2,-20,4,10,'#d9b36b');c.restore()}
 function sceneryIsland(x,y,scale=1,castle=false,water=false){const c=sceneryCtx;c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
  sceneryPixel(-64,-10,128,16,'#315d4c');sceneryPixel(-61,-14,123,7,'#9fd66e');sceneryPixel(-57,-18,115,5,'#d6ef8b');
  for(let row=0;row<7;row++){const ww=112-row*14;sceneryPixel(-ww/2,6+row*8,ww,8,row%2?'#5b5862':'#66576a');for(let k=0;k<3;k++)sceneryPixel(-ww/2+8+k*23+(row*7)%9,8+row*8,6,3,'#a18a83')}
  for(let i=0;i<9;i++){const xx=-53+i*13;sceneryPixel(xx,-17-(i%3)*3,3,6,i%2?'#6fba60':'#d6ef9c')}
  if(castle)sceneryCastle(-3,-20,.65);else {sceneryTree(-34,-12,.55,0);sceneryTree(32,-12,.55,1)}
- if(water){for(let k=0;k<6;k++){const yy=7+((gameTick*1.7+k*24)%150);sceneryPixel(32+(k%3)*3,yy,9,20,k%2?'#8ae6ee':'#c3fcfa')}}
+ for(let j=0;j<5;j++){
+ const u=-55+j*25;
+ sceneryPixel(u,1,2,8+j%3*5,'#316654');sceneryPixel(u-2,6+j%3*5,4,4,'#52935c')
+ }
+ if(water){sceneryPixel(32,-10,11,166,'#53d4ed88');sceneryPixel(32,-10,3,166,'#cafffc99');for(let k=0;k<6;k++){const yy=7+((gameTick*1.7+k*24)%150);sceneryPixel(32+(k%3)*3,yy,9,20,k%2?'#8ae6ee':'#c3fcfa')}}
  c.restore()}
 function sceneryCloud(x,y,scale=1,opacity=1){const c=sceneryCtx;c.save();c.globalAlpha=opacity;c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
  sceneryPixel(-47,0,96,21,'#b5dff1');sceneryPixel(-38,-13,73,31,'#edf8ff');sceneryPixel(-21,-25,40,36,'#fff');sceneryPixel(-33,-7,78,9,'#fff');sceneryPixel(-41,14,82,5,'#92b9df');c.restore()}
@@ -1495,20 +1549,33 @@ function drawScenery(){
  const sky=c.createLinearGradient(0,0,0,sh);sky.addColorStop(0,pal[0]);sky.addColorStop(.55,pal[1]);sky.addColorStop(1,pal[2]);c.fillStyle=sky;c.fillRect(0,0,sw,sh);
  // Sonne mit mehreren leuchtenden Schichten und rotierenden Pixelstrahlen.
  const sx=sw*.77,sy=sh*.19;
- if(!nightSky&&world!==2&&world!==3&&world!==4){const glow=c.createRadialGradient(sx,sy,4,sx,sy,77);glow.addColorStop(0,'#fffce5');glow.addColorStop(.22,'#fff4bfaa');glow.addColorStop(.65,'#ffdb8566');glow.addColorStop(1,'#ffdb8500');c.fillStyle=glow;c.fillRect(sx-78,sy-78,156,156);
+ if(!nightSky&&world!==2&&world!==3&&world!==4){if(preferences.glow){const glow=c.createRadialGradient(sx,sy,4,sx,sy,77);glow.addColorStop(0,'#fffce5');glow.addColorStop(.22,'#fff4bfaa');glow.addColorStop(.65,'#ffdb8566');glow.addColorStop(1,'#ffdb8500');c.fillStyle=glow;c.fillRect(sx-78,sy-78,156,156);
  c.save();c.translate(Math.round(sx),Math.round(sy));for(let i=0;i<12;i++){const ang=i*Math.PI/6+t*.08,rr=23+Math.sin(t*2+i)*2;c.save();c.rotate(ang);sceneryPixel(-2,rr,4,8,i%2?'#fff0aa':'#fff9cf');c.restore()}c.restore();
- c.fillStyle='#ffe9a0';c.beginPath();c.arc(sx,sy,21,0,7);c.fill();c.fillStyle='#fffbe0';c.beginPath();c.arc(sx-3,sy-3,16,0,7);c.fill()}
+ }c.fillStyle='#ffe9a0';c.beginPath();c.arc(sx,sy,21,0,7);c.fill();c.fillStyle='#fffbe0';c.beginPath();c.arc(sx-3,sy-3,16,0,7);c.fill()}
  else if(!nightSky){c.fillStyle=world===3?'#e4eeff':world===2?'#c9d9fa':'#ffb169';c.beginPath();c.arc(sx,sy,world===3?19:25,0,7);c.fill()}
  // Fernberge und Wolken haben getrennte Parallax-Geschwindigkeiten.
  for(let layer=0;layer<3;layer++){const step=90-layer*9,drift=(score*.008*(layer+1))%step,base=sh*(.55+layer*.12);c.fillStyle=[pal[3],world===4?'#513044':'#6086a2',world===4?'#5b3546':'#426f85'][layer];c.globalAlpha=.55+layer*.13;
- for(let i=-2;i<sw/step+3;i++){const x=i*step-drift,peak=base-32-((i*17+layer*13+300)%5)*8;c.beginPath();c.moveTo(x-25,sh);c.lineTo(x,base);c.lineTo(x+step*.5,peak);c.lineTo(x+step+20,base+15);c.lineTo(x+step+35,sh);c.fill()}}c.globalAlpha=1;
+ for(let i=-2;i<sw/step+3;i++){const x=i*step-drift,peak=base-32-((i*17+layer*13+300)%5)*8;c.beginPath();c.moveTo(x-25,sh);c.lineTo(x,base);c.lineTo(x+step*.5,peak);c.lineTo(x+step+20,base+15);c.lineTo(x+step+35,sh);c.fill();
+ const mx=x+step*.5;
+ c.fillStyle='#19295936';c.beginPath();c.moveTo(mx,peak);c.lineTo(mx+9,peak+30);c.lineTo(mx+4,peak+28);c.lineTo(mx+19,base+35);c.lineTo(x+step+20,base+15);c.fill();
+ if(!layer&&world<2){
+ c.fillStyle='#eefbffda';c.beginPath();c.moveTo(mx,peak);
+ c.lineTo(mx+65*14/(base+15-peak),peak+14);c.lineTo(mx+4,peak+9);c.lineTo(mx+1,peak+13);c.lineTo(mx-3,peak+8);c.lineTo(mx-45*16/(base-peak),peak+16);c.fill()}
+ c.fillStyle=[pal[3],world===4?'#513044':'#6086a2',world===4?'#5b3546':'#426f85'][layer]}}c.globalAlpha=1;
  if(world!==4){for(let i=0;i<7;i++){let cx=((i*107+t*(i%2?5:-7)-score*.008)%(sw+120)+(sw+120))%(sw+120)-55;sceneryCloud(cx,25+i*24+Math.sin(t+i)*3,.5+(i%3)*.14,.38+(i%3)*.13)}}
- for(let i=0;i<5;i++){const ix=((i*147+70-score*(.012+i*.002))%(sw+180)+(sw+180))%(sw+180)-80;const iy=sh*.62+(i%3)*52-50+Math.sin(t*.6+i)*3;
- if(world===0||world===1||world===5)sceneryIsland(ix,iy,.56+(i%2)*.18,i%3===0,i===2);
+ for(let i=0;i<(sw<270?2:5);i++){const ix=((i*147+70-score*(.012+i*.002))%(sw+180)+(sw+180))%(sw+180)-80;const iy=sh*.62+(i%3)*52-50+Math.sin(t*.6+i)*3;
+ if(world===0||world===1||world===5)sceneryIsland(ix,iy,(sw<270?.64:1)*(.56+(i%2)*.18),i%3===0,i===2);
  else if(world===99){sceneryIsland(ix,iy,.65,false,i===2);c.fillStyle='#c8f7ff';c.fillRect(ix-37,iy-12,76,6)}
  else{c.fillStyle=world===4?'#64374b':'#454467';c.fillRect(ix-30,iy,63,10);c.fillStyle=world===4?'#ffb25a':'#a8a3dd';c.fillRect(ix-25,iy-5,53,6)}}
+ if(world===0){
+ for(let x=0;x<sw;x+=3){
+ const y=sh-13+4*Math.sin(x*.042)+3*Math.sin(x*.14);
+ sceneryPixel(x,y,3,32,'#235b55');sceneryPixel(x,y,3,3,'#428557');
+ if(x%15===0)sceneryPixel(x,y-3,2,4,'#76ba66')
+ }
+ }
  // Detaillierter Vordergrund mit Baumkronen, Blumen, Steintexturen und schwingendem Gras.
- if(world===0||world===1||world===5){for(let i=0;i<8;i++){const xx=((i*91-score*.022)%(sw+110)+(sw+110))%(sw+110)-40;const yy=sh*.92+(i%3)*18;sceneryTree(xx,yy,.66+(i%2)*.24,i);for(let k=0;k<5;k++){const gx=xx-27+k*13;sceneryPixel(gx+Math.sin(t*2+k+i)*2,yy+3,2,6,k%2?'#a6e476':'#4fae65');sceneryPixel(gx+4,yy+1,3,3,k%2?'#ffe1a6':'#f8a8c7')}}}
+ if(world===0||world===1||world===5){for(let i=0;i<8;i++){const xx=((i*91-score*.022)%(sw+110)+(sw+110))%(sw+110)-40;const yy=world===0?sh-13+4*Math.sin(xx*.042)+3*Math.sin(xx*.14):sh*.92+(i%3)*18;sceneryTree(xx,yy,.66+(i%2)*.24,i);for(let k=0;k<5;k++){const gx=xx-27+k*13;sceneryPixel(gx+Math.sin(t*2+k+i)*2,yy+3,2,6,k%2?'#a6e476':'#4fae65');sceneryPixel(gx+4,yy+1,3,3,k%2?'#ffe1a6':'#f8a8c7')}}}
  // V26: Lebendige Welten – Schneeflocken, Sturmfunken, Asche und Himmelsstaub.
  if(preferences.particles){
   for(let i=0;i<28;i++){
@@ -1537,7 +1604,7 @@ function drawRidingRocket(){
 
 // V28: Tag/Nacht ist unabhaengig von der Dimension. Sturm bleibt auch nachts regnerisch.
 let mjLastNightV28=null, mjLightningV28=0, mjThunderAtV28=0;
-function mjIsNightV28(){return (Math.floor(Date.now()/120000)%2)===1;}
+function mjIsNightV28(){return preferences.dayCycle && (Math.floor(Date.now()/120000)%2)===1;}
 function drawAtmosphereV28(){
  const night=mjIsNightV28(), dimension=currentWorld(), t=performance.now();
  if(mjLastNightV28!==null && night!==mjLastNightV28){
@@ -1547,7 +1614,7 @@ function drawAtmosphereV28(){
  mjLastNightV28=night;
  ctx.save();
  if(night){
-   ctx.fillStyle='rgba(1,4,18,.72)';ctx.fillRect(0,0,w,h);
+   ctx.fillStyle='rgba(1,4,18,.48)';ctx.fillRect(0,0,w,h);
    // Mondschein und kleine glitzernde Pixelsterne.
    const moonX=w*.82,moonY=h*.16;
    const halo=ctx.createRadialGradient(moonX,moonY,5,moonX,moonY,Math.max(85,w*.17));
@@ -1657,12 +1724,13 @@ function draw(){
   if(!w||!h)return;
   ctx.clearRect(0,0,w,h);
   drawScenery();
+  drawAtmosphereV28();
   platforms.forEach(p=>{if(!p.used){drawPlatform(p);drawBonus(p);if(p.cometBreakAt){ctx.save();ctx.strokeStyle='#ffb55a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x+8,p.y);ctx.lineTo(p.x+p.width*.48,p.y+14);ctx.lineTo(p.x+p.width-7,p.y+2);ctx.stroke();ctx.restore();}}});
   platforms.forEach(drawPlatformSparkles);
   drawComets();
   if(rocketFlight>0){drawRidingRocket()}else{drawHuman()}
   drawOnlinePlayers();
-  drawAtmosphereV28();
+
   if(v64Mode==='world'&&v64Active()){ctx.fillStyle='rgba(112,35,190,.22)';ctx.fillRect(0,0,w,h);ctx.fillStyle='#e9bfff';for(let i=0;i<35;i++){let x=(i*137)%w,y=(i*83+gameTick*.4)%h;ctx.fillRect(x,y,3,3);}}
   if(v64Active()&&player){ctx.fillStyle='#a855f7';ctx.fillRect(player.x+6,player.y+17,17,12);ctx.fillStyle='#f4d5ff';ctx.fillRect(player.x+12,player.y+20,5,5);}
   ctx.save();ctx.font='12px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(v64Info(),10,h-12);if(v64Mode==='time')ctx.fillText('ZEIT '+Math.max(0,Math.ceil((60000-performance.now()+v64Start)/1000))+'s',10,h-30);ctx.restore();
