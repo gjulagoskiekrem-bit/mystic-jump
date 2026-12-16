@@ -91,7 +91,7 @@
             th, td { padding: 8px 6px; font-size: 12px; }
         }
     </style>
-</head>
+<style>#authOverlay{overflow:auto;background:#0b061c}#authOverlay .auth-box{margin:auto}body:has(#authOverlay:not(.hidden)) :is(.sidebar,.main-content){display:none}</style></head>
 <body>
     <div id="giftToastBanner" class="gift-toast"></div>
 
@@ -99,13 +99,14 @@
         <div class="auth-box">
             <div style="font-size:38px;margin-bottom:6px;">🔮</div>
             <h2>Mystic Studio</h2>
-            <p style="color:#cbd5e1;font-size:13px;margin:4px 0 14px;">Altes lokales Konto? Registriere deinen Namen einmal mit einem neuen Passwort (mind. 8 Zeichen).</p>
-            <input type="text" id="authName" placeholder="Spielername" autocomplete="off">
-            <input type="password" id="authPass" placeholder="Passwort" autocomplete="off">
+            <p style="color:#cbd5e1;font-size:13px;margin:4px 0 14px;"><span id="loginHint">Erstelle ein Konto oder melde dich an.</span></p>
+            <input type="text" id="authName" placeholder="Spielername" maxlength="32" autocomplete="off">
+            <input type="password" id="authPass" placeholder="Passwort · mindestens 8 Zeichen" autocomplete="off">
             <p id="authError" style="color:#f87171;font-size:13px;margin-bottom:10px;font-weight:700;display:none;"></p>
             <div class="auth-btn-group">
-                <button type="button" class="btn btn-gold" onclick="doLogin()">🔑 Anmelden</button>
-                <button type="button" class="btn btn-green" onclick="doRegister()">✨ Neu hier: Konto erstellen</button><button type="button" class="btn btn-primary" onclick="openGuestPortal()">Als Gast zur Website</button>
+                <button type="button" class="btn btn-green" onclick="doRegister()">Konto erstellen</button>
+                <button type="button" class="btn btn-primary" onclick="doLogin()">Anmelden</button>
+                <button type="button" class="btn btn-dark" id="ownerLogin" style="display:none;color:#ffd47c" onclick="el('ownerKey').click()">👑 Owner-Anmeldung</button>
             </div>
         </div>
     </div>
@@ -201,7 +202,13 @@
                 </div>
             </div>
 
-            <div id="websiteOwnerPanelBox" style="display:none;max-width:650px;">
+            <div id="localAccess" style="display:none;max-width:560px;background:#1e1542;padding:20px;border:1px solid #eec45a;border-radius:16px;margin:12px 0">
+<h3 style="color:#ffdc80;margin-bottom:8px">👑 Lokaler Owner-Zugang</h3>
+<p style="color:#d8d1ff;margin:8px 0 16px;font-size:14px">Nur für OGedinYT. Wähle deine private Schlüsseldatei. Sie wird direkt in diesem Tab geprüft.</p>
+<input type="file" id="ownerKey" accept=".txt,text/plain" hidden style="display:none">
+<button type="button" class="btn btn-gold" id="chooseKey">Als Owner anmelden</button>
+<p id="keyMessage" role="status" style="color:#ffc4b5;margin-top:8px"></p></div>
+<button id="giftKeyExit" type="button" onclick="logoutAccount()" class="btn btn-dark" style="display:none;margin:12px 0">Owner abmelden</button><div id="websiteOwnerPanelBox" style="display:none;max-width:650px;">
                 <h2 style="color:#fbbf24;margin-bottom:14px;">👑 Exklusives Owner-Panel (Nur für OGedinYT)</h2>
 
                 <div style="background:#1e1542;padding:25px;border-radius:22px;border:2px solid #22c55e;margin-bottom:20px;">
@@ -345,20 +352,90 @@
     <script>
 window.STUDIO_API = '';
 const staticPortal=!window.STUDIO_API && (location.hostname.endsWith('.github.io') || location.protocol==='file:');
-function openGuestPortal(){
+const localOwnerFlag='mj_owner_tab_'+location.pathname.replace(/index[.]html$/,'')+'20989b64153da40f9194f1f72bc89afd20031ba74f36f1c4254dbfb95677bce0'.slice(0,12);
+function localOwner(){
  reloadDB();
- let guest=usersDB.find(u=>u.id==='local-guest');
- if(!guest){
- guest={id:'local-guest',name:'Gast 🎮',avatar:'🚀',avatarMode:'emoji',highScore:0,coins:200,passLevel:0,adminRank:0,playSeconds:0};
- usersDB.push(guest);saveDB()
+ let u=usersDB.find(x=>x.name.toLowerCase()==='ogedinyt');
+ if(!u){
+  let old;
+  try{old=JSON.parse(localStorage.getItem('mg_users_db')||'[]').find(x=>x.name.toLowerCase()==='ogedinyt')}catch{}
+  u={name:'OGedinYT',id:'#MG-0001',avatar:'👑',avatarMode:'emoji',coins:old?.coins??999999,highScore:old?.highScore||0,passLevel:6,adminRank:3,bio:old?.bio||'Mystic Studio',playSeconds:0};
+  usersDB.push(u)
  }
- session={guest:true,owner:false,count:usersDB.length};
- loginSuccess(guest);
- el('userTag').title='Gastprofil auf diesem Gerät';
- el('logoutButton').style.display=staticPortal?'none':'block';
- el('pageTitle').nextElementSibling.textContent='Gastprofil · Auf diesem Gerät gespeichert';
+ u.name='OGedinYT';saveDB();
+ session={local:true,owner:true,name:u.name,count:usersDB.length};
+ sessionStorage.setItem(localOwnerFlag,'yes');
+ loginSuccess(u);
+ el('logoutButton').style.display='block';
+ el('logoutButton').textContent='Owner abmelden';
+ el('pageTitle').nextElementSibling.textContent='Lokaler Owner · OGedinYT';
+ el('userTag').title='Lokales Owner-Profil';
+ el('giftTargetName').value='OGedinYT';el('giftTargetName').readOnly=true;
+ el('playerSearch').style.display='none';
+ el('giftPlayerSelect').style.display='none';
+ el('playerSearch').nextElementSibling.style.display='none';
+ el('websiteOwnerPanelBox').querySelector('h2').textContent='👑 Lokales Owner-Panel · OGedinYT';
+ el('websiteOwnerPanelBox').querySelector('p').textContent='Hier kannst du dir selbst Tokens und Gegenstände geben.';
+ el('syncNote').textContent='Für weitere Spieler ist ein Kontoserver erforderlich.';
+ el('giftKeyExit').style.display='block';
+ openOwnerPage()
 }
-
+el('chooseKey').onclick=()=>el('ownerKey').click();
+el('ownerKey').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value='';
+ try{
+  if(file.size>512)throw Error();
+  const data=new TextEncoder().encode((await file.text()).trim());
+  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+  if(Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('')!=='20989b64153da40f9194f1f72bc89afd20031ba74f36f1c4254dbfb95677bce0')throw Error()
+ }catch{showAuthError('Ungültiger Owner-Schlüssel.');el('keyMessage').textContent='Schlüssel ungültig. Bitte die passende Mystic-Owner-Key.txt auswählen.';return}
+ localOwner()
+};
+async function passwordHash(password,salt){
+  if(!crypto?.subtle)throw Error('Dein Browser unterstützt hier keine sichere Passwortprüfung. Öffne die Datei über localhost.');
+  const bytes=new TextEncoder().encode(password);
+  const key=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveBits']);
+  const derived=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:600000,hash:'SHA-256'},key,256);
+  return Array.from(new Uint8Array(derived),v=>v.toString(16).padStart(2,'0')).join('');
+}
+const tabKey='studioLogin:'+location.pathname.replace(/index[.]html$/,'');
+function localSignIn(u){
+ session={local:true,name:u.name,owner:false,count:usersDB.filter(x=>x.id!=='local-guest').length};
+ el('authPass').value='';loginSuccess(u)
+}
+async function localAuth(route){
+ const name=el('authName').value.trim().normalize('NFC'),lower=name.toLowerCase(),password=el('authPass').value;
+ if(!/^[\p{L}\p{N}_. -]{1,32}$/u.test(name)||!password)throw Error('Bitte gib einen gültigen Spielernamen und ein Passwort ein.');
+ if(['ogedinyt','owner','admin','gast','guest',...BLOCKED_FAKE_NAMES].includes(lower.replace(/[ ._-]/g,'')))throw Error('Dieser Name ist reserviert. Für OGedinYT bitte die Owner-Anmeldung nutzen.');
+ if(password.length<8||password.length>128)throw Error('Dein Passwort muss 8 bis 128 Zeichen lang sein.');
+ const id='studioLoginHash:'+lower;
+ const old=JSON.parse(localStorage.getItem(id)||'null');
+ if(route==='register'){
+  reloadDB();
+  if(old||usersDB.some(x=>x.name.toLowerCase()===lower))throw Error('Dieser Name ist schon vergeben. Bitte anmelden oder einen anderen Namen wählen.');
+  const salt=crypto.randomUUID(), verifier=await passwordHash(password,salt);
+  reloadDB();
+  if(localStorage.getItem(id))throw Error('Dieser Name ist schon vergeben.');
+  const u={name,id:'#MG-'+crypto.randomUUID().slice(0,8),avatar:'🚀',avatarMode:'emoji',photoData:'',bio:'Mystic Jump',coins:200,passLevel:0,adminRank:0,playSeconds:0,highScore:0};
+  usersDB.push(u);localStorage.setItem('studio_profiles_v68',JSON.stringify(usersDB));
+  localStorage.setItem(id,JSON.stringify({salt,verifier,uid:u.id}));localSignIn(u)
+ }else{
+  if(!old||await passwordHash(password,old.salt)!==old.verifier)throw Error('Name oder Passwort stimmt nicht. Lokale Konten gelten nur in diesem Browser.');
+  reloadDB();const u=usersDB.find(x=>x.id===old.uid&&x.name.toLowerCase()===lower);
+  if(!u)throw Error('Lokales Profil nicht gefunden.');
+  localSignIn(u)
+ }
+}
+function restoreLocal(){
+ if(sessionStorage.getItem(localOwnerFlag)){localOwner();return}
+ const name=sessionStorage.getItem(tabKey);
+ if(!name)return;
+ const uid=JSON.parse(localStorage.getItem('studioLoginHash:'+name.toLowerCase())||'null')?.uid;
+ const u=usersDB.find(x=>x.name===name&&x.id===uid);
+ if(uid&&u&&name.toLowerCase()!=='ogedinyt')localSignIn(u);
+ else sessionStorage.removeItem(tabKey)
+}
         const EXCLUSIVE_OWNER_NAME = "ogedinyt";
         const BLOCKED_FAKE_NAMES = ["og edin yt", "og18yt", "og 18 jt", "ogdt", "owner", "admin"];
 
@@ -481,7 +558,7 @@ function openGuestPortal(){
         }
         function saveDB() { try { localStorage.setItem('studio_profiles_v68', JSON.stringify(usersDB)); } catch(e) {} }
 
-const el=id=>document.getElementById(id);
+function el(id){return document.getElementById(id)}
 let session=null,players=[],reading=false;
 async function api(route,body={}){
  const token=localStorage.getItem('studioSession')||'';
@@ -501,17 +578,22 @@ function connectUser(info){
  u.name=info.name;delete u.pass;saveDB();el('authPass').value='';loginSuccess(u);refreshPlayers();receive()
 }
 async function authenticate(route){
- try{connectUser(await api(route,{name:el('authName').value.trim(),password:el('authPass').value}))}catch(e){showAuthError(e.message)}
+ const buttons=el('authOverlay').querySelectorAll('button');
+ if(buttons[0].disabled)return;
+ buttons.forEach(b=>b.disabled=true);
+ try{if(staticPortal){await localAuth(route);return}connectUser(await api(route,{name:el('authName').value.trim(),password:el('authPass').value}))}catch(e){showAuthError(e.message)}finally{buttons.forEach(b=>b.disabled=false)}
 }
 function doLogin(){authenticate('login')}
 function doRegister(){authenticate('register')}
 async function logoutAccount(){
- if(session?.guest){location.reload();return}try{await api('logout')}catch{}
+ sessionStorage.removeItem(tabKey);
+ if(session?.local){sessionStorage.removeItem(localOwnerFlag);localStorage.removeItem('mg_current_session');localStorage.removeItem('mg_active_player_info');location.reload();return}
+ try{await api('logout')}catch{}
  for(const k of ['studioSession','mg_current_session','mg_active_player_info'])localStorage.removeItem(k);
  location.reload()
 }
 function renderPlayers(){
- if(!session?.owner)return;
+ if(!session?.owner||session.local)return;
  const s=el('giftPlayerSelect'),selected=s.value,q=el('playerSearch').value.toLowerCase().trim();
  const list=players.filter(n=>n.toLowerCase().includes(q));
  s.replaceChildren(new Option('Spieler wählen ('+list.length+(q?' von '+players.length:'')+')',''),...list.map(n=>new Option(n,n)));
@@ -519,15 +601,22 @@ function renderPlayers(){
  el('realPlayerCount').textContent=players.length
 }
 async function refreshPlayers(){
- if(!session?.owner)return;
+ if(!session?.owner||session.local)return;
  try{players=await api('players');session.count=players.length;renderPlayers();el('syncNote').textContent='Alle registrierten Konten · '+new Date().toLocaleTimeString('de-DE')}
  catch(e){el('syncNote').textContent=e.message}
 }
 async function processGiftDispatch(name,type,label){
- const fb=el('giftFeedback');fb.textContent='Wird verschickt …';
+ const fb=el('giftFeedback');
+ if(session?.local){
+  if(!isUserOwner(currentUser)||name!=='OGedinYT')return;
+  if(type.startsWith('token_'))grantToken(type.slice(6),crypto.getRandomValues(new Uint32Array(4)).join('-'));
+  else{applyGiftDirectly(currentUser,type,true);saveDB()}
+  updateUI();fb.textContent='✓ '+label+' für OGedinYT freigeschaltet.';return
+ }
+ fb.textContent='Wird verschickt …';
  try{await api('gift',{name,type});fb.textContent='✓ '+label+' an '+name+' gesendet';await receive()}catch(e){fb.textContent=e.message}
 }
-function gameKey(){return session?.guest?'gast':'portal:'+currentUser.name.toLowerCase()}
+function gameKey(){return 'portal:'+currentUser.name.toLowerCase()}
 function grantToken(type,id){
  const key='mj_profile_'+gameKey()+'_v64',d=JSON.parse(localStorage.getItem(key)||'{}');
  d.deliveries??=[];if(d.deliveries.includes(id))return;
@@ -536,7 +625,7 @@ function grantToken(type,id){
  d.deliveries.push(id);localStorage.setItem(key,JSON.stringify(d))
 }
 async function receive(){
- if(!currentUser||session?.guest||reading)return;reading=true;
+ if(!currentUser||session?.local||reading)return;reading=true;
  try{
  for(const {id,type} of await api('inbox')){
  if(!localStorage.getItem('received_'+id)){
@@ -549,6 +638,7 @@ async function receive(){
  }
  }catch(e){el('syncNote').textContent=e.message}finally{reading=false}
 }
+window.addEventListener('pageshow',e=>{if(e.persisted&&sessionStorage.getItem(tabKey)!==(currentUser?.name||null))location.reload()});
 window.addEventListener('storage',e=>{if(e.key==='studioSession')location.reload()});
         function showGiftToast(text) {
             const toast = document.getElementById('giftToastBanner');
@@ -658,7 +748,7 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession')location.reload
         }
 
         function syncActivePlayerToStorage() {
-            if(session?.guest)return;
+            
             if (!currentUser) return;
             const ownerFlag = isUserOwner(currentUser);
             const gs = getLocalGameSave();
@@ -683,7 +773,7 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession')location.reload
         }
 
         function loginSuccess(u) {
-            currentUser = u;
+            currentUser = u;sessionStorage.setItem(tabKey,u.name);
             checkAllIncomingGifts();
             syncRealMysticJumpHighscore();
             syncActivePlayerToStorage();
@@ -702,7 +792,11 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession')location.reload
             if(location.search.includes('qr_login'))history.replaceState(null,'',location.pathname);
             el('authOverlay').classList.remove('hidden');
             el('authPass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
-            if(staticPortal){openGuestPortal()}else if(localStorage.getItem('studioSession')){
+            if(staticPortal){
+             el('ownerLogin').style.display='block';
+             el('loginHint').textContent='Erstelle dein Konto mit Name und Passwort. Dein Profil wird in diesem Browser gespeichert.';
+             restoreLocal();
+            }else if(localStorage.getItem('studioSession')){
              try{connectUser(await api('me'))}catch(e){showAuthError(e.message)}
             }
             setInterval(()=>{if(!document.hidden){refreshPlayers();receive()}},8000);
@@ -759,6 +853,8 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession')location.reload
             document.getElementById('ownerActiveSkinLabel').innerText = "Charakter: " + getEquippedGameSkin().name;
 
             const ownerFlag = isUserOwner(currentUser);
+            el('localAccess').style.display='none';
+            el('sidebarOwnerLabel').textContent=ownerFlag?'Owner Profil & Panel':'Owner Profil';
             document.getElementById('ownerEditControls').style.display = ownerFlag ? 'block' : 'none';
             document.getElementById('websiteOwnerPanelBox').style.display = ownerFlag ? 'block' : 'none';
             if (ownerFlag) document.getElementById('ownerBioInput').value = o.bio || "";
@@ -1000,7 +1096,7 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession')location.reload
                 `;
             }).join('');
 
-            document.getElementById('leaderTable').innerHTML = [...usersDB]
+            document.getElementById('leaderTable').innerHTML = usersDB.filter(x=>x.id!=='local-guest')
                 .sort((a, b) => (b.highScore || 0) - (a.highScore || 0))
                 .map((u, i) => `
                     <tr>
@@ -1024,7 +1120,7 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession')location.reload
         async function playMysticJump() {
             await checkAllIncomingGifts();
             syncActivePlayerToStorage();
-            window.location.href = 'MYSTIC_JUMP_V71.html'+(session.guest?'?guest=1':'');
+            window.location.href = 'MYSTIC_JUMP_V71.html';
         }
         function selectAv(av, el) {
             if (currentUser) { currentUser.avatarMode = 'emoji'; currentUser.avatar = av; }

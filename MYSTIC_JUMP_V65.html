@@ -2277,44 +2277,13 @@ function devicePicker(){
 }
 window.addEventListener('blur',clearMovementKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMovementKeys();});
-// Lokaler Test-Prototyp: Passwort-Verifier statt Klartext, keine Server-Synchronisierung.
-async function passwordHash(password,salt){
-  if(!crypto?.subtle)throw Error('Dein Browser unterstützt hier keine sichere Passwortprüfung. Öffne die Datei über localhost.');
-  const bytes=new TextEncoder().encode(password);
-  const key=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveBits']);
-  const derived=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},key,256);
-  return Array.from(new Uint8Array(derived),v=>v.toString(16).padStart(2,'0')).join('');
-}
-function enterGuest(){const portal=!location.search.includes('guest=1')&&localStorage.getItem('studioSession')&&localStorage.getItem('mg_current_session');currentAccount=portal?'portal:'+portal.toLowerCase():'gast';if(portal)preferences.playerName=portal;bestScore=0;selectedHero=0;try{loadProfile()}catch(e){bestScore=0;selectedHero=0;}showHome();}
-function showAuth(mode='welcome'){
-  cancelAnimationFrame(animation);running=false;paused=false;currentAccount=null;activateMenuScene();message.style.display='flex';
-  if(mode==='welcome'){
-    message.innerHTML=`<h1>🌌 MYSTIC JUMP</h1><p class="small">Willkommen! Erstelle ein Profil oder melde dich an.</p><button id="register">REGISTRIEREN</button><button id="login">ANMELDEN</button><button id="guest">🎮 ALS GAST SPIELEN</button><p class="small" style="font-size:12px">Lokale Testversion: Konten bleiben nur in diesem Browser gespeichert. Keine App- oder Geräte-Synchronisierung.</p>`;
-    document.getElementById('register').onclick=()=>showAuth('register');document.getElementById('login').onclick=()=>showAuth('login');document.getElementById('guest').onclick=enterGuest;return;
-  }
-  const reg=mode==='register';
-  message.innerHTML=`<h1>${reg?'REGISTRIEREN':'ANMELDEN'}</h1><form id="authForm" style="display:flex;flex-direction:column;gap:10px;width:min(100%,290px)"><input id="authName" maxlength="24" autocomplete="username" placeholder="Benutzername" required style="padding:12px;border-radius:8px"><input id="authPass" type="password" minlength="8" autocomplete="${reg?'new-password':'current-password'}" placeholder="Passwort (mind. 8 Zeichen)" required style="padding:12px;border-radius:8px"><button type="submit">${reg?'PROFIL ERSTELLEN':'ANMELDEN'}</button></form><p id="authError" class="small" role="alert"></p><button id="authBack">ZURÜCK</button><p class="small" style="font-size:12px">Demo: Profil nur auf diesem Gerät. Nutze kein wichtiges echtes Passwort.</p>`;
-  document.getElementById('authBack').onclick=()=>showAuth();
-  document.getElementById('authForm').onsubmit=async e=>{
-    e.preventDefault();const username=document.getElementById('authName').value.trim().toLowerCase();const password=document.getElementById('authPass').value;const error=document.getElementById('authError');
-    if(!/^[a-z0-9_-]{3,24}$/.test(username)){error.textContent='Benutzername: 3–24 Zeichen, nur a–z, 0–9, _ oder -.';return;}
-    try{
-      const key='mj_account_'+username;const old=JSON.parse(localStorage.getItem(key)||'null');
-      if(reg && old){error.textContent='Dieser Benutzername ist bereits vergeben.';return;}
-      if(!reg && !old){error.textContent='Profil nicht gefunden. Bitte registrieren.';return;}
-      const salt=reg?Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''):old.salt;
-      const verifier=await passwordHash(password,salt);
-      if(reg)localStorage.setItem(key,JSON.stringify({salt,verifier}));
-      else if(verifier!==old.verifier){error.textContent='Passwort stimmt nicht.';return;}
-      currentAccount=username;loadProfile();showHome();
-    }catch(err){error.textContent=err.message||'Anmeldung nicht möglich.';}
-  };
-}
-
 const onlineConnected=false;
-// Offline-Version: direkt das sichtbare Hauptmenü anzeigen; Login bleibt optional.
-enterGuest();devicePicker();
-if(currentAccount.startsWith('portal:')||location.search.includes('guest=1')){
+const tabKey='studioLogin:'+location.pathname.replace(/MYSTIC_JUMP_V71[.]html$/,'');
+const portal=sessionStorage.getItem(tabKey);
+if(!portal){location.replace('./index.html')}else{
+ window.addEventListener('pageshow',()=>{if(sessionStorage.getItem(tabKey)!==portal)location.replace('./index.html')});
+ currentAccount='portal:'+portal.toLowerCase();preferences.playerName=portal;
+ loadProfile();showHome();devicePicker();
  const back=document.createElement('a');back.href='./index.html';back.textContent='‹ Portal';back.className='portalBack';game.append(back);
  const style=document.createElement('style');style.textContent='.portalBack{display:none}.menu-mode .portalBack{display:block;position:absolute;z-index:12;top:7px;left:8px;background:#17294b;border:1px solid #efcd87;color:#fff4d8;text-decoration:none;padding:6px 12px;border-radius:6px;font:bold 13px monospace}.menu-mode #ownerTag{display:none}@media(max-width:720px){.menu-mode #playerCount{display:none}}';document.head.append(style)
 }
