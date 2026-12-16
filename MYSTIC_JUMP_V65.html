@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MYSTIC JUMP V66 – Pixel Fantasy</title>
+<title>MYSTIC JUMP V71 – Pixel Fantasy</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -93,7 +93,6 @@ button {
 #message .menu-panel input,#message .menu-panel select{padding:8px;background:#19294c;color:white;border:1px solid #8bb8dc;max-width:100%}
 #touchPad{position:absolute;z-index:4;bottom:13px;left:8px;right:8px;display:none;justify-content:space-between;pointer-events:none}
 #touchPad button{min-width:0;width:76px;height:60px;opacity:.65;pointer-events:auto;touch-action:none}
-@media(pointer:coarse){#game:not(.menu-mode) #touchPad{display:flex}}
 #playerNameTag{position:absolute;z-index:3;display:none;pointer-events:none;white-space:nowrap;font:bold 12px Georgia,serif;color:#fff7d3;text-shadow:2px 2px #12162b,0 0 5px #202850;transform:translateX(-50%)}
 #message .advanced-settings{width:min(96%,355px);max-height:72vh;overflow:auto;text-align:left;background:#0b1736e8;border:1px solid #8daee8;border-radius:9px;padding:13px;box-shadow:0 6px 25px #02071288}
 #message .advanced-settings h2{margin:0 0 10px;color:#fce4a0;text-align:center}
@@ -288,11 +287,60 @@ canvas { image-rendering: pixelated; }
  #game #mjAbilityHud{bottom:33px;max-width:65vw;font-size:10px;white-space:normal}
 }
 @media(max-height:650px){#game.menu-mode #sceneLabel{display:none}}
+</style><style>
+#message .tokenPanel{width:min(460px,95vw);max-height:82dvh;background:linear-gradient(#17294bf7,#0b142cf7);border:2px solid #e6ca82;box-shadow:0 12px 40px #08163077}
+#message .tokenPanel small{display:block;color:#cad9ef;font:12px/1.5 system-ui}
+#message .tokenPanel button[data-token],#drops button{display:block;margin:10px auto;width:100%;min-width:0;white-space:normal;background:linear-gradient(120deg,#233c60,#131d38);border:1px solid var(--gem);border-radius:8px;color:white;font:14px/1.45 system-ui;text-align:left;padding:12px;opacity:1}
+#message .tokenPanel button[data-token]:enabled:hover{background:#324d75}
+.tokenPanel strong,.gemIcon,.tokenPanel b{color:var(--gem);font-size:16px}
+.gemIcon{margin-right:8px;text-shadow:0 0 10px var(--gem)}
+.tokenPanel .power{display:block;margin:7px 0}
+.tokenPanel b{display:block;font-size:13px;border-top:1px solid #ffffff30;padding-top:6px}
+#message .tokenPanel [data-token]:enabled b,.passInfo,#message .mj-shop button.gratis{color:#92ffce;background:#103d42;border-color:#76edc3}
+.passInfo{padding:10px;font-size:14px;line-height:1.55;border-left:3px solid}
+#message .tokenPanel #tokenBack,#message .tokenPanel #tokenShop{min-width:0;width:46%;font-size:12px;padding:10px 0;margin:10px 1% 0}
+#drops{position:absolute;z-index:18;top:110px;left:50%;transform:translateX(-50%);width:min(400px,94vw);pointer-events:none}
+#drops button{pointer-events:auto;color:var(--gem);text-align:center;font-weight:bold}
+</style><style>#game.menu-mode #message:has(.devicePicker){padding:12px!important;background:linear-gradient(#0d214428,#09183255)!important;justify-content:safe center!important}
+.devicePicker{width:min(540px,94vw);margin:auto;color:#fff4ce;text-shadow:0 2px 4px #071328}
+.gameLogo{font:900 clamp(42px,min(12vw,9vh),78px)/.87 Georgia,serif;text-shadow:0 4px #172945,0 6px 12px #071735}
+.devicePicker h2{color:#fff;font:bold clamp(18px,4vw,25px) Georgia,serif;margin:26px 0 17px}
+.deviceOptions{display:flex;gap:14px;justify-content:center}
+.deviceOptions button{flex:1;min-width:0;margin:0;padding:20px 4px;border:2px solid #a6e8ff;border-radius:12px;background:linear-gradient(#233f67f7,#0b1936f7);box-shadow:0 5px #0e1e35,0 8px 20px #06192d66;color:#fff3cb;font:bold 22px Georgia,serif;touch-action:manipulation}
+.deviceOptions button:last-child{border-color:#ffda8b}
+.deviceOptions button:is(:hover,:focus-visible){background:linear-gradient(#395e8b,#142b51);transform:translateY(-3px)}
+.deviceOptions svg{width:60px;fill:none;stroke:#a6e8ff;stroke-width:3;stroke-linejoin:round;display:block;margin:0 auto 13px}
+#mobile svg{stroke:#ffda8b}
+.deviceOptions small{display:block;color:#d4e5fc;font:13px system-ui;margin-top:8px}
+@media(max-width:540px) and (min-height:451px){
+ .deviceOptions{flex-direction:column;margin:auto;width:min(330px,92vw)}
+ .deviceOptions button{text-align:left;padding:19px 12px}
+ .deviceOptions svg{float:left;width:48px;margin:3px 15px 0 4px}
+}
+@media(max-height:450px){
+ .gameLogo{font-size:32px}.devicePicker h2{margin:12px 0}.deviceOptions button{padding:10px 0;font-size:18px}.deviceOptions svg{width:38px;margin-bottom:6px}.deviceOptions small{font-size:11px}
+}
+#game #touchPad{display:none;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));align-items:center;z-index:10}
+#game.playing[data-device=touch] #touchPad{display:flex}
+#game.playing[data-device=touch],#game.playing[data-device=touch] *,#touchPad *{
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent;touch-action:none
+}
+#game #touchPad button{opacity:1;min-width:0;margin:0;width:clamp(68px,21vw,112px);height:clamp(60px,10dvh,88px);border:2px solid #ffe4a0;border-radius:16px;background:#102542d9;box-shadow:0 4px #0b1933,inset 0 2px #ffffff38;display:grid;place-items:center;padding:0}
+#touchPad button::before{content:"";width:28px;height:28px;background:#fff2c7;clip-path:polygon(0 50%,50% 0,50% 30%,100% 30%,100% 70%,50% 70%,50% 100%)}
+#touchRight::before{transform:rotate(180deg)}
+#game #touchPad button.held{background:#236e97;transform:translateY(3px);box-shadow:0 1px #0b1933}
+#game #touchPad #touchPause,#game #touchPad #touchJump{width:46px;height:46px;border-radius:12px}
+#touchPad #touchPause::before{width:17px;height:19px;clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+#touchPad #touchJump::before{transform:rotate(90deg)}
+#game #touchPad #touchJump[hidden]{display:none}
+#game.playing[data-device=touch] #mjAbilityHud{bottom:calc(32px + env(safe-area-inset-bottom) + clamp(60px,10dvh,88px));width:max-content;min-width:0;max-width:90vw;pointer-events:auto;font-size:11px;padding:7px;cursor:pointer}
+#game.playing[data-device=touch] #mjAbilityHud.empty{display:none!important}
+#game:not(.playing) #mjAbilityHud{display:none!important}
 </style></head>
 <body>
 <div id="game">
   <button id="fullscreenToggle" type="button" title="Vollbild ein- oder ausschalten">⛶ VOLLBILD</button>
-  <canvas id="canvas"></canvas>
+  <div id="drops" aria-live="polite"></div><canvas id="canvas"></canvas>
   <canvas id="menuScene"></canvas>
   <div id="sceneLabel"></div><div id="dimensionProgress" style="display:none"></div>
   <div id="score">Punkte: 0</div>
@@ -300,7 +348,7 @@ canvas { image-rendering: pixelated; }
   <div id="worldTransitionLabel"></div>
   <div id="playerNameTag"></div><div id="mjAbilityHud" style="display:none"></div>
   <div id="title">MYSTIC JUMP</div>
-  <div id="playerCount">● OFFLINE · 1 SPIELER</div><div id="touchPad"><button id="touchLeft">◀</button><button id="touchRight">▶</button></div><div id="ownerTag">OWNER:OGedinYTOWNER <span>· DEMO</span></div>
+  <div id="playerCount">● EINZELSPIELER</div><div id="touchPad"><button id="touchLeft" aria-label="Nach links"></button><button id="touchPause" aria-label="Pause"></button><button id="touchJump" aria-label="Doppelsprung" hidden></button><button id="touchRight" aria-label="Nach rechts"></button></div><div id="ownerTag">OWNER:OGedinYTOWNER <span>· DEMO</span></div>
   <div id="message"></div>
 </div>
 <script>
@@ -337,11 +385,15 @@ let bestScore=0;
 let currentAccount=null;
 const profileKey=(suffix)=>'mj_profile_'+currentAccount+'_'+suffix;
 function loadProfile(){bestScore=Number(localStorage.getItem(profileKey('best'))||0);selectedHero=Math.max(0,Math.min(5,Number(localStorage.getItem(profileKey('hero'))||0)));if(!heroUnlocked(selectedHero))selectedHero=0;updateHud();}
-function saveBest(){if(score>bestScore){bestScore=Math.floor(score);if(currentAccount)try{localStorage.setItem(profileKey('best'),String(bestScore))}catch(e){}}}
-function updateHud(){const now=currentWorld(),next=worldThresholds[now+1];scoreEl.textContent="✦ "+worldNames[now]+"  •  "+Math.floor(score)+" Punkte";const label=document.getElementById('dimensionProgress');if(label){label.textContent=next?'NÄCHSTE DIMENSION IN '+Math.max(0,Math.ceil(next-score)).toLocaleString('de-DE')+' PUNKTEN':'✦ LETZTE DIMENSION ERREICHT ✦';label.style.display=running?'block':'none';}document.getElementById("highscore").textContent="🏆 Highscore: "+bestScore;}
+function saveBest(){if(Math.floor(score)>bestScore){bestScore=Math.floor(score);if(currentAccount)try{localStorage.setItem(profileKey('best'),String(bestScore))}catch(e){}}}
+let lastHud='';
+function updateHud(){
+ const key=Math.floor(score)+'/'+bestScore+'/'+running;
+ if(key===lastHud)return;
+ lastHud=key;const now=currentWorld(),next=worldThresholds[now+1];scoreEl.textContent="✦ "+worldNames[now]+"  •  "+Math.floor(score)+" Punkte";const label=document.getElementById('dimensionProgress');if(label){label.textContent=next?'NÄCHSTE DIMENSION IN '+Math.max(0,Math.ceil(next-score)).toLocaleString('de-DE')+' PUNKTEN':'✦ LETZTE DIMENSION ERREICHT ✦';label.style.display=running?'block':'none';}document.getElementById("highscore").textContent="🏆 Highscore: "+bestScore;}
 
 const worldNames = ['🌳 ERDE','☁️ WOLKENHIMMEL','⛈️ STURM','🌙 MOND','🌋 LAVAFELD','✨ GÖTTERHIMMEL'];
-const prefDefaults={dayCycle:false,showName:true,showHud:true,glow:true,particles:true,animations:true,musicVolume:55,sfxVolume:65,playerName:'Spieler',brightMode:false,brightKey:'g',abilityKey:'f'};
+const prefDefaults={tempo:115,dayCycle:false,showName:true,showHud:true,glow:true,particles:true,animations:true,musicVolume:55,sfxVolume:65,playerName:'Spieler',brightMode:false,brightKey:'g',abilityKey:'f'};
 let preferences={...prefDefaults};
 try{preferences={...preferences,...JSON.parse(localStorage.getItem('mj_v5_preferences')||'{}')}}catch(e){}
 function savePreferences(){try{localStorage.setItem('mj_v5_preferences',JSON.stringify(preferences))}catch(e){}}
@@ -349,14 +401,15 @@ function getPlayerName(){return String(preferences.playerName||currentAccount||'
 function updateNameTag(){
  const tag=document.getElementById('playerNameTag');
  if(!running||!player||!preferences.showName){tag.style.display='none';return}
- tag.style.display='block';tag.textContent=getPlayerName();
+ tag.style.display='block';if(tag.textContent!==getPlayerName())tag.textContent=getPlayerName();
  tag.style.left=Math.max(35,Math.min(w-35,player.x+13))+'px';
  tag.style.top=Math.max(24,player.y-25)+'px';
 }
 let menuActive = false, menuFrame = 0, menuAnimation = null;
 function menuBackground(time) {
   if (!menuActive) return;
-  if(running && !worldTransition){menuAnimation=requestAnimationFrame(menuBackground);return}
+  if(running || time-(menuBackground.last||-100)<32){menuAnimation=requestAnimationFrame(menuBackground);return}
+  menuBackground.last=time;
   if(!menuBackground.epoch)menuBackground.epoch=time;
   time=preferences.animations?time-menuBackground.epoch:0;
   const W = menuCanvas.width, H = menuCanvas.height;
@@ -578,6 +631,13 @@ function menuBackground(time) {
       for(let i=0;i<115;i++){const x=(i*47+time*.14)%260-10,y=(i*71+time*.20)%400-10;rect(x,y,1,9,'#b9ddf3aa');}
       if(Math.floor(time/150)%29===0){rect(173,40,4,52,'#f5f9ff');rect(161,88,16,5,'#f5f9ff');rect(158,91,4,51,'#f5f9ff');}
     }
+    if(which===3||which===4){
+     const layer=menuBackground.space??=document.createElement('canvas');
+     const ww=Math.ceil(W/2),hh=Math.ceil(H/2);
+     if(layer.width!==ww||layer.height!==hh){layer.width=ww;layer.height=hh}
+     alienSky(layer.getContext('2d'),ww,hh,which,time/1000);
+     mc.save();mc.globalAlpha=opacity;mc.imageSmoothingEnabled=false;mc.drawImage(layer,0,0,W,H);mc.restore();return
+    }
     mc.save();mc.globalAlpha=opacity;mc.imageSmoothingEnabled=false;
     mc.translate(W/2,H/2);mc.scale(zoom,zoom);mc.translate(-W/2,-H/2);
     mc.drawImage(pc,0,0,W,H);mc.restore();
@@ -743,8 +803,10 @@ function showSettings(){
  const checkbox=(key,title)=>`<label><span>${title}</span><input type="checkbox" data-pref="${key}" ${preferences[key]?'checked':''}></label>`;
  const range=(key,title)=>`<label><span>${title}: <b id="value_${key}">${preferences[key]}%</b></span><input type="range" min="0" max="100" step="5" data-pref="${key}" value="${preferences[key]}"></label>`;
  message.innerHTML=`<div class="advanced-settings"><h2>${ui(3)}</h2>
+ <button id="changeDevice">GERÄT WECHSELN</button>
  <label><span>${ui(1)}</span><input id="musicSwitch" type="checkbox" ${musicEnabled?'checked':''}></label>
- ${range('musicVolume','Musiklautstärke')}
+ <label><span>Spieltempo · <b id="value_tempo">${preferences.tempo}%</b></span><input type="range" min="100" max="150" step="5" data-pref="tempo" value="${preferences.tempo}"></label>
+ ${range('musicVolume' ,'Musiklautstärke')}
  <label><span>${ui(2)}</span><input id="sfxSwitch" type="checkbox" ${sfxEnabled?'checked':''}></label>
  ${range('sfxVolume','Effektlautstärke')}
  <hr style="border-color:#6e83ac55">
@@ -762,6 +824,7 @@ function showSettings(){
  <p style="font-size:11px;color:#a9cfff">Klicke auf ein Tastenfeld und drücke deine gewünschte Taste.</p>
  <button id="resetPrefs">STANDARD WIEDERHERSTELLEN</button>
  <button id="back">${ui(0)}</button></div>`;
+ document.getElementById('changeDevice').onclick=devicePicker;
  document.getElementById('playerNameInput').value=getPlayerName();
  document.getElementById('playerNameInput').oninput=e=>{preferences.playerName=e.target.value.slice(0,20);savePreferences()};
  document.querySelectorAll('[data-pref]').forEach(el=>{el.oninput=()=>{
@@ -924,7 +987,7 @@ let mjRulerGoldGiven=false;
 function mjRulerEffectsText(){if(performance.now()>=mjRulerEffectsUntil)return '';return ' 👑 Flug · Goldregen · Schild · Tempo ×3 · Magnet';}
 
 function mjAbilityRemaining(){const st=mjAbilityState(),a=mjAbilities[st.selected];return a?Math.max(0,Math.ceil((mjLastAbilityUse+a.cooldown*1000-performance.now())/1000)):0}
-function mjUpdateAbilityHud(){const el=document.getElementById('mjAbilityHud');if(!el)return;const st=mjAbilityState(),a=mjAbilities[st.selected];el.style.display=running?'block':'none';if(!running)return;el.textContent=a?'⚡ '+a.name+' · '+(mjAbilityRemaining()?mjAbilityRemaining()+'s COOLDOWN':(preferences.abilityKey||'f').toUpperCase()+' = AKTIVIEREN')+mjRulerEffectsText():'⚡ Keine Fähigkeit · Im Shop Kraftkiste öffnen';}
+function mjUpdateAbilityHud(){document.getElementById("touchJump").hidden=!v64Active();const el=document.getElementById('mjAbilityHud');if(!el)return;const st=mjAbilityState(),a=mjAbilities[st.selected];el.style.display=running?'block':'none';if(!running)return;el.classList.toggle('empty',!a);el.textContent=a?'⚡ '+a.name+' · '+(mjAbilityRemaining()?mjAbilityRemaining()+'s COOLDOWN':game.dataset.device==='touch'?'ANTIPPEN':(preferences.abilityKey||'f').toUpperCase()+' = AKTIVIEREN')+mjRulerEffectsText():'⚡ Keine Fähigkeit · Im Shop Kraftkiste öffnen';}
 function mjUseAbility(){if(!running||paused||!player||worldTransition)return;const st=mjAbilityState(),a=mjAbilities[st.selected];if(!a||mjAbilityRemaining())return;
  mjLastAbilityUse=performance.now();
  // Die Punktesprünge entsprechen der gewünschten Höhenfortschritts-Mechanik.
@@ -937,11 +1000,11 @@ function mjUseAbility(){if(!running||paused||!player||worldTransition)return;con
    mjRulerSpeedUntil=now+12000;
    mjRulerFlightUntil=now+12000;
    const e=economy();e.coins+=500;saveEconomy(e);
-   score+=100000*(v64Active()?2:1)*v65Boost('star');
+   score+=100000*(v64Active()?3:1)*v65Boost('star');
    rocketFlight=Math.max(rocketFlight,150);
    player.vy=-22;
  }else{
-   score+=a.jump*(v64Active()?2:1)*v65Boost('star');player.vy=Math.min(player.vy,-17-Math.min(10,a.tier*1.2));
+   score+=a.jump*(v64Active()?3:1)*v65Boost('star');player.vy=Math.min(player.vy,-17-Math.min(10,a.tier*1.2));
    rocketFlight=Math.max(rocketFlight,Math.min(120,18+a.tier*12));
  }
  for(let i=0;i<20;i++)rocketSmoke.push({x:player.x+13+(Math.random()-.5)*55,y:player.y+30+Math.random()*30,life:12+Math.random()*20});
@@ -949,7 +1012,7 @@ function mjUseAbility(){if(!running||paused||!player||worldTransition)return;con
  updateHud();mjUpdateAbilityHud();
 }
 function mjRollAbility(){const weights=mjAbilityTierWeights;let n=Math.random()*weights.reduce((a,b)=>a+b,0),tier=0;for(;tier<weights.length-1;tier++){n-=weights[tier];if(n<=0)break}const pool=mjAbilities.filter(a=>a.tier===tier);return pool[Math.floor(Math.random()*pool.length)]}
-function mjOpenAbilityChest(){const e=economy();if(e.coins<500){alert('Du brauchst 500 Münzen für eine Kraftkiste!');return}e.coins-=500;saveEconomy(e);
+function mjOpenAbilityChest(){const e=economy();if(!charge(e,'power','coins',500))return;saveEconomy(e);
  const ability=mjRollAbility(),st=mjAbilityState(),duplicate=st.owned.includes(ability.id);let bonus=0;
  if(duplicate){bonus=mjAbilityDuplicateCoins[ability.tier];e.coins+=bonus;saveEconomy(e)}else{st.owned.push(ability.id);if(st.selected<0)st.selected=ability.id;mjSaveAbilities(st)}
  const overlay=document.createElement('div');overlay.id='mj-loot-overlay';overlay.innerHTML='<div class="loot-stage"><h2>⚡ KRAFTKISTE V50</h2><div class="loot-chest"><div class="loot-light"></div><div class="loot-lid"></div><div class="loot-box"></div><div class="loot-lock"></div></div><div class="loot-rewards"><div class="loot-reward" style="border-color:'+mjAbilityColors[ability.tier]+'"><div style="font-size:48px">⚡</div><div class="loot-amount">'+ability.name+'</div><small>'+ability.rarity+' · +'+ability.jump.toLocaleString('de-DE')+' PUNKTE</small><small>'+ability.cooldown+'s Cooldown</small>'+(duplicate?'<small>DUPLIKAT: +'+bonus+' Münzen</small>':'<small>NEUE FÄHIGKEIT!</small>')+'</div></div><button class="loot-close" disabled>WEITER ▶</button></div>';
@@ -977,27 +1040,24 @@ const mjSkinOdds=[14,12,11,10,9,8,7,6,5,5,4,3,3,2,1,2,1,0.5];
 function mjWeightedPick(items){let n=Math.random()*items.reduce((sum,x)=>sum+x.odds,0);for(const item of items){n-=item.odds;if(n<0)return item}return items[items.length-1]}
 function mjOpenCollectibleChest(kind){
  const isHero=kind==='hero',cost=isHero?1000:80,e=economy(),currency=isHero?'coins':'gems';
- if(e[currency]<cost){alert(isHero?'Du brauchst 1.000 Münzen!':'Du brauchst 80 Gems!');return}
- e[currency]-=cost;
+ if(!charge(e,kind,currency,cost))return;
  const picked=mjWeightedPick(isHero?mjHeroDraw:mjSkins.map((_,i)=>({id:i,odds:mjSkinOdds[i]})));
  if(isHero&&picked.id===-1){e.coins+=350;saveEconomy(e);mjOpenShopWindow('🎁 DEINE BELOHNUNG','<h2>🪙 350 MÜNZEN</h2><p>29 % Chance auf Münzen statt eines Charakters.</p>');return}
  const owned=isHero?e.owned:e.skins,duplicate=owned.includes(picked.id);
- if(!duplicate)owned.push(picked.id);else e[currency]+=Math.floor(cost/4);
+ if(!duplicate)owned.push(picked.id);else if(!freeItem(kind))e[currency]+=Math.floor(cost/4);
  saveEconomy(e);
  const name=isHero?heroes[picked.id].name:mjSkins[picked.id].name;
- const text='<div style="text-align:center;padding:24px"><h2>'+(isHero?'🧍 CHARAKTERKISTE':'✨ SKIN-KISTE')+'</h2><h1>'+name+'</h1><p>Ziehchance: '+picked.odds+' %</p><p>'+(duplicate?'Schon vorhanden – 25 % des Kistenpreises erstattet!':'NEU FREIGESCHALTET!')+'</p></div>';
+ const text='<div style="text-align:center;padding:24px"><h2>'+(isHero?'🧍 CHARAKTERKISTE':'✨ SKIN-KISTE')+'</h2><h1>'+name+'</h1><p>Ziehchance: '+picked.odds+' %</p><p>'+(duplicate?(freeItem(kind)?'Schon vorhanden':'Schon vorhanden – 25 % des Kistenpreises erstattet!'):'NEU FREIGESCHALTET!')+'</p></div>';
  mjOpenShopWindow('🎁 DEINE BELOHNUNG',text);
 }
 // V55: Eine zusätzliche Mischkiste und kaufbare Tageskisten.
 function mjBuyDailyChest(){
- const e=economy();if(e.coins<150){alert('Du brauchst 150 Münzen!');return}
- e.coins-=150;const coins=[100,150,200,300,500][Math.floor(Math.random()*5)];const gems=5+Math.floor(Math.random()*4)*5;
+ const e=economy();if(!charge(e,'daily','coins',150))return;const coins=[100,150,200,300,500][Math.floor(Math.random()*5)];const gems=5+Math.floor(Math.random()*4)*5;
  e.coins+=coins;e.gems+=gems;saveEconomy(e);mjChestAnimation(coins,gems);
 }
 function mjOpenMixedChest(){
  const e=economy(),cost=300;
- if(e.coins<cost){alert('Du brauchst 300 Münzen für die normale Kiste!');return}
- e.coins-=cost;saveEconomy(e);
+ if(!charge(e,'mixed','coins',cost))return;saveEconomy(e);
  const roll=Math.random()*100;
  if(roll<35){const amount=[100,200,350,500][Math.floor(Math.random()*4)];e.coins+=amount;saveEconomy(e);mjOpenShopWindow('🎁 NORMALE KISTE','<h2>🪙 +'+amount+' MÜNZEN</h2>');return}
  if(roll<55){const amount=[5,10,15,25][Math.floor(Math.random()*4)];e.gems+=amount;saveEconomy(e);mjOpenShopWindow('🎁 NORMALE KISTE','<h2>💎 +'+amount+' GEMS</h2>');return}
@@ -1043,7 +1103,7 @@ function mjShowAbilityCollection(){
 function showShop(){
  playClick();const e=economy();const today=new Date().toLocaleDateString('sv-SE');const ready=e.claimedChest!==today;
  message.style.display='flex';
- message.innerHTML='<div class="menu-panel mj-shop"><h2>🛒 MYSTIC SHOP V60</h2><p class="wallet">🪙 <b>'+e.coins+'</b> Münzen &nbsp; 💎 <b>'+e.gems+'</b> Gems</p><p class="small">Alles erspielbar · KEIN Echtgeld</p><h3>🎁 Tägliche Kiste</h3><p>Öffne sie kostenlos für Münzen und Gems.</p><button id="openChest" '+(!ready?'disabled':'')+'>'+(ready?'🎁 KISTE ÖFFNEN':'✓ HEUTE GEÖFFNET')+'</button><p id="chestStatus"></p><h3>🎁 Normale Kiste · 300 🪙</h3><p>Enthält zufällig Münzen, Gems, Spezialfähigkeiten, Charaktere oder Skins.</p><button id="mjMixedChest">🎁 NORMALE KISTE ÖFFNEN · 300 🪙</button><h3>🎁 Tageskiste kaufen · 150 🪙</h3><p>Zusätzlich zur kostenlosen Tageskiste beliebig oft kaufbar.</p><button id="mjBuyDailyChest">🎁 TAGESKISTE KAUFEN · 150 🪙</button><h3>⚡ KRAFTKISTEN · 50 FÄHIGKEITEN</h3><p>Eine Kraftkiste kostet 500 Münzen. Zufällige Fähigkeit mit Seltenheit, Sprungkraft und Cooldown. Doppelte Fähigkeiten geben Münzen zurück.</p><button id="mjOpenPowerChest">⚡ KRAFTKISTE ÖFFNEN · 500 🪙</button><button id="mjShowOdds">📊 ALLE CHANCEN & BELOHNUNGEN</button><button id="mjShowCollection">🎒 MEINE FÄHIGKEITEN</button><h3>🧍 Charakterkiste · 1.000 🪙</h3><button id="mjHeroChest">🎁 CHARAKTER ZIEHEN</button><h3>✨ Skin-Kiste · 80 💎</h3><button id="mjSkinChest">🎁 SKIN ZIEHEN</button><h3>🧍 Charaktere mit Münzen</h3><div id="shopHeroes"></div><h3>✨ Skins mit Gems</h3><button id="mjEquipSkins">🎨 MEINE SKINS AUSRÜSTEN</button><div id="shopSkins"></div><h3>📜 Quests</h3><div id="shopQuests"></div><button id="back">HAUPTMENÜ</button></div>';
+ message.innerHTML='<div class="menu-panel mj-shop"><h2>🛒 MYSTIC SHOP</h2><p class="wallet">🪙 <b>'+e.coins+'</b> Münzen &nbsp; 💎 <b>'+e.gems+'</b> Gems</p><p class="small">Alles erspielbar · KEIN Echtgeld</p><h3>🎁 Tägliche Kiste</h3><p>Öffne sie kostenlos für Münzen und Gems.</p><button id="openChest" '+(!ready?'disabled':'')+'>'+(ready?'🎁 KISTE ÖFFNEN':'✓ HEUTE GEÖFFNET')+'</button><p id="chestStatus"></p><h3>🎁 Normale Kiste · 300 🪙</h3><p>Enthält zufällig Münzen, Gems, Spezialfähigkeiten, Charaktere oder Skins.</p><button id="mjMixedChest">🎁 NORMALE KISTE ÖFFNEN · 300 🪙</button><h3>🎁 Tageskiste kaufen · 150 🪙</h3><p>Zusätzlich zur kostenlosen Tageskiste beliebig oft kaufbar.</p><button id="mjBuyDailyChest">🎁 TAGESKISTE KAUFEN · 150 🪙</button><h3>⚡ KRAFTKISTEN · 50 FÄHIGKEITEN</h3><p>Eine Kraftkiste kostet 500 Münzen. Zufällige Fähigkeit mit Seltenheit, Sprungkraft und Cooldown. Doppelte Fähigkeiten geben Münzen zurück.</p><button id="mjOpenPowerChest">⚡ KRAFTKISTE ÖFFNEN · 500 🪙</button><button id="mjShowOdds">📊 ALLE CHANCEN & BELOHNUNGEN</button><button id="mjShowCollection">🎒 MEINE FÄHIGKEITEN</button><h3>🧍 Charakterkiste · 1.000 🪙</h3><button id="mjHeroChest">🎁 CHARAKTER ZIEHEN</button><h3>✨ Skin-Kiste · 80 💎</h3><button id="mjSkinChest">🎁 SKIN ZIEHEN</button><h3>🧍 Charaktere mit Münzen</h3><div id="shopHeroes"></div><h3>✨ Skins mit Gems</h3><button id="mjEquipSkins">🎨 MEINE SKINS AUSRÜSTEN</button><div id="shopSkins"></div><h3>📜 Quests</h3><div id="shopQuests"></div><button id="back">HAUPTMENÜ</button></div>';
  document.getElementById('back').onclick=showHome;
  document.getElementById('mjOpenPowerChest').onclick=mjOpenAbilityChest;
  document.getElementById('mjMixedChest').onclick=mjOpenMixedChest;
@@ -1056,15 +1116,14 @@ function showShop(){
  document.getElementById('openChest').onclick=()=>{const x=economy();if(x.claimedChest===today)return;const coins=[100,150,200,300,500][Math.floor(Math.random()*5)];const gems=5+Math.floor(Math.random()*4)*5;x.coins+=coins;x.gems+=gems;x.claimedChest=today;saveEconomy(x);mjChestAnimation(coins,gems)};
  const heroPrices=[0,300,1000,3500,2500,7500];
  document.getElementById('shopHeroes').innerHTML=heroes.map((h,i)=>'<div class="shop-line"><span>'+h.name+' · '+h.rarity+'</span><button data-hero="'+i+'" '+(heroUnlocked(i)?'disabled':'')+'>'+(heroUnlocked(i)?'✓ FREI':'🪙 '+heroPrices[i])+'</button></div>').join('');
- document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hero,x=economy();if(x.coins<heroPrices[i])return alert('Du brauchst mehr Münzen!');x.coins-=heroPrices[i];x.owned.push(i);saveEconomy(x);showShop()});
+ document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hero,x=economy();if(heroUnlocked(i)||!charge(x,'hero','coins',heroPrices[i]))return;x.owned.push(i);saveEconomy(x);showShop()});
  document.getElementById('shopSkins').innerHTML=mjSkins.map((skin,i)=>'<div class="shop-line"><span>'+skin.name+'</span><button data-skin="'+i+'" '+(e.skins.includes(i)?'disabled':'')+'>'+(e.skins.includes(i)?'✓ GEKAUFT':'💎 '+skin.cost)+'</button></div>').join('');
- document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{const i=+b.dataset.skin,x=economy();if(x.gems<mjSkins[i].cost)return alert('Du brauchst mehr Gems!');x.gems-=mjSkins[i].cost;x.skins.push(i);saveEconomy(x);showShop()});
- document.getElementById('shopQuests').innerHTML=mjQuests.map((q,i)=>'<div class="quest-line"><span>'+q.name+'<small>🪙 '+q.coins+' · 💎 '+q.gems+'</small></span><button data-quest="'+i+'" '+(e.quests.includes(i)||bestScore<q.need?'disabled':'')+'>'+(e.quests.includes(i)?'✓ ERLEDIGT':bestScore>=q.need?'ABHOLEN':'🔒')+'</button></div>').join('');
+ document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{const i=+b.dataset.skin,x=economy();if(x.skins.includes(i)||!charge(x,'skin','gems',mjSkins[i].cost))return;x.skins.push(i);saveEconomy(x);showShop()});
+ displayPass();document.getElementById('shopQuests').innerHTML=mjQuests.map((q,i)=>'<div class="quest-line"><span>'+q.name+'<small>🪙 '+q.coins+' · 💎 '+q.gems+'</small></span><button data-quest="'+i+'" '+(e.quests.includes(i)||bestScore<q.need?'disabled':'')+'>'+(e.quests.includes(i)?'✓ ERLEDIGT':bestScore>=q.need?'ABHOLEN':'🔒')+'</button></div>').join('');
  document.querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>{const i=+b.dataset.quest,x=economy();if(bestScore<mjQuests[i].need||x.quests.includes(i))return;x.coins+=mjQuests[i].coins;x.gems+=mjQuests[i].gems;x.quests.push(i);saveEconomy(x);showShop()});
 }
 
 function showFriends(){playClick();let key='mj_friends_'+(currentAccount||'guest'),friends=JSON.parse(localStorage.getItem(key)||'[]');message.innerHTML='<div class="menu-panel"><h2>'+ui(5)+'</h2><p>Lokale Merkliste für Freundesnamen. Echte Einladungen benötigen einen Online-Server.</p><input id="friendName" maxlength="24" placeholder="Name des Freundes"><button id="addFriend">MERKEN</button><div id="friendList"></div><button id="back">'+ui(0)+'</button></div>';const render=()=>document.getElementById('friendList').textContent=friends.length?'Gemerkt: '+friends.join(', '):'Noch keine Namen gespeichert';render();document.getElementById('addFriend').onclick=()=>{const v=document.getElementById('friendName').value.trim();if(v&&!friends.includes(v)){friends.push(v);localStorage.setItem(key,JSON.stringify(friends));render();beep(620,.12)}};document.getElementById('back').onclick=showHome;}
-function oldShowOnline(){playClick();message.innerHTML='<div class="menu-panel"><h2>'+ui(6)+'</h2><p>Charakter für die spätere Lobby auswählen:</p><select id="onlineHero">'+heroes.map((hero,i)=>'<option value="'+i+'" '+(!heroUnlocked(i)?'disabled':'')+'>'+hero.name+(!heroUnlocked(i)?' (gesperrt)':'')+'</option>').join('')+'</select><p>Online-Spieler: noch nicht verbunden. Für echte Matches brauchen wir einen öffentlichen Server.</p><button id="back">'+ui(0)+'</button></div>';document.getElementById('onlineHero').value=selectedHero;document.getElementById('onlineHero').onchange=e=>{selectedHero=Number(e.target.value);try{localStorage.setItem(profileKey('hero'),String(selectedHero))}catch(err){}};document.getElementById('back').onclick=showHome;}
 // V51: Rangliste aller Accounts, die auf diesem Browser gespielt haben.
 // Keine erfundenen Online-Daten: andere Geräte erfordern eine Server-Rangliste.
 function showRecords(){
@@ -1105,29 +1164,127 @@ function showRecords(){
   document.getElementById('recordsBack').onclick=showHome;
 }
 
-let v64Mode='classic',v64Jump=false,v64Revive=false,v64Start=0,v64Paid=0,v64XpPaid=0,v64Cache=null,v64Account=null;
+let v64Mode='classic',v64Jump=false,v64Revive=0,v64Start=0,v64Paid=0,v64XpPaid=0,v64Cache=null,v64Account=null;
 function v64Data(){const k=profileKey('v64');if(v64Account!==k){v64Account=k;try{v64Cache=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){v64Cache={}}}return v64Cache;}
 function v64Save(){try{localStorage.setItem(profileKey('v64'),JSON.stringify(v64Data()))}catch(e){}}
 function v64Active(){return !onlineConnected && (v64Data().until||0)>Date.now()}
-function v64Info(){const d=v64Data(),xp=d.xp||0;return 'LEVEL '+(1+Math.floor(xp/100))+' · XP '+xp+' · 💎 '+(d.tokens||0)+' Token'+(v64Active()?' · AKTIV '+Math.ceil((d.until-Date.now())/86400000)+' Tage':'');}
-function v64Reward(){if(onlineConnected)return;const d=v64Data(),xp=Math.max(0,Math.floor(score/100)-v64XpPaid),coins=Math.max(0,Math.floor(score/500)-v64Paid);if(xp||coins){v64XpPaid+=xp;v64Paid+=coins;d.xp=(d.xp||0)+xp*(v64Active()?2:1)*v65Boost('xp');if(coins){const e=economy();e.coins+=coins*(v64Active()?3:1)*v65Boost('gold');saveEconomy(e)}v64Save();}}
-function v64Menu(){const d=v64Data();message.innerHTML='<div class="menu-panel"><h2>💎 MYSTIC TOKEN</h2><p>'+v64Info()+'</p><p>1 : 100.000 pro erstmals berührter Plattform · 14 Tage ab Aktivierung</p><p>2× XP · 2× Punkte · 3× Rundenmünzen · Mystic-Skin · Leertaste: Doppelsprung · 1 Wiederbelebung · Mystic-Welt</p><button id="v64activate" '+(!(d.tokens>0)||v64Active()?'disabled':'')+'>TOKEN AKTIVIEREN</button><button id="v64back">ZURÜCK</button></div>';document.getElementById('v64activate').onclick=()=>{if(d.tokens>0&&!v64Active()){d.tokens--;d.until=Date.now()+14*86400000;v64Save();v64Menu()}};document.getElementById('v64back').onclick=showHome;}
+function v64Info(){const d=v64Data(),xp=d.xp||0;return 'LEVEL '+(1+Math.floor(xp/100))+' · XP '+xp+' · 💎 '+tokens.reduce((n,t)=>n+stock(t),0)+' Token'+(v64Active()?' · AKTIV '+Math.ceil((d.until-Date.now())/86400000)+' Tage':'');}
+function v64Reward(){if(onlineConnected)return;const d=v64Data(),xp=Math.max(0,Math.floor(score/100)-v64XpPaid),coins=Math.max(0,Math.floor(score/500)-v64Paid);if(xp||coins){v64XpPaid+=xp;v64Paid+=coins;d.xp=(d.xp||0)+xp*(v64Active()?5:1)*v65Boost('xp');if(coins){const e=economy();e.coins+=coins*(v64Active()?5:1)*v65Boost('gold');saveEconomy(e)}v64Save();}}
 
-const v65Types=[{id:'gold',name:'Gold Token',chance:1000,days:1,color:'#ffd45a',power:'2× Rundenmünzen'},{id:'xp',name:'XP Token',chance:5000,days:3,color:'#52eaff',power:'2× XP'},{id:'star',name:'Star Token',chance:25000,days:7,color:'#ff83de',power:'2× Punkte'}];
+
+
+const v65Types=[
+ {id:'gold',name:'Gold Token',chance:1000,months:5,color:'#ffcf62',power:'5× Rundenmünzen · zusätzliche Tageskisten gratis'},
+ {id:'xp',name:'XP Token',chance:5000,months:3,color:'#55e9f8',power:'5× XP · alle Skins und Skin-Kisten gratis'},
+ {id:'star',name:'Star Token',chance:25000,months:2,color:'#ff90da',power:'3× Punkte · alle Charaktere, Charakterkisten und Kraftkisten gratis · eine Wiederbelebung pro Runde'}
+];
+const mystic={id:'mystic',name:'Mystic Token',chance:100000,months:1,color:'#c7a6ff',power:'Gesamter Spielshop gratis · Alle Figuren, Skins und Kräfte auf einmal freischalten · 5× XP · 5× Rundenmünzen · 3× Punkte · 3 Wiederbelebungen pro Runde · Doppelsprung mit Leertaste · Mystic-Skin und Mystic-Welt'};
+const tokens=[mystic,...v65Types];
+function term(t){return t.months===1?'1 Monat':t.months+' Monate'}
+function tokenEnd(t,now=Date.now()){
+ const date=new Date(now),day=date.getUTCDate();
+ date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+t.months);
+ const last=new Date(date);last.setUTCMonth(last.getUTCMonth()+1,0);
+ date.setUTCDate(Math.min(day,last.getUTCDate()));return date.getTime()
+}
+function stock(t){const d=v64Data();return (t===mystic?d.tokens:d.rare?.[t.id])||0}
+function endTime(t){const d=v64Data();return (t===mystic?d.until:d.rareUntil?.[t.id])||0}
+function expiry(t){return new Date(endTime(t)).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}
+function freeItem(kind){
+ return v64Active() || (kind==='daily'&&v65Active('gold')) || (kind==='skin'&&v65Active('xp')) || ((kind==='power'||kind==='hero')&&v65Active('star'))
+}
+function charge(wallet,kind,key,cost){
+ if(freeItem(kind))return true;
+ if(message.querySelector('.mj-shop')?.dataset.pass!==shopPass()){showShop();return false}
+ if(wallet[key]<cost){alert('Du brauchst '+cost.toLocaleString('de-DE')+(key==='coins'?' Münzen!':' Gems!'));return false}
+ wallet[key]-=cost;return true
+}
+function shopPass(){return tokens.filter(t=>!onlineConnected&&endTime(t)>Date.now()).map(t=>t.id).join(',')}
+function displayPass(){
+ const panel=message.querySelector('.mj-shop');panel.dataset.pass=shopPass();
+ if(!panel.dataset.pass)return;
+ panel.querySelector('.wallet').insertAdjacentHTML('afterend','<div class="passInfo">'+(v64Active()?'💎 Gesamter Shop gratis bis '+expiry(mystic):v65Types.filter(t=>v65Active(t.id)).map(t=>t.name+' bis '+expiry(t)).join('<br>'))+'<br>Freigeschaltete Inhalte bleiben dauerhaft.</div>');
+ if(v64Active()){
+  const info=panel.querySelector('.passInfo');
+  const all=document.createElement('button');all.id='unlockShop';all.className='gratis';
+  all.textContent='◆ ALLES FREISCHALTEN';
+  info.append(document.createElement('br'),all);
+  all.onclick=()=>{
+    if(!v64Active()){showShop();return}
+    const e=economy(),a=mjAbilityState();
+    e.owned=heroes.map((_,i)=>i);e.skins=mjSkins.map((_,i)=>i);a.owned=mjAbilities.map(x=>x.id);
+    if(a.selected<0)a.selected=a.owned[0];
+    saveEconomy(e);mjSaveAbilities(a);showShop();beep(900,.3,'sine',.06)
+  };
+  if(heroes.every((_,i)=>economy().owned.includes(i))&&mjSkins.every((_,i)=>economy().skins.includes(i))&&mjAbilities.every(a=>mjAbilityState().owned.includes(a.id))){
+    all.disabled=true;all.textContent='✓ Alle Figuren, Skins und Kräfte freigeschaltet'
+  }
+ }
+ for(const [id,kind,label] of [['mjMixedChest','mixed','Normale Kiste'],['mjBuyDailyChest','daily','Zusätzliche Tageskiste'],['mjOpenPowerChest','power','Kraftkiste'],['mjHeroChest','hero','Charakterkiste'],['mjSkinChest','skin','Skin-Kiste']]){
+  if(!freeItem(kind))continue;
+  const btn=document.getElementById(id);let header=btn.previousElementSibling;
+  if(header.tagName==='P'){header.textContent='Beliebig oft kostenlos öffnen.';header=header.previousElementSibling}
+  header.textContent=label;btn.textContent=label.toUpperCase()+' · GRATIS';btn.classList.add('gratis')
+ }
+ for(const btn of panel.querySelectorAll('[data-hero],[data-skin]')){
+  if(!btn.disabled&&freeItem(btn.hasAttribute('data-hero')?'hero':'skin')){btn.textContent='GRATIS';btn.classList.add('gratis')}
+ }
+ for(const h of panel.querySelectorAll('h3'))if(h.textContent.includes(' mit ')&&freeItem(h.textContent.includes('Skins')?'skin':'hero'))h.textContent=h.textContent.split(' mit ')[0]+' · GRATIS';
+}
+function activateToken(t){
+ if(onlineConnected||stock(t)<1||endTime(t)>Date.now())return false;
+ const d=v64Data(),end=tokenEnd(t),previous=JSON.stringify(d);
+ if(t===mystic){d.tokens--;d.until=end}
+ else{d.rare[t.id]--;d.rareUntil??={};d.rareUntil[t.id]=end}
+ try{localStorage.setItem(profileKey('v64'),JSON.stringify(d))}catch(e){v64Cache=JSON.parse(previous);alert('Speichern fehlgeschlagen. Dein Token wurde nicht verbraucht.');return false}
+ beep(980,.22,'sine',.05);return true
+}
+function tokenPanel(special){
+ const list=special?[mystic]:v65Types;
+ message.innerHTML='<div class="menu-panel tokenPanel"><h2>'+(special?'MYSTIC TOKEN':'SELTENE TOKENS')+'</h2><small>Chance pro neuer Plattform</small>'+list.map(t=>{
+ const active=endTime(t)>Date.now();
+ return `<button style="--gem:${t.color}" data-token="${t.id}" ${active||!stock(t)||onlineConnected?'disabled':''}>
+ <span class="gemIcon">◆</span><strong>${t.name}</strong> · ${stock(t)} im Vorrat
+ <small>1 : ${t.chance.toLocaleString('de-DE')} · ${term(t)}</small>
+ <span class="power">${t.power}</span><b>${active?'✓ Aktiv bis '+expiry(t):onlineConnected?'Nur offline':stock(t)?'▶ '+t.name+' aktivieren':'Noch nicht gefunden'}</b></button>`
+ }).join('')+'<small>Die Laufzeit beginnt beim Aktivieren. Weitere Exemplare bleiben im Vorrat. Gratis erhaltene Inhalte behältst du.</small><button id="tokenShop">ZUM SHOP</button><button id="tokenBack">ZURÜCK</button></div>';
+ for(const b of message.querySelectorAll('[data-token]'))b.onclick=()=>{activateToken(list.find(t=>t.id===b.dataset.token));tokenPanel(special)};
+ document.getElementById('tokenShop').onclick=showShop;document.getElementById('tokenBack').onclick=showHome
+}
+function v64Menu(){tokenPanel(true)}
+function v65Menu(){tokenPanel(false)}
+function tokenFound(t){
+ const d=v64Data();if(t===mystic)d.tokens=stock(t)+1;else{d.rare??={};d.rare[t.id]=stock(t)+1}
+ v64Save();v65Burst(player.x+12,player.y,t.color,35);beep(900,.3,'sine',.06);
+ const b=document.createElement('button');b.style.setProperty('--gem',t.color);
+ const active=endTime(t)>Date.now();b.disabled=active;
+ b.textContent='◆ '+t.name+' gefunden · '+(active?'Im Vorrat':'Jetzt aktivieren ('+term(t)+')');
+ document.getElementById('drops').append(b);
+ b.onclick=()=>{if(activateToken(t)){b.disabled=true;b.textContent='✓ '+t.name+' aktiv bis '+expiry(t)}};
+ setTimeout(()=>b.remove(),8000)
+}
+function v65Roll(){for(const t of tokens)if(Math.random()<1/t.chance)tokenFound(t)}
+setInterval(()=>{
+ const panel=message.querySelector('.mj-shop');
+ if(panel&&panel.dataset.pass!==shopPass())showShop();
+ if(message.querySelector('.tokenPanel'))for(const b of message.querySelectorAll('[data-token]')){
+ if(b.querySelector('b').textContent.startsWith('✓')&&endTime(tokens.find(t=>t.id===b.dataset.token))<=Date.now()){tokenPanel(!!message.querySelector('[data-token=mystic]'));break}
+ }
+},1000);
+
 let v65Particles=[],v65Notice='',v65NoticeUntil=0;
 function v65Active(id){return !onlineConnected && (v64Data().rareUntil?.[id]||0)>Date.now()}
-function v65Event(){return ['Münzen-Event','XP-Event','Punkte-Event'][Math.floor(Date.now()/86400000)%3]}
-function v65EventBoost(id){return !onlineConnected&&v65Event()===({gold:'Münzen-Event',xp:'XP-Event',star:'Punkte-Event'})[id]?2:1}
-function v65Boost(id){return (v65Active(id)?2:1)*v65EventBoost(id)}
-function v65Menu(){const d=v64Data();d.rare??={};d.rareUntil??={};message.innerHTML='<div class="menu-panel"><h2>SELTENE TOKENS</h2>'+v65Types.map(t=>'<p style="color:'+t.color+'">'+t.name+' · 1 : '+t.chance.toLocaleString('de-DE')+' · '+t.days+' Tage<br>'+t.power+' · Bestand: '+(d.rare[t.id]||0)+(v65Active(t.id)?' · AKTIV '+Math.ceil((d.rareUntil[t.id]-Date.now())/86400000)+' Tage':'')+'</p><button id="rare'+t.id+'" '+(!d.rare[t.id]||v65Active(t.id)?'disabled':'')+'>AKTIVIEREN</button>').join('')+'<button id="rareback">ZURÜCK</button></div>';for(const t of v65Types)document.getElementById('rare'+t.id).onclick=()=>{if(d.rare[t.id]>0&&!v65Active(t.id)){d.rare[t.id]--;d.rareUntil[t.id]=Date.now()+t.days*86400000;v64Save();v65Menu()}};document.getElementById('rareback').onclick=showHome;}
-function v65Events(){message.innerHTML='<div class="menu-panel"><h2>EVENTS</h2><p>Heute: '+v65Event()+' · 2× Bonus</p><p>Wechsel täglich um 00:00 UTC. Nur offline.</p><p>Münzen → XP → Punkte</p><button id="eventback">ZURÜCK</button></div>';document.getElementById('eventback').onclick=showHome;}
+function v65Boost(id){return (v65Active(id)?(id==='star'?3:5):1)}
+
 function v65Burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2;v65Particles.push({x,y,vx:Math.cos(a)*3,vy:Math.sin(a)*3,life:30,color})}if(v65Particles.length>120)v65Particles.splice(0,v65Particles.length-120)}
-function v65Roll(){const d=v64Data();for(const t of v65Types){if(Math.random()<1/t.chance){d.rare??={};d.rare[t.id]=(d.rare[t.id]||0)+1;v64Save();v65Notice=t.name+' GEFUNDEN!';v65NoticeUntil=performance.now()+5000;v65Burst(player.x+12,player.y,t.color,35);beep(900,.3,'sine',.06)}}}
+
 function v65Draw(){ctx.save();for(const p of v65Particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.07;p.life--;ctx.globalAlpha=Math.max(0,p.life/30);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)}v65Particles=v65Particles.filter(p=>p.life>0);ctx.globalAlpha=1;if(performance.now()<v65NoticeUntil){ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.fillStyle='#ffe29b';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText(v65Notice,w/2,h*.24)}ctx.restore()}
 
 function v64Modes(){message.innerHTML='<div class="menu-panel"><h2>SPIELMODI</h2><button id="v64classic">KLASSISCH</button><button id="v64time">ZEITANGRIFF · 60s</button><button id="v64hard">HARDCORE · kleine Plattformen</button><button id="v64world" '+(!v64Active()?'disabled':'')+'>MYSTIC-WELT</button><button id="v64back">ZURÜCK</button></div>';for(const m of ['classic','time','hard','world'])document.getElementById('v64'+m).onclick=()=>{v64Mode=m;start()};document.getElementById('v64back').onclick=showHome;}
 function showHome() {
-  menuBackground.epoch=0;
+  playingControls(false);
+  document.getElementById('drops').replaceChildren();
+  menuBackground.epoch=0;menuBackground.last=0;
   defeatMusic=false;
   startBackgroundMusic();
   message.classList.remove('defeat-screen');
@@ -1136,7 +1293,6 @@ function showHome() {
   running = false;
   // V63: Beim Verlassen ist die Runde wirklich beendet. Keine Zeit,
   // Sprung-/Fähigkeits-Abklingzeiten oder alte Position ins Menü übernehmen.
-  roundStartedAt=0;
   rocketFlight=0;
   mjRulerEffectsUntil=mjRulerShieldUntil=mjRulerMagnetUntil=mjRulerSpeedUntil=mjRulerFlightUntil=0;
   mjLastAbilityUse=0;
@@ -1154,25 +1310,21 @@ function showHome() {
   message.style.display = 'flex';
   const t=textSets[language]||textSets.de;
   message.innerHTML = `<h1>MYSTIC<br>JUMP</h1><p class="subtitle">PIXEL FANTASY · 6 WORLDS</p>`+
-    `<p class="subtitle">V66 · ${v64Info()}</p>`+menuButton('start',t[0],'play')+menuButton('v64modes','SPIELMODI','play')+menuButton('v64token','💎 MYSTIC TOKEN','chest')+menuButton('v65rare','SELTENE TOKENS','chest')+menuButton('v65events','EVENTS','chest')+
-    menuButton('ai',t[1],'robot')+
+    `<p class="subtitle">V71 · ${v64Info()}</p>`+menuButton('start',t[0],'play')+menuButton('v64modes','SPIELMODI','play')+menuButton('v64token','💎 MYSTIC TOKEN','chest')+menuButton('v65rare','SELTENE TOKENS'+(v65Types.some(t=>stock(t))?' ◆':''),'chest')+
     menuButton('characters',t[2],'hero')+
     menuButton('skins','🎨 SKINS','hero')+
     menuButton('shop',t[3],'chest')+
     menuButton('records','🏆 REKORDE','hero')+
-    menuButton('online',t[4],'globe')+
     menuButton('friends',t[5],'friends')+
     menuButton('settings',t[6],'settings')+
     menuButton('language',t[7],'lang')+
-    `<p class="menu-note">PIXEL FANTASY · ONLINE-MODUS VERFÜGBAR</p>`;
+    `<p class="menu-note">PIXEL FANTASY</p>`;
   document.querySelectorAll('.pixel-choice').forEach(b=>b.addEventListener('click',playClick));
-  document.getElementById('start').onclick=()=>{v64Mode='classic';start()};document.getElementById('v64modes').onclick=v64Modes;document.getElementById('v64token').onclick=v64Menu;document.getElementById('v65rare').onclick=v65Menu;document.getElementById('v65events').onclick=v65Events;
-  document.getElementById('ai').onclick=()=>showSubmenu('GEGEN KI','Der KI-Kampf wird als nächstes mit dem Serverprojekt verbunden. Hier ist noch kein echter KI-Kampf aktiv.');
+  document.getElementById('start').onclick=()=>{v64Mode='classic';start()};document.getElementById('v64modes').onclick=v64Modes;document.getElementById('v64token').onclick=v64Menu;document.getElementById('v65rare').onclick=v65Menu;
   document.getElementById('characters').onclick=showCharacters;
   document.getElementById('skins').onclick=showSkins;
   document.getElementById('shop').onclick=showShop;
   document.getElementById('records').onclick=showRecords;
-  document.getElementById('online').onclick=showOnline;
   document.getElementById('friends').onclick=showFriends;
   document.getElementById('settings').onclick=showSettings;
   document.getElementById('language').onclick=showLanguages;
@@ -1240,7 +1392,7 @@ function showLanguages(){
 }
 function togglePause() {
   if (!running) return;
-  paused = !paused;
+  resetClock();paused = !paused;playingControls(!paused);
   if (paused) {
     cancelAnimationFrame(animation);
     message.style.display = 'flex';
@@ -1258,7 +1410,7 @@ function resize() {
   canvas.width = w = r.width;
   canvas.height = h = r.height;
   if (menuActive) { menuCanvas.width = w; menuCanvas.height = h; }
-  if (!running) draw();
+  if (!running&&!menuActive) draw();
 }
 window.addEventListener('resize', resize);
 
@@ -1305,9 +1457,19 @@ function drawPlatformSparkles(p){
  }
  ctx.globalAlpha=1;
 }
+const platformArt=new Map();
 function drawPlatform(p){
- const x=Math.round(p.x), y=Math.round(p.y), ww=Math.round(p.width);
- const pr=(dx,dy,w,h,c)=>pixelRect(x+dx,y+dy,w,h,c);
+ const key=p.type+':'+p.width+':'+(p.moving?1:0)+':'+Math.floor(p.phase*2);
+ let art=platformArt.get(key);
+ if(!art){
+  art=document.createElement('canvas');art.width=Math.ceil(p.width)+8;art.height=48;
+  paintTile(p,art.getContext('2d'));platformArt.set(key,art)
+ }
+ ctx.drawImage(art,Math.round(p.x)-4,Math.round(p.y)-16);
+}
+function paintTile(p,tileCtx){
+ const ww=Math.round(p.width);
+ const pr=(dx,dy,w,h,c)=>{tileCtx.fillStyle=c;tileCtx.fillRect(4+dx,16+dy,w,h)};
  const tile=(c1,c2)=>{for(let i=5;i<ww-5;i+=11){pr(i,11+(i%3),5,3,i%2?c1:c2);pr(i+3,19+(i%4),3,2,c2)}};
  if(p.type==='cloud'){
   pr(5,4,ww-10,12,'#76a9d4');pr(10,-2,ww-22,15,'#e6f7ff');pr(18,-8,ww-40,13,'#fff');pr(3,9,ww-6,6,'#badfff');
@@ -1539,7 +1701,79 @@ function sceneryIsland(x,y,scale=1,castle=false,water=false){const c=sceneryCtx;
  c.restore()}
 function sceneryCloud(x,y,scale=1,opacity=1){const c=sceneryCtx;c.save();c.globalAlpha=opacity;c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
  sceneryPixel(-47,0,96,21,'#b5dff1');sceneryPixel(-38,-13,73,31,'#edf8ff');sceneryPixel(-21,-25,40,36,'#fff');sceneryPixel(-33,-7,78,9,'#fff');sceneryPixel(-41,14,82,5,'#92b9df');c.restore()}
+function alienSky(c,W,H,world,t){
+ const moon=world===3,seed=i=>{const x=Math.sin(27.13*i+77)*43758.54;return x-Math.floor(x)};
+ if(!preferences.animations)t=0;
+ const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))};
+ const oval=(x,y,r,s,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,s,0,0,7);c.fill()};
+ const grad=c.createLinearGradient(0,0,0,H);
+ (moon?['#03071d','#101439','#35396b','#8b81b3']:['#11091c','#301126','#7b1f26','#ff671c']).forEach((a,i)=>grad.addColorStop([0,.42,.71,.88][i],a));
+ box(0,0,W,H,grad);
+ if(moon){
+  for(let i=0;i<180;i++){
+   const x=seed(i)*W,y=seed(i+225)*H*.84;
+   c.globalAlpha=.6+.35*Math.sin(t*1.6+i);
+   box(x,y,1,1,i%3?'#fff5de':'#90caff');
+   if(i%21===0){box(x-2,y,5,1,'#c7e5ff');box(x,y-2,1,5,'#c7e5ff')}
+  }
+  c.globalAlpha=1;
+  const r=Math.min(W*.135,H*.103),cx=W*.79,cy=H*.30;
+  if(preferences.glow){const glow=c.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.7);glow.addColorStop(0,'#5bdeff99');glow.addColorStop(1,'#307bff00');box(cx-2*r,cy-2*r,4*r,4*r,glow)}
+  oval(cx,cy,r+1,r+1,'#91e7ff');
+  c.save();c.clip();
+  box(cx-r,cy-r,r*2,r*2,'#3575ce');
+  for(let j=0;j<2;j++)for(let y=-r;y<=r;y+=2){
+    let u=y/r;
+    const x=cx+r*((j?-.62:.2)+.18*Math.sin(u*6+j)+.08*Math.sin(u*18));
+    if((j?u<.21:u>-.54))box(x,cy+y,r*(.31+.2*Math.cos(u*8+j)),2,'#57c6aa');
+  }
+  for(let i=0;i<34;i++)box(cx-r+seed(i+103)*r*1.8,cy-r+seed(i+307)*2*r,seed(i+31)*r*.85,2,'#ecffff99');
+  const shade=c.createRadialGradient(cx-r*.5,cy-r*.4,0,cx-r*.5,cy-r*.4,r*1.56);
+  shade.addColorStop(0,'#b1fdff66');shade.addColorStop(.52,'#2342a022');shade.addColorStop(.74,'#131d55bb');shade.addColorStop(1,'#090927');
+  box(cx-r,cy-r,r*2,r*2,shade);c.restore();
+  const floor=H*.84;
+  for(let x=0;x<W;x+=3){
+   const y=floor+H*.045*Math.pow(2*x/W-1,2);
+   box(x,y,3,H-y,'#797798');box(x,y,3,2,'#cccdea');box(x,y+3,3,4,'#aaa9ca')
+  }
+  for(let i=0;i<230;i++)box(seed(i)*W,H*(.9+.1*seed(i+52)),1+i%4,1,i%2?'#55577a':'#9895b8');
+  for(let i=0;i<12;i++){
+   const x=(i+seed(i)*.45)*W/12,y=H*(.901+.095*seed(i+7)),a=3+seed(i+4)*Math.min(24,W*.046);
+   oval(x,y,a,a*.26,'#bab9d6');oval(x,y-1,a,a*.23,'#434661');oval(x+a*.14,y,a*.72,a*.15,'#605e81')
+  }
+ }else{
+  const floor=H*.83;
+  for(let i=0;i<6;i++){
+   const x=W*[.01,.07,.17,.79,.92,.99][i],y=H*(.38+.31*seed(i)),w=5+W*.025*seed(i+3);
+   box(x,y,w,floor-y,'#33162a');
+   for(let j=0;j<4;j++)box(x+j*w/4,y-15*seed(i+j),w/4,18,'#33162a');
+   box(x,y,w*.2,floor-y,'#56202a');
+   if(i%2){box(x,y,w*.33,floor-y,'#e84412');for(let j=0;j<8;j++)box(x+1,y+((t*42+j*37)%(floor-y)),w*.13,8,'#ffb32e')}
+  }
+  box(0,floor,W,H-floor,'#ff6515');box(0,floor,W,3,'#ffdc62');
+  for(let i=0;i<130;i++)box(seed(i)*W+Math.sin(t+i)*4,floor+seed(i+99)*H*.17,4+12*seed(i+46),1+i%2,i%3?'#ffaf26':'#c72f18');
+  for(let i=0;i<20;i++){
+   const x=seed(i+16)*W,y=H*(.85+.17*seed(i+77)),a=3+Math.pow((y-floor)/H,1.3)*W*.72;
+   box(x-a,y,a*2,6,'#a62619');box(x-a,y-1,a*2,5,'#311025');box(x-a*.74,y-3,a*1.4,4,'#511726')
+  }
+  if(preferences.particles)for(let i=0;i<90;i++){
+   let f=(seed(i+18)+t*(.03+.04*seed(i)))%1;
+   c.globalAlpha=1-f;box(W*seed(i+57)+Math.sin(t+i)*5,floor*(1-f),1+i%2,2+i%3,i%2?'#ffe075':'#ff751e')
+  }
+  c.globalAlpha=1
+ }
+}
+
+let sceneryKey='',lastSky=-100;
 function drawScenery(){
+ const key=[w,h,currentWorld(),mjIsNightV28(),preferences.glow,preferences.particles].join('/');
+ if(key!==sceneryKey||gameTick<lastSky||(preferences.animations&&gameTick-lastSky>=3)){
+  sceneryKey=key;lastSky=gameTick;paintLandscape()
+ }
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(sceneryCanvas,0,0,w,h);ctx.restore();
+ drawSmoke()
+}
+function paintLandscape(){
  const world=currentWorld(), sw=Math.ceil(w/2),sh=Math.ceil(h/2);
  if(sceneryCanvas.width!==sw||sceneryCanvas.height!==sh){sceneryCanvas.width=sw;sceneryCanvas.height=sh}
  const c=sceneryCtx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
@@ -1547,6 +1781,7 @@ function drawScenery(){
  const nightSky=mjIsNightV28();
  const pal=nightSky?['#030716','#0b1732','#192b49','#13223c']:(world===2?['#142b49','#607d9e','#8197ac','#344b65']:palettes[world===3?2:world===4?3:world]),t=gameTick/60;
  const sky=c.createLinearGradient(0,0,0,sh);sky.addColorStop(0,pal[0]);sky.addColorStop(.55,pal[1]);sky.addColorStop(1,pal[2]);c.fillStyle=sky;c.fillRect(0,0,sw,sh);
+ if(world===3||world===4)alienSky(c,sw,sh,world,t);else{
  // Sonne mit mehreren leuchtenden Schichten und rotierenden Pixelstrahlen.
  const sx=sw*.77,sy=sh*.19;
  if(!nightSky&&world!==2&&world!==3&&world!==4){if(preferences.glow){const glow=c.createRadialGradient(sx,sy,4,sx,sy,77);glow.addColorStop(0,'#fffce5');glow.addColorStop(.22,'#fff4bfaa');glow.addColorStop(.65,'#ffdb8566');glow.addColorStop(1,'#ffdb8500');c.fillStyle=glow;c.fillRect(sx-78,sy-78,156,156);
@@ -1554,7 +1789,7 @@ function drawScenery(){
  }c.fillStyle='#ffe9a0';c.beginPath();c.arc(sx,sy,21,0,7);c.fill();c.fillStyle='#fffbe0';c.beginPath();c.arc(sx-3,sy-3,16,0,7);c.fill()}
  else if(!nightSky){c.fillStyle=world===3?'#e4eeff':world===2?'#c9d9fa':'#ffb169';c.beginPath();c.arc(sx,sy,world===3?19:25,0,7);c.fill()}
  // Fernberge und Wolken haben getrennte Parallax-Geschwindigkeiten.
- for(let layer=0;layer<3;layer++){const step=90-layer*9,drift=(score*.008*(layer+1))%step,base=sh*(.55+layer*.12);c.fillStyle=[pal[3],world===4?'#513044':'#6086a2',world===4?'#5b3546':'#426f85'][layer];c.globalAlpha=.55+layer*.13;
+ if(world===0)for(let layer=0;layer<3;layer++){const step=90-layer*9,drift=(score*.008*(layer+1))%step,base=sh*(.55+layer*.12);c.fillStyle=[pal[3],world===4?'#513044':'#6086a2',world===4?'#5b3546':'#426f85'][layer];c.globalAlpha=.55+layer*.13;
  for(let i=-2;i<sw/step+3;i++){const x=i*step-drift,peak=base-32-((i*17+layer*13+300)%5)*8;c.beginPath();c.moveTo(x-25,sh);c.lineTo(x,base);c.lineTo(x+step*.5,peak);c.lineTo(x+step+20,base+15);c.lineTo(x+step+35,sh);c.fill();
  const mx=x+step*.5;
  c.fillStyle='#19295936';c.beginPath();c.moveTo(mx,peak);c.lineTo(mx+9,peak+30);c.lineTo(mx+4,peak+28);c.lineTo(mx+19,base+35);c.lineTo(x+step+20,base+15);c.fill();
@@ -1576,6 +1811,7 @@ function drawScenery(){
  }
  // Detaillierter Vordergrund mit Baumkronen, Blumen, Steintexturen und schwingendem Gras.
  if(world===0||world===1||world===5){for(let i=0;i<8;i++){const xx=((i*91-score*.022)%(sw+110)+(sw+110))%(sw+110)-40;const yy=world===0?sh-13+4*Math.sin(xx*.042)+3*Math.sin(xx*.14):sh*.92+(i%3)*18;sceneryTree(xx,yy,.66+(i%2)*.24,i);for(let k=0;k<5;k++){const gx=xx-27+k*13;sceneryPixel(gx+Math.sin(t*2+k+i)*2,yy+3,2,6,k%2?'#a6e476':'#4fae65');sceneryPixel(gx+4,yy+1,3,3,k%2?'#ffe1a6':'#f8a8c7')}}}
+ }
  // V26: Lebendige Welten – Schneeflocken, Sturmfunken, Asche und Himmelsstaub.
  if(preferences.particles){
   for(let i=0;i<28;i++){
@@ -1591,7 +1827,8 @@ function drawScenery(){
  // Sternchen / Glühwürmchen
  for(let i=0;i<42;i++){const xx=((i*79+13)%1009)/1009*sw,yy=((i*193+31)%997)/997*sh;const a=.16+.55*(.5+.5*Math.sin(t*2+i));c.globalAlpha=a;sceneryPixel(xx,yy,i%9===0?3:1,i%9===0?3:1,world===4?'#ffd1a0':'#fff8cd')}c.globalAlpha=1;
  if(world===2){for(let i=0;i<95;i++){const rx=((i*83+gameTick*(5+i%3))%(sw+30))-10,ry=(i*71+gameTick*(9+i%4))%(sh+25);c.fillStyle=i%4===0?'#d5e8fa':'#93b7d2';c.fillRect(rx,ry,1,8)}if(gameTick%145<7){c.fillStyle='#d6ebff99';c.fillRect(sw*.64,sh*.04,4,sh*.2);c.fillRect(sw*.61,sh*.2,10,3);c.fillRect(sw*.60,sh*.2,3,sh*.17)}}
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(sceneryCanvas,0,0,w,h);ctx.restore();
+ }
+function drawSmoke(){
  for(const puff of rocketSmoke){ctx.globalAlpha=puff.life/24*.7;ctx.fillStyle='#f7ecdc';ctx.fillRect(puff.x-5+(24-puff.life)*.2,puff.y,10+(24-puff.life)*.6,9+(24-puff.life)*.6);puff.life--}ctx.globalAlpha=1;rocketSmoke=rocketSmoke.filter(p=>p.life>0);
 }
 function drawRidingRocket(){
@@ -1613,7 +1850,7 @@ function drawAtmosphereV28(){
  }
  mjLastNightV28=night;
  ctx.save();
- if(night){
+ if(night&&dimension!==3&&dimension!==4){
    ctx.fillStyle='rgba(1,4,18,.48)';ctx.fillRect(0,0,w,h);
    // Mondschein und kleine glitzernde Pixelsterne.
    const moonX=w*.82,moonY=h*.16;
@@ -1722,14 +1959,12 @@ function drawAtmosphereV28(){
 
 function draw(){
   if(!w||!h)return;
-  ctx.clearRect(0,0,w,h);
   drawScenery();
   drawAtmosphereV28();
-  platforms.forEach(p=>{if(!p.used){drawPlatform(p);drawBonus(p);if(p.cometBreakAt){ctx.save();ctx.strokeStyle='#ffb55a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x+8,p.y);ctx.lineTo(p.x+p.width*.48,p.y+14);ctx.lineTo(p.x+p.width-7,p.y+2);ctx.stroke();ctx.restore();}}});
-  platforms.forEach(drawPlatformSparkles);
+  platforms.forEach(p=>{if(!p.used&&p.y>=-32&&p.y<=h+60){drawPlatform(p);drawBonus(p);if(p.cometBreakAt){ctx.save();ctx.strokeStyle='#ffb55a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x+8,p.y);ctx.lineTo(p.x+p.width*.48,p.y+14);ctx.lineTo(p.x+p.width-7,p.y+2);ctx.stroke();ctx.restore();}}});
+  platforms.forEach(p=>{if(p.y>=0&&p.y<h+36)drawPlatformSparkles(p)});
   drawComets();
-  if(rocketFlight>0){drawRidingRocket()}else{drawHuman()}
-  drawOnlinePlayers();
+  if(rocketFlight>0){drawRidingRocket()}else{drawHuman(ctx,selectedHero,player,roundSkin)}
 
   if(v64Mode==='world'&&v64Active()){ctx.fillStyle='rgba(112,35,190,.22)';ctx.fillRect(0,0,w,h);ctx.fillStyle='#e9bfff';for(let i=0;i<35;i++){let x=(i*137)%w,y=(i*83+gameTick*.4)%h;ctx.fillRect(x,y,3,3);}}
   if(v64Active()&&player){ctx.fillStyle='#a855f7';ctx.fillRect(player.x+6,player.y+17,17,12);ctx.fillStyle='#f4d5ff';ctx.fillRect(player.x+12,player.y+20,5,5);}
@@ -1827,25 +2062,41 @@ function updateComets(shift){
  comets=comets.filter(c=>c.impact!==1&&c.y<h+100);
  for(const p of platforms){if(p.cometBreakAt&&gameTick>=p.cometBreakAt)p.used=true;}
 }
-function frame(){
+// Keep the original jump arc: advance in whole simulation steps, then paint once.
+let previousTime=null, debt=0, roundSkin=-1;
+function resetClock(){previousTime=null;debt=0}
+document.addEventListener('visibilitychange',resetClock);
+function frame(time=performance.now()){
+ if(!running||paused)return;
+ if(previousTime===null)debt=1;
+ else debt+=Math.min(100,Math.max(0,time-previousTime))*.06*Math.min(1.5,Math.max(1,Number(preferences.tempo)/100||1));
+ previousTime=time;
+ if(debt>=.999999){
+  while(debt>=.999999 && running && !paused){
+   debt-=1;
+   stepGame();
+   if(worldTransition){debt=0;break}
+  }
+  saveBest();updateHud();draw();
+ }
+ if(running&&!paused)animation=requestAnimationFrame(frame);
+}
+function stepGame(){
   if(!running||paused)return;
   if(worldTransition){
     const elapsed=performance.now()-worldTransition.start;
     if(elapsed>=1800){worldTransition=null;document.getElementById("worldTransitionLabel").style.display="none";}
-    else {draw();animation=requestAnimationFrame(frame);return;}
+    else return;
   }
   gameTick++;
   if(gameTick%15===0)mjUpdateAbilityHud();
-  if(onlineConnected && roundStartedAt && performance.now()-roundStartedAt>=180000){
-    onlineGameOver('time');return;
-  }
-  if(gameTick%8===0)updateHud();
-  if(gameTick%5===0)sendOnlinePosition();
+
+
   const world=currentWorld();
   // Spielergeschwindigkeit bleibt in ALLEN Dimensionen gleich.
   const speed=performance.now()<mjRulerSpeedUntil?13.8:4.6;
-  const right=!!(keys.ArrowRight||keys.d);
-  const left=!!(keys.ArrowLeft||keys.a);
+  const right=!!(arrows[1].classList.contains("held")||keys.ArrowRight||keys.d);
+  const left=!!(arrows[0].classList.contains("held")||keys.ArrowLeft||keys.a);
   player.vx=(right?speed:0)-(left?speed:0);
   if(right&&!left)player.facing=1;
   else if(left&&!right)player.facing=-1;
@@ -1860,7 +2111,7 @@ function frame(){
     player.y=h*.39;
     platforms.forEach(p=>p.y+=shift);
     comets.forEach(c=>{if(!c.impact)c.y+=shift;});
-    score+=shift*(v64Active()?2:1)*v65Boost('star');
+    score+=shift*(v64Active()?3:1)*v65Boost('star');
   }
   // Bewegte Plattformen; Wolken verschwinden beim ersten Kontakt.
   for(const p of platforms){
@@ -1875,7 +2126,7 @@ function frame(){
     if(rocketFlight===0&&player.vy>0&&prevBottom<=p.y+8&&player.y+39>=p.y&&
        player.x+23>p.x&&player.x+3<p.x+p.width){
       player.y=p.y-39;v64Jump=false;v65Burst(player.x+12,p.y,'#d5efff',8);
-      if(!p.v64Rolled&&!onlineConnected){p.v64Rolled=true;v65Roll();if(Math.random()<1/100000){const d=v64Data();d.tokens=(d.tokens||0)+1;v64Save();beep(1100,.5,'sine',.08);alert('💎 MYSTIC TOKEN GEFUNDEN! Aktiviere ihn im Hauptmenü.');}}
+      if(!p.v64Rolled&&!onlineConnected){p.v64Rolled=true;v65Roll();}
       player.vy=-(11.7+Math.min(2.5,world*.38))*(1+mjHeroJumpBonuses[selectedHero]/100);
       if(p.bonus==='rocket'){
         rocketFlight=76;player.vy=-19;beep(780,.34,'sawtooth',.065);p.bonus=null;
@@ -1909,15 +2160,12 @@ function frame(){
     worldTransition={from:lastWorld,to:now,start:performance.now()};lastWorld=now;beep(760,.32,'sine',.05);
     const label=document.getElementById("worldTransitionLabel");label.textContent="✦ "+worldNames[now]+" ✦";label.style.display="block";
   }
-  v64Reward();saveBest();updateHud();
-  scoreEl.style.fontSize='12px';scoreEl.style.maxWidth='65%';scoreEl.style.paddingTop='5px';
-  draw();
-  if(v64Mode==='time'&&!onlineConnected&&performance.now()-v64Start>=60000){running=false;v64Reward();message.style.display='flex';message.innerHTML='<h1>ZEIT ABGELAUFEN</h1><p>'+Math.floor(score)+' Punkte</p><button id="menu">HAUPTMENÜ</button>';document.getElementById('menu').onclick=showHome;return;}
+  v64Reward();
+  if(v64Mode==='time'&&!onlineConnected&&performance.now()-v64Start>=60000){running=false;playingControls(false);v64Reward();message.style.display='flex';message.innerHTML='<h1>ZEIT ABGELAUFEN</h1><p>'+Math.floor(score)+' Punkte</p><button id="menu">HAUPTMENÜ</button>';document.getElementById('menu').onclick=showHome;return;}
   if(player.y>h+50){
-    if(v64Active()&&!v64Revive){v64Revive=true;v64Jump=false;player.x=w/2-12;player.y=h*.45;player.vy=-12;platforms.push({x:w/2-45,y:h*.7,width:90,type:'grass',used:false,baseX:w/2-45,phase:0});animation=requestAnimationFrame(frame);return;}
-    if(onlineConnected){onlineDeaths++;onlineSend({type:'defeat'});onlineGameOver('fall');return;}
+    if(v64Revive<((v64Active()?3:0)+(v65Active('star')?1:0))){v64Revive++;v65Notice='♥ Wiederbelebt';v65NoticeUntil=performance.now()+1500;v64Jump=false;player.x=w/2-12;player.y=h*.45;player.vy=-12;platforms.push({x:w/2-45,y:h*.7,width:90,type:'grass',used:false,baseX:w/2-45,phase:0});return;}
     saveBest();updateHud();
-    running=false;
+    running=false;playingControls(false);
     message.style.display='flex';
     message.classList.add('defeat-screen');
     playDefeatSound();
@@ -1926,12 +2174,10 @@ function frame(){
     document.getElementById('menu').onclick=showHome;
     return;
   }
-  animation=requestAnimationFrame(frame);
 }
 
 function start() {
-  v64Start=performance.now();v64Paid=0;v64XpPaid=0;v64Jump=false;v64Revive=false;
-  roundStartedAt=performance.now();
+  lastSky=-100;v64Start=performance.now();v64Paid=0;v64XpPaid=0;v64Jump=false;v64Revive=0;
   defeatMusic=false;
   startBackgroundMusic();
   message.classList.remove('defeat-screen');
@@ -1944,7 +2190,8 @@ function start() {
   resize();
   reset();
   message.style.display = 'none';
-  running = true;
+  scoreEl.style.fontSize='12px';scoreEl.style.maxWidth='65%';scoreEl.style.paddingTop='5px';
+  roundSkin=mjEquippedSkin();resetClock();running = true;playingControls(true);
   updateDisplayOptions();
   mjLastAbilityUse=0;mjUpdateAbilityHud();
   frame();
@@ -1953,6 +2200,7 @@ function start() {
 // Eingaben normalisieren, damit Groß-/Kleinschreibung und verlorene keyup-Events
 // keinen dauerhaften Links- oder Rechtslauf verursachen.
 function clearMovementKeys(){
+  held.clear();syncArrows();
   keys = {};
   if(player) player.vx = 0;
 }
@@ -1975,7 +2223,58 @@ window.addEventListener('keyup', e => {
   if(mjIsTyping())return;
   keys[key]=false;
 });
-for(const [id,key] of [['touchLeft','ArrowLeft'],['touchRight','ArrowRight']]){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,()=>keys[key]=false)}
+const pad=document.getElementById('touchPad');
+const held=new Map();
+const arrows=[document.getElementById('touchLeft'),document.getElementById('touchRight')];
+function syncArrows(){
+ const active=[...held.values()];
+ arrows.forEach(b=>b.classList.toggle('held',active.includes(b)));
+}
+function releaseArrow(e){
+ if(held.delete(e.pointerId))syncArrows()
+}
+function playingControls(on){
+ clearMovementKeys();
+ game.classList.toggle('playing',on);
+}
+const blockNative=e=>{if(e.cancelable)e.preventDefault()};
+for(const type of ['contextmenu','selectstart','dragstart','gesturestart']){
+ game.addEventListener(type,e=>{
+  if(game.classList.contains('playing')&&game.dataset.device==='touch')blockNative(e)
+ },{capture:true,passive:false});
+}
+for(const button of arrows){
+ button.draggable=false;
+ button.addEventListener('pointerdown',e=>{
+  if(!running||paused||e.button!==0)return;
+  blockNative(e);held.set(e.pointerId,button);syncArrows();
+  try{button.setPointerCapture(e.pointerId)}catch{}
+ });
+ button.addEventListener('lostpointercapture',releaseArrow);
+ for(const type of ['touchstart','touchmove'])button.addEventListener(type,blockNative,{passive:false});
+}
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,releaseArrow,true);
+window.addEventListener('pagehide',clearMovementKeys);
+document.getElementById('touchPause').onclick=togglePause;
+document.getElementById('touchJump').onclick=()=>{if(running&&!paused&&v64Active()&&!v64Jump){v64Jump=true;player.vy=-13;beep(800,.1)}};
+const abilityButton=document.getElementById('mjAbilityHud');
+abilityButton.addEventListener('click',()=>{if(game.dataset.device==='touch')mjUseAbility()});
+function devicePicker(){
+ clearMovementKeys();
+ activateMenuScene();
+ message.style.display='flex';
+ message.innerHTML=`<section class="devicePicker" aria-labelledby="deviceTitle">
+ <div class="gameLogo">MYSTIC<br>JUMP</div>
+ <h2 id="deviceTitle">Womit spielst du?</h2>
+ <div class="deviceOptions">
+ <button id="computer" data-mode="computer"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M5 4H59V35H5ZM32 35V44M20 44H44M6 28H58"/><path d="M24 12L19 17L24 22M40 12L45 17L40 22"/></svg><strong>Computer</strong><small>Tastatur · ← → oder A / D</small></button>
+ <button id="mobile" data-mode="touch"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M8 3H44V14M32 44H8V3M10 36H31M20 40H23M36 17H56V45H36ZM44 40H48"/></svg><strong>Handy &amp; iPad</strong><small>Zum Laufen Pfeile halten</small></button>
+ </div></section>`;
+ for(const btn of message.querySelectorAll('[data-mode]'))btn.onclick=()=>{
+  game.dataset.device=btn.dataset.mode;
+  showHome();
+ };
+}
 window.addEventListener('blur',clearMovementKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMovementKeys();});
 // Lokaler Test-Prototyp: Passwort-Verifier statt Klartext, keine Server-Synchronisierung.
@@ -1986,7 +2285,7 @@ async function passwordHash(password,salt){
   const derived=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},key,256);
   return Array.from(new Uint8Array(derived),v=>v.toString(16).padStart(2,'0')).join('');
 }
-function enterGuest(){currentAccount='gast';bestScore=0;selectedHero=0;try{loadProfile()}catch(e){bestScore=0;selectedHero=0;}showHome();}
+function enterGuest(){const portal=localStorage.getItem('studioSession')&&localStorage.getItem('mg_current_session');currentAccount=portal?'portal:'+portal.toLowerCase():'gast';if(portal)preferences.playerName=portal;bestScore=0;selectedHero=0;try{loadProfile()}catch(e){bestScore=0;selectedHero=0;}showHome();}
 function showAuth(mode='welcome'){
   cancelAnimationFrame(animation);running=false;paused=false;currentAccount=null;activateMenuScene();message.style.display='flex';
   if(mode==='welcome'){
@@ -2012,79 +2311,13 @@ function showAuth(mode='welcome'){
   };
 }
 
-// Echter WebSocket-Mehrspieler-Modus: Server verwaltet öffentliche und private Räume.
-let onlineSocket=null,onlineRoom=null,onlineId=null,onlinePlayers=new Map(),onlineConnected=false;
-let onlineKills=0, onlineDeaths=0, roundStartedAt=0;
-function onlineGameOver(reason){
-  if(!running)return;
-  running=false;cancelAnimationFrame(animation);
-  saveBest();playDefeatSound();
-  message.style.display='flex';message.classList.add('defeat-screen');
-  const safeReason=reason==='time'?'RUNDE BEENDET!':'VERLOREN!';
-  message.innerHTML='<h1>'+safeReason+'</h1><p class="defeat-stats">PUNKTE: '+Math.floor(score).toLocaleString('de-DE')+
-    '<br>KILLS: '+onlineKills+'<br>NIEDERLAGEN: '+onlineDeaths+'</p>'+
-    '<button id="start">↻ NOCHMAL SPIELEN</button><button id="menu">HAUPTMENÜ</button>';
-  document.getElementById('start').onclick=start;
-  document.getElementById('menu').onclick=showHome;
-}
-function onlineStatus(text){const e=document.getElementById('onlineStatus');if(e)e.textContent=text;}
-function onlineSend(payload){if(onlineSocket&&onlineSocket.readyState===WebSocket.OPEN)onlineSocket.send(JSON.stringify(payload));}
-function onlineDisconnect(){if(onlineSocket){onlineSocket.onclose=null;onlineSocket.close();}onlineSocket=null;onlineRoom=null;onlineId=null;onlineConnected=false;onlinePlayers.clear();document.getElementById('playerCount').textContent='● OFFLINE · 1 SPIELER';}
-function connectOnline(action,code=''){
-  onlineDisconnect();onlineStatus('Verbinde mit dem Spielserver …');
-  if(location.protocol==='file:'){onlineStatus('Bitte das Spiel über http://localhost:3000 öffnen, nicht als HTML-Datei.');return;}
-  const protocol=location.protocol==='https:'?'wss:':'ws:';
-  const ws=new WebSocket(protocol+'//'+location.host);onlineSocket=ws;
-  ws.onopen=()=>onlineSend({type:action,code,name:(currentAccount&&currentAccount!=='gast'?currentAccount:'Spieler'),hero:selectedHero});
-  ws.onerror=()=>onlineStatus('Server nicht erreichbar. Bitte Server starten.');
-  ws.onclose=()=>{if(onlineSocket===ws){onlineConnected=false;onlineStatus('Verbindung zum Server getrennt.');document.getElementById('playerCount').textContent='● OFFLINE';}};
-  ws.onmessage=event=>{let msg;try{msg=JSON.parse(event.data)}catch{return}
-    if(msg.type==='error'){onlineStatus(msg.message);return;}
-    if(msg.type==='stats'){onlineKills=msg.kills||0;onlineDeaths=msg.deaths||0;return;}
-    if(msg.type==='joined'){
-      onlineId=msg.id;onlineRoom=msg.room;onlineConnected=true;onlinePlayers.clear();
-      onlineKills=0;onlineDeaths=0;
-      onlineStatus('Verbunden! Raum: '+msg.room+' · '+(msg.private?'Privat':'Öffentlich')+' · '+msg.count+' Spieler');
-      const codeEl=document.getElementById('roomCode');if(codeEl)codeEl.textContent=msg.private?'Einladungscode: '+msg.room:'Öffentlicher Raum: '+msg.room;
-      const btn=document.getElementById('onlinePlay');if(btn)btn.disabled=false;
-    }
-    if(msg.type==='state'){
-      onlinePlayers.clear();for(const p of msg.players){if(p.id!==onlineId)onlinePlayers.set(p.id,p);}
-      document.getElementById('playerCount').textContent='● ONLINE · '+msg.players.length+' SPIELER';
-      const count=document.getElementById('roomPlayers');if(count)count.textContent=msg.players.length+' Spieler im Raum';
-    }
-  };
-}
-function sendOnlinePosition(){if(!onlineConnected||!running||!player)return;onlineSend({type:'position',x:Math.round(player.x),y:Math.round(player.y),width:Math.round(w),height:Math.round(h),score:Math.floor(score),world:currentWorld(),facing:player.facing});}
-function drawOnlinePlayers(){if(!onlineConnected)return;ctx.save();for(const p of onlinePlayers.values()){
-  if(p.world!==currentWorld()||typeof p.x!=='number'||typeof p.y!=='number')continue;
-  const x=p.x*w/Math.max(1,p.width||w),y=p.y*h/Math.max(1,p.height||h);
-  // Eigener sichtbarer Pixel-Sprite für andere Spieler.
-  ctx.fillStyle='#20243b';ctx.fillRect(x+4,y+1,17,32);
-  ctx.fillStyle=['#65b9ff','#f6a6ff','#7be4aa','#f8d174','#bfa8ff','#ff9b7e'][Math.abs(p.hero||0)%6];ctx.fillRect(x+6,y+12,13,17);
-  ctx.fillStyle='#f2c39d';ctx.fillRect(x+7,y+4,11,10);ctx.fillStyle='#4b3441';ctx.fillRect(x+6,y+1,13,5);
-  ctx.fillStyle='#283b60';ctx.fillRect(x+6,y+28,5,7);ctx.fillRect(x+14,y+28,5,7);
-  ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#18213d';ctx.strokeText(p.name||'Spieler',x+12,y-5);ctx.fillStyle='#fff5c7';ctx.fillText(p.name||'Spieler',x+12,y-5);
-}ctx.restore();}
-function showOnline(){
-  playClick();message.style.display='flex';message.innerHTML=`<div class="menu-panel"><h2>🌍 ONLINE MULTIPLAYER</h2>
-  <p>Mit anderen Spielern in Echtzeit springen. Eine Runde dauert 3 Minuten.</p>
-  <button id="publicRoom">🌍 ÖFFENTLICH SPIELEN</button>
-  <button id="privateRoom">🔐 PRIVATEN SERVER HOSTEN</button>
-  <p><input id="joinCode" maxlength="6" placeholder="6-stelliger Raumcode" style="text-transform:uppercase;width:95%"></p>
-  <button id="joinRoom">👥 MIT CODE BEITRETEN</button>
-  <p id="onlineStatus" aria-live="polite">Noch nicht verbunden.</p><p id="roomCode"></p><p id="roomPlayers"></p>
-  <button id="onlinePlay" disabled>▶ GEMEINSAM SPIELEN</button><button id="leaveOnline">VERLASSEN / ZURÜCK</button>
-  <p style="font-size:11px">Benötigt einen laufenden Server. Keine Chatfunktion.</p></div>`;
-  document.getElementById('publicRoom').onclick=()=>connectOnline('public');
-  document.getElementById('privateRoom').onclick=()=>connectOnline('create');
-  document.getElementById('joinRoom').onclick=()=>{const code=document.getElementById('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){onlineStatus('Bitte einen 6-stelligen Code eingeben.');return;}connectOnline('join',code)};
-  document.getElementById('onlinePlay').onclick=()=>{if(onlineConnected)start()};
-  document.getElementById('leaveOnline').onclick=()=>{onlineDisconnect();showHome()};
-}
-
+const onlineConnected=false;
 // Offline-Version: direkt das sichtbare Hauptmenü anzeigen; Login bleibt optional.
-enterGuest();
+enterGuest();devicePicker();
+if(currentAccount.startsWith('portal:')){
+ const back=document.createElement('a');back.href='./index.html';back.textContent='‹ Portal';back.className='portalBack';game.append(back);
+ const style=document.createElement('style');style.textContent='.portalBack{display:none}.menu-mode .portalBack{display:block;position:absolute;z-index:12;top:7px;left:8px;background:#17294b;border:1px solid #efcd87;color:#fff4d8;text-decoration:none;padding:6px 12px;border-radius:6px;font:bold 13px monospace}.menu-mode #ownerTag{display:none}@media(max-width:720px){.menu-mode #playerCount{display:none}}';document.head.append(style)
+}
 resize();
 </script>
 </body>
