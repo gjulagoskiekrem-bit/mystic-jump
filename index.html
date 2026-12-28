@@ -1261,7 +1261,7 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
 })()
 </script>
 <style>
-#mvoice{position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 26px);overflow:auto;background:#17172c;color:#f6f5ff;border:1px solid #625bb1;border-radius:20px;box-shadow:0 12px 40px #000b;font:15px system-ui;padding:14px;touch-action:manipulation}
+#mvoice{position:fixed;box-sizing:border-box;max-height:calc(100vh - 26px);z-index:2147483647;right:12px;bottom:12px;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 26px);overflow:auto;background:#17172c;color:#f6f5ff;border:1px solid #625bb1;border-radius:20px;box-shadow:0 12px 40px #000b;font:15px system-ui;padding:14px;touch-action:manipulation}
 #mvoice[hidden],#mvoice [hidden]{display:none!important}
 #mvoice *{box-sizing:border-box;font-family:inherit}
 #mvoice .mvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1277,19 +1277,37 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
 #mvoice #mvvideo{width:100%;max-height:44vh;background:#0b0b16;border-radius:12px;margin:10px 0;object-fit:contain}
 #mvoice #mvpanel{margin-top:12px}
 #mvoice #mvbuttons>button{flex:1}
-#mvoice.mini{width:auto;max-width:calc(100vw - 24px);padding:9px}
-#mvoice.mini #mvpanel,#mvoice.mini #mvbuttons,#mvoice.mini #mvvideo{display:none!important}
+#mvoice.mini{width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:9px}
+#mvoice.mini #mvpanel,#mvoice.mini #mvvideo{display:none!important}
 #mvoice .mvwarning{color:#ffb1b8;font-size:13px;margin-top:8px}
 #mvoice .mvlevel{height:5px;border-radius:4px;background:#34314e;overflow:hidden}#mvoice .mvlevel span{display:block;height:100%;background:#c9ff76;width:0%}
+#mvoice #mvbuttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 0}
+#mvoice #mvbuttons button{padding:9px 5px;line-height:1.25;font-size:14px}
+#mvoice #mvshare{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;background:#c9ff76;color:#16331c;border:1px solid #c9ff76}
+#mvoice #mvshare:disabled{opacity:1;color:#cac5f0;background:#302f4b;border-color:#514c79;cursor:default}
+#mvoice #mvshare.sharing{background:#54253d;border-color:#fb92ac;color:#ffdae4}
+#mvoice #mvcontrols{position:sticky;top:-14px;z-index:2;background:#17172c;padding:10px 0;margin-top:-10px}
+#mvoice.mini #mvcontrols{top:-9px;padding-bottom:0}
+#mvoice #mvpanel{margin-top:0}
+#mvoice #mvpanel summary{font-weight:600;cursor:pointer;color:#d4cff6;padding:8px 0;font-size:14px}
+#mvoice #mvpanel input[type=checkbox]{accent-color:#c9ff76;vertical-align:middle}
+#mvoice button:focus-visible,#mvoice summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#mvoice #mverror:empty{display:none}
+@media(max-height:400px){#mvoice #mvcontrols{position:static}}
 </style>
 <div id="mvoice" hidden role="region" aria-label="Mystic Anruf">
- <div class="mvrow"><div class="mvtitle"><strong id="mvname">Mystic Anruf</strong><small id="mvstatus">Bereit</small></div><button id="mvmin" aria-label="Anruf minimieren">−</button><button id="mvclose" aria-label="Anruf beenden oder Einstellungen schließen">×</button></div>
- <video id="mvvideo" autoplay playsinline muted hidden></video>
+ <div id="mvcontrols"><div class="mvrow"><div class="mvtitle"><strong id="mvname">Mystic Anruf</strong><small id="mvstatus">Bereit</small></div><button id="mvmin" aria-label="Anruf minimieren">−</button><button id="mvclose" aria-label="Anruf beenden oder Einstellungen schließen">×</button></div>
+
  <div id="mvbuttons" class="mvrow" style="margin-top:12px">
   <button id="mvaccept" class="green" hidden>Annehmen</button><button id="mvdecline" class="red" hidden>Ablehnen</button>
-  <button id="mvmute" hidden>Mikro aus</button><button id="mvshare" hidden>Bildschirm teilen</button><button id="mvhang" class="red" hidden>Auflegen</button>
+  <button id="mvmute" hidden>Mikro aus</button><button id="mvshare" disabled><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M8 21h8m-4-4v4m0-8V7m-3 3 3-3 3 3"/></svg><span id="mvsharelabel">Bildschirm teilen</span></button><button id="mvhang" class="red" hidden>Auflegen</button>
  </div>
- <div id="mvpanel">
+ </div>
+ <div id="mverror" class="mvwarning" role="alert"></div>
+ <video id="mvvideo" autoplay playsinline muted hidden></video>
+ <details id="mvpanel" open><summary>Audio &amp; Übertragung</summary>
+  <label><input id="mvecho" type="checkbox" checked> Zusätzlicher Echo-Schutz</label>
+  <p class="mvsmall">Dämpft leise Rückkopplungen bei Lautsprecherbetrieb. Mit Kopfhörern kannst du den Zusatzschutz ausschalten.</p>
   <label>Mikrofon-Lautstärke <b id="mvmictext">100 %</b><input type="range" min="0" max="100" value="100" id="mvmic" aria-label="Mikrofonlautstärke"></label>
   <div class="mvlevel"><span id="mvlevel"></span></div>
   <label>Gesprächs-Lautstärke <b id="mvvoltext">100 %</b><input type="range" min="0" max="100" value="100" id="mvvol" aria-label="Gesprächslautstärke"></label>
@@ -1297,9 +1315,8 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
   <label>Klingelton &amp; Abo-Ton <b id="mvringtext">70 %</b><input type="range" min="0" max="100" value="70" id="mvring" aria-label="Klingeltonlautstärke"></label>
   <label><input id="mvtab" type="checkbox"> Tab-Ton beim Teilen mitsenden</label>
   <div class="mvrow"><button id="mvtest">Klingelton testen</button><button id="mvmictest">Mikrofon testen</button></div>
-  <p class="mvsmall" id="mvnote">Mikrofonzugriff wird erst beim Anrufen, Annehmen oder Testen angefragt. Das Fenster bleibt auch beim Spielen geöffnet.</p>
- </div>
- <div id="mverror" class="mvwarning" role="alert"></div>
+  <p class="mvsmall" id="mvnote">Mikrofonzugriff wird erst beim Anrufen, Annehmen oder Testen angefragt. Bildschirm teilen ist verfügbar, sobald der Anruf verbunden ist.</p>
+ </details>
 </div>
 <script>
 (()=>{
@@ -1308,7 +1325,7 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
  const currentToken=()=>{try{return currentUser?localStorage.getItem('mc-online.'+(currentUser.id||currentUser.name||'Gast')):null}catch{return null}}
  let pendingName='',token=null,call=null,pc=null,phase='',after=0,localMic=null,processedMic=null,micGain=null,micSource=null,micAnalyser=null,micMonitor=null,voiceGain=null,streamGain=null,remoteSources=[],remoteAudio=[],shareStream=null,trans=null,iceOut=[],pendingIce=[],polling=false,starting=false,flushing=false,ctx=null,ringTimer=null,connectedAt=0,acceptAt=0,mute=false,settingsOnly=false,epoch=0
  const prefs=Object.fromEntries(['mic','vol','stream','ring'].map((n,i)=>{let v=Number(localStorage.getItem('mvoice.'+n)??[100,100,100,70][i]);return [n,Number.isFinite(v)?Math.max(0,Math.min(100,v)):[100,100,100,70][i]]}))
- function audioCtx(){if(!ctx){let AC=window.AudioContext||window.webkitAudioContext;if(AC){ctx=new AC();ctx.onstatechange=updateMicTrack}}if(ctx?.state==='suspended')ctx.resume().catch(()=>{});return ctx}
+ function audioCtx(){if(!ctx){let AC=window.AudioContext||window.webkitAudioContext;if(AC){ctx=new AC();ctx.onstatechange=updateMicTrack}}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}
  // An original, simple two-pulse notification tone.
  function tone(connected=false){try{let c=audioCtx();if(!c||c.state!=='running')return;let start=c.currentTime;let notes=connected?[[0,510],[.13,690]]:[[0,430],[.24,565],[.53,430],[.77,565]];for(let [delay,hz] of notes){let osc=c.createOscillator(),gain=c.createGain(),t=start+delay;osc.type='sine';osc.frequency.value=hz;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.065*prefs.ring/100,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.14);osc.connect(gain);gain.connect(c.destination);osc.start(t);osc.stop(t+.16)}}catch{}}
  window.prepareAboSound=()=>{
@@ -1330,26 +1347,80 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
  function stopRing(){clearInterval(ringTimer);ringTimer=null}
  function ring(){if(ringTimer)return;tone();ringTimer=setInterval(()=>tone(),3000)}
  function warning(s){by('mverror').textContent=s||''}
- function openPanel(){box.hidden=false;box.classList.remove('mini')}
+ function openPanel(){
+  box.hidden=false;box.classList.remove('mini');box.scrollTop=0
+  by('mvmin').textContent='−';by('mvmin').setAttribute('aria-label','Anruf minimieren')
+  by('mvpanel').open=settingsOnly
+ }
  function sliders(){for(let n of Object.keys(prefs)){by('mv'+n).value=prefs[n];by('mv'+n+'text').textContent=prefs[n]+' %'}updateMicTrack();if(voiceGain)voiceGain.gain.value=prefs.vol/100;if(streamGain)streamGain.gain.value=prefs.stream/100;remoteAudio.forEach(a=>{a.muted=prefs[a.dataset.kind]===0;try{a.volume=prefs[a.dataset.kind]/100}catch{}})}
  for(let n of Object.keys(prefs))by('mv'+n).oninput=()=>{prefs[n]=+by('mv'+n).value;localStorage.setItem('mvoice.'+n,prefs[n]);sliders()}
  sliders()
  function draw(){
   const active=!!call||starting, incoming=call?.status==='ringing'&&!call.outgoing&&!starting, connected=phase==='connected'
   by('mvname').textContent=call?.peerName||pendingName||'Anruf-Einstellungen'
-  by('mvstatus').textContent=starting?'Anruf wird verbunden …':incoming?'Eingehender Anruf':call?.status==='ringing'?'Es klingelt …':phase==='connected'?'Verbunden · '+(mute?'Mikro stumm':'Sprachchat'):call?'Verbindung wird aufgebaut …':'Bereit'
+  by('mvstatus').textContent=starting?'Anruf wird verbunden …':incoming?'Eingehender Anruf':call?.status==='ringing'?'Es klingelt …':phase==='reconnecting'?'Verbindung wird wiederhergestellt …':phase==='connected'?'Verbunden · '+(mute?'Mikro stumm':'Sprachchat'):call?'Verbindung wird aufgebaut …':'Bereit'
   by('mvaccept').hidden=!incoming;by('mvdecline').hidden=!incoming
-  by('mvhang').hidden=!active||incoming;by('mvmute').hidden=!active||incoming||!localMic;by('mvshare').hidden=!connected
-  by('mvmute').textContent=mute?'Mikro an':'Mikro aus';by('mvshare').textContent=shareStream?'Stream stoppen':'Bildschirm teilen'
+  by('mvhang').hidden=!active||incoming;by('mvmute').hidden=!active||incoming;const share=by('mvshare')
+  share.disabled=!shareStream&&(sharePending||!connected||!call)
+  share.title=share.disabled?'Verfügbar, sobald der Anruf verbunden ist':''
+  share.classList.toggle('sharing',!!shareStream)
+  share.setAttribute('aria-pressed',String(!!shareStream))
+  by('mvmute').textContent=!localMic?'Mikro verbinden':mute?'Mikro an':'Mikro aus';by('mvsharelabel').textContent=shareStream?'Übertragung stoppen':sharePending?'Quelle auswählen …':'Bildschirm teilen'
   by('mvmin').hidden=!active;by('mvclose').hidden=active
  }
  async function request(q,using=token,keepalive=false){if(!using)throw Error('Melde dich zuerst bei Mystic Chat an.');let res=await fetch(apiURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:using,q:{...q,callInstance:instance}}),keepalive,signal:AbortSignal.timeout(14000)});let val=await res.json();if(val.error)throw Error(val.error);return val}
- let highpass=null,limiter=null
- function releaseMic(){if(micMonitor)clearInterval(micMonitor);micMonitor=null;by('mvmictest').textContent='Mikrofon testen';by('mvlevel').style.width='0%';for(let n of [micSource,highpass,limiter,micGain,micAnalyser])try{n?.disconnect()}catch{};localMic?.getTracks().forEach(t=>t.stop());processedMic?.getTracks().forEach(t=>t.stop());localMic=processedMic=micGain=micSource=micAnalyser=highpass=limiter=null}
+ let highpass=null,limiter=null,echoGain=null,voiceReceiver=null,sharePending=false,reconnectAt=0
+ by('mvecho').checked=localStorage.getItem('mvoice.echo')!=='off'
+ by('mvecho').onchange=()=>{localStorage.setItem('mvoice.echo',by('mvecho').checked?'on':'off')}
+ // Only attenuate quiet residual sound while the other speaker is audible.
+ // The local voice always has a path through, even when both people speak.
+ function echoFactor(near,far){
+  if(far<.008)return 1
+  const floor=Math.min(.012,far*.09),full=Math.max(.009,Math.min(.032,far*.26))
+  const x=Math.min(1,Math.max(0,(near-floor)/(full-floor)))
+  return .11+.89*x*x*(3-2*x)
+ }
+ function monitorMic(c){
+  const samples=new Float32Array(micAnalyser.fftSize)
+  let far=0,last=0,paint=0
+  micMonitor=setInterval(()=>{
+   if(!micAnalyser||c.state!=='running')return
+   micAnalyser.getFloatTimeDomainData(samples)
+   let sum=0;for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i]
+   const rms=Math.sqrt(sum/samples.length),now=c.currentTime
+   if(now-paint>.075){by('mvlevel').style.width=Math.min(100,rms*500)+'%';paint=now}
+   let reference=0
+   if(by('mvecho').checked&&prefs.vol>0&&voiceReceiver){
+    try{
+     for(const source of voiceReceiver.getSynchronizationSources?.()||[]){
+      if(performance.now()-source.timestamp<180)reference=Math.max(reference,source.audioLevel||0)
+     }
+    }catch{}
+    if(!reference&&remoteSources[1]){
+     remoteSources[1].getFloatTimeDomainData(samples)
+     let energy=0;for(let i=0;i<samples.length;i++)energy+=samples[i]*samples[i]
+     reference=Math.sqrt(energy/samples.length)
+    }
+   }
+   far=Math.max(reference*prefs.vol/100,far*Math.exp(-(now-last)/.12));last=now
+   const target=by('mvecho').checked?echoFactor(rms,far):1,g=echoGain.gain
+   g.cancelScheduledValues(now)
+   g.setTargetAtTime(target,now,target>g.value ? .004:.025)
+   // Release automatically if the browser throttles background timers.
+   g.setTargetAtTime(1,now+.095,.03)
+  },16)
+ }
+ function releaseMic(){if(micMonitor)clearInterval(micMonitor);micMonitor=null;by('mvmictest').textContent='Mikrofon testen';by('mvlevel').style.width='0%';for(let n of [micSource,highpass,limiter,echoGain,micGain,micAnalyser])try{n?.disconnect()}catch{};localMic?.getTracks().forEach(t=>t.stop());processedMic?.getTracks().forEach(t=>t.stop());localMic=processedMic=micGain=micSource=micAnalyser=highpass=limiter=echoGain=null}
  async function getMic(expected=epoch){
   if(!navigator.mediaDevices?.getUserMedia)throw Error('Mikrofonzugriff fehlt. Öffne Mystic Games über HTTPS in Safari oder Chrome.')
   if(localMic)return
   let c=audioCtx(),stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1,sampleRate:{ideal:48000},latency:{ideal:.01}},video:false});if(expected!==epoch){stream.getTracks().forEach(t=>t.stop());return}if(localMic){stream.getTracks().forEach(t=>t.stop());return}localMic=stream
+  const track=stream.getAudioTracks()[0]
+  track.onended=()=>{
+   if(localMic!==stream)return
+   releaseMic();draw()
+   if(call||starting)startMic(epoch)
+  }
   processedMic=stream
   try{
    if(!c)return
@@ -1359,17 +1430,11 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
    limiter.threshold.value=-10;limiter.knee.value=6;limiter.ratio.value=5
    limiter.attack.value=.003;limiter.release.value=.14
    micAnalyser=c.createAnalyser();micAnalyser.fftSize=1024
-   micGain=c.createGain()
+   echoGain=c.createGain();micGain=c.createGain()
    const dest=c.createMediaStreamDestination();dest.channelCount=1
-   micSource.connect(highpass).connect(micAnalyser).connect(limiter).connect(micGain).connect(dest)
+   micSource.connect(highpass).connect(micAnalyser).connect(echoGain).connect(limiter).connect(micGain).connect(dest)
    processedMic=dest.stream
-   const samples=new Float32Array(micAnalyser.fftSize)
-   micMonitor=setInterval(()=>{
-    if(!micAnalyser)return
-    micAnalyser.getFloatTimeDomainData(samples)
-    const rms=Math.sqrt(samples.reduce((sum,v)=>sum+v*v,0)/samples.length)
-    by('mvlevel').style.width=Math.min(100,rms*500)+'%'
-   },80)
+   monitorMic(c)
   }catch{processedMic=stream}
   finally{updateMicTrack()}
  }
@@ -1384,21 +1449,33 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
   const sender=trans?.[0]?.sender;if(sender&&sender.track!==wanted)sender.replaceTrack(wanted).catch(()=>{if(sender===trans?.[0]?.sender)sender.replaceTrack(raw).catch(()=>warning('Mikrofon konnte nicht verbunden werden.'))});
  }
  function startMic(e){
-  getMic(e).then(()=>{if(e!==epoch)return;updateMicTrack();draw()}).catch(()=>{if(e===epoch)warning('Kein Mikrofonzugriff. Du kannst nur zuhören.')})
+  getMic(e).then(()=>{if(e!==epoch)return;updateMicTrack();if(by('mverror').textContent.startsWith('Mikrofon nicht verfügbar'))warning('');draw()}).catch(()=>{if(e===epoch){warning('Mikrofon nicht verfügbar. Prüfe den Zugriff und versuche es erneut.');draw()}})
  }
- function stopShare(signal=true){by('mvtab').disabled=false;let s=shareStream;shareStream=null;if(s)s.getTracks().forEach(t=>t.stop());if(trans){trans[1]?.sender.replaceTrack(null).catch(()=>{});trans[2]?.sender.replaceTrack(null).catch(()=>{})}if(signal&&call)request({op:'callSignal',callId:call.id,kind:'sharing',body:false}).catch(()=>{});draw()}
+ function stopShare(signal=true){sharePending=false;by('mvtab').disabled=false;let s=shareStream;shareStream=null;if(s)s.getTracks().forEach(t=>t.stop());if(trans){trans[1]?.sender.replaceTrack(null).catch(()=>{});trans[2]?.sender.replaceTrack(null).catch(()=>{})}if(signal&&call)request({op:'callSignal',callId:call.id,kind:'sharing',body:false}).catch(()=>{});draw()}
  function reset(msg='',hide=false){
-  epoch++;stopRing();stopShare(false);pc?.close();pc=null;trans=null;releaseMic();for(let n of remoteSources)try{n.disconnect()}catch{};remoteSources=[];remoteAudio.forEach(a=>{a.srcObject=null;a.remove()});remoteAudio=[];voiceGain=streamGain=null
+  epoch++;reconnectAt=0;sharePending=false;voiceReceiver=null;stopRing();stopShare(false);pc?.close();pc=null;trans=null;releaseMic();for(let n of remoteSources)try{n.disconnect()}catch{};remoteSources=[];remoteAudio.forEach(a=>{a.srcObject=null;a.remove()});remoteAudio=[];voiceGain=streamGain=null
   by('mvvideo').srcObject=null;by('mvvideo').hidden=true;iceOut=[];pendingIce=[];call=null;pendingName='';after=0;phase='';starting=false;mute=false;connectedAt=acceptAt=0;flushing=false;draw();warning(msg);if(hide||!msg&&!settingsOnly)box.hidden=true;else openPanel()
  }
  async function endCall(msg='',hide=true){const id=call?.id,t=token;reset(msg,hide);if(id&&t)request({op:'callEnd',callId:id},t,true).catch(()=>{})}
  async function flush(){
   if(flushing||!call||!token)return;flushing=true;let id=call.id,t=token,e=epoch
-  try{while(iceOut.length&&call?.id===id&&epoch===e){let body=iceOut[0];await request({op:'callSignal',callId:id,kind:'ice',body},t);iceOut.shift()}}catch(err){if(call?.id===id)warning('Netzwerkverbindung wird erneut versucht.')}finally{flushing=false}
+  try{while(iceOut.length&&call?.id===id&&epoch===e){let body=iceOut[0];await request({op:'callSignal',callId:id,kind:'ice',body},t);if(epoch!==e)return;iceOut.shift()}}catch(err){if(call?.id===id)warning('Netzwerkverbindung wird erneut versucht.')}finally{if(epoch===e)flushing=false}
  }
  function remoteTrack(ev){
   const list=pc.getTransceivers(),idx=list.indexOf(ev.transceiver),track=ev.track
   if(track.kind==='video'){by('mvvideo').srcObject=new MediaStream([track]);by('mvvideo').play().catch(()=>{});return}
+  if(idx===0){
+   voiceReceiver=ev.receiver
+   for(const node of remoteSources)try{node.disconnect()}catch{}
+   remoteSources=[]
+   // Read levels only. Never route the reference to the output or microphone.
+   try{
+    if(ctx){
+     const source=ctx.createMediaStreamSource(new MediaStream([track])),meter=ctx.createAnalyser()
+     meter.fftSize=1024;source.connect(meter);remoteSources=[source,meter]
+    }
+   }catch{}
+  }
   let kind=idx===2?'stream':'vol',stream=new MediaStream([track]);
   let a=remoteAudio.find(x=>x.dataset.kind===kind);
   if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.dataset.kind=kind;box.append(a);remoteAudio.push(a)}
@@ -1411,15 +1488,15 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
   let p=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}],iceCandidatePoolSize:0})
   pc=p;p.onicecandidate=e=>{if(e.candidate&&pc===p){iceOut.push(e.candidate.toJSON());if(call&&(!starting||call.outgoing))flush()}}
   p.ontrack=ev=>{if(pc===p)remoteTrack(ev)}
-  let changed=()=>{if(pc!==p)return;let st=p.connectionState||p.iceConnectionState;if(st==='connected'||st==='completed'){if(phase!=='connected'){phase='connected';connectedAt=Date.now();stopRing();tone(true);warning('');draw()}}else if(st==='failed'){endCall('Direkte Sprachverbindung fehlgeschlagen. Versucht ein anderes WLAN. Manche Netze benötigen einen TURN-Relay.',false)}else if(st==='disconnected'){phase='connecting';warning('Verbindung kurz unterbrochen …');draw()}}
+  let changed=()=>{if(pc!==p)return;let st=p.connectionState||p.iceConnectionState;if(st==='connected'||st==='completed'){if(phase!=='connected'){phase='connected';reconnectAt=0;stopRing();if(!connectedAt)tone(true);connectedAt=Date.now();warning('');draw()}}else if(st==='failed'){endCall('Direkte Sprachverbindung fehlgeschlagen. Versucht ein anderes WLAN. Manche Netze benötigen einen TURN-Relay.',false)}else if(st==='disconnected'){if(!reconnectAt)reconnectAt=Date.now();phase='reconnecting';draw()}}
   p.onconnectionstatechange=changed;p.oniceconnectionstatechange=changed
   return p
  }
  async function applyEvents(c){
-  if(!pc)return
-  if(c.outgoing&&c.answer&&!pc.remoteDescription){await pc.setRemoteDescription(c.answer)}
-  for(let ev of c.events||[]){after=Math.max(after,ev.seq);if(ev.kind==='ice')pendingIce.push(ev.body);else if(ev.kind==='sharing'){by('mvvideo').hidden=!ev.body;if(ev.body)by('mvvideo').play().catch(()=>{})}}
-  if(pc.remoteDescription){while(pendingIce.length){let candidate=pendingIce.shift();try{await pc.addIceCandidate(candidate)}catch(e){if(pc)console.warn('ICE candidate could not be applied',e.name)}}}
+  const peer=pc;if(!peer)return
+  if(c.outgoing&&c.answer&&!pc.remoteDescription){await peer.setRemoteDescription(c.answer);if(pc!==peer)return}
+  for(let ev of c.events||[]){if(ev.seq<=after)continue;after=Math.max(after,ev.seq);if(ev.kind==='ice')pendingIce.push(ev.body);else if(ev.kind==='sharing'){by('mvvideo').hidden=!ev.body;if(ev.body)by('mvvideo').play().catch(()=>{})}}
+  if(pc.remoteDescription){while(pc===peer&&pendingIce.length){let candidate=pendingIce.shift();try{await pc.addIceCandidate(candidate)}catch(e){if(pc)console.warn('ICE candidate could not be applied',e.name)}}}
  }
  window.mysticCall=async(id,name)=>{
   if(call||starting){openPanel();return}
@@ -1448,27 +1525,46 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
  }
  const hang=()=>endCall('',true)
  by('mvdecline').onclick=hang;by('mvhang').onclick=hang;by('mvclose').onclick=()=>{settingsOnly=false;reset('',true)}
- by('mvmin').onclick=()=>{box.classList.toggle('mini');by('mvmin').textContent=box.classList.contains('mini')?'+':'−'}
- by('mvmute').onclick=()=>{mute=!mute;updateMicTrack();draw()}
+ by('mvmin').onclick=()=>{const mini=box.classList.toggle('mini');box.scrollTop=0;by('mvmin').textContent=mini?'+':'−';by('mvmin').setAttribute('aria-label',mini?'Anruf vergrößern':'Anruf minimieren')}
+ by('mvmute').onclick=()=>{if(!localMic){audioCtx();startMic(epoch);return}mute=!mute;updateMicTrack();draw()}
  by('mvshare').onclick=async()=>{
   if(shareStream){stopShare();return}
   if(!call||phase!=='connected')return
   if(!navigator.mediaDevices?.getDisplayMedia){warning('Bildschirmfreigabe wird auf diesem Gerät/Browser nicht unterstützt. Nutze einen Desktop-Browser über HTTPS.');return}
-  let e=epoch
+  if(sharePending)return
+  let e=epoch,selected=null
+  sharePending=true;draw()
   try{
-   let s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:20,width:1280},audio:by('mvtab').checked?{restrictOwnAudio:true}:false,systemAudio:'exclude',selfBrowserSurface:'exclude'})
+   let s=selected=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:24},width:{ideal:1280},height:{ideal:720}},audio:by('mvtab').checked?{restrictOwnAudio:true}:false,systemAudio:'exclude',selfBrowserSurface:'exclude'})
    if(e!==epoch||!pc){s.getTracks().forEach(t=>t.stop());return}
    const video=s.getVideoTracks()[0]
    if(!by('mvtab').checked||video.getSettings().displaySurface!=='browser'||video.getCaptureHandle?.()?.origin===location.origin){
     for(const track of s.getAudioTracks()){track.stop();s.removeTrack(track)}
    }
-   shareStream=s;by('mvtab').disabled=true;await trans[1].sender.replaceTrack(s.getVideoTracks()[0]);if(s.getAudioTracks().length)await trans[2].sender.replaceTrack(s.getAudioTracks()[0]);s.getVideoTracks()[0].onended=()=>{if(shareStream===s)stopShare()}
-   await request({op:'callSignal',callId:call.id,kind:'sharing',body:true});warning(s.getAudioTracks().length?'':'Bildschirm wird ohne Tab-Ton geteilt.');draw()
-  }catch(err){stopShare();warning(err.name==='NotAllowedError'?'Bildschirmfreigabe abgebrochen.':err.message||'Teilen fehlgeschlagen.')}
+   shareStream=s;by('mvtab').disabled=true;draw()
+   video.onended=()=>{if(shareStream===s)stopShare()}
+   if('contentHint' in video)video.contentHint='detail'
+   const sender=trans[1].sender
+   await sender.replaceTrack(video)
+   if(e!==epoch||shareStream!==s)return
+   try{
+    const params=sender.getParameters()
+    if(params.encodings?.length){params.encodings[0].maxBitrate=1500000;params.encodings[0].priority='low';await sender.setParameters(params)}
+   }catch{}
+   if(e!==epoch||shareStream!==s)return
+   if(s.getAudioTracks().length)await trans[2].sender.replaceTrack(s.getAudioTracks()[0])
+   if(e!==epoch||shareStream!==s)return
+   sharePending=false;draw()
+   await request({op:'callSignal',callId:call.id,kind:'sharing',body:true})
+   if(e===epoch&&shareStream===s)warning(s.getAudioTracks().length?'':'Bildschirm wird ohne Tab-Ton geteilt.')
+  }catch(err){
+   if(e!==epoch||selected&&shareStream!==selected)return
+   if(selected)stopShare();warning(err.name==='NotAllowedError'?'Bildschirmfreigabe abgebrochen.':err.message||'Teilen fehlgeschlagen.')
+  }finally{if(e===epoch&&(!selected||!shareStream||shareStream===selected)){sharePending=false;draw()}}
  }
  by('mvtest').onclick=()=>{audioCtx();tone()}
  by('mvmictest').onclick=async()=>{if(call||starting){warning('Das Mikrofon wird bereits für den Anruf verwendet.');return}if(localMic){releaseMic();by('mvmictest').textContent='Mikrofon testen';return}try{audioCtx();await getMic();if(!localMic)return;by('mvmictest').textContent='Test beenden';warning('Sprich ins Mikrofon. Der grüne Pegel zeigt deine Lautstärke.')}catch(err){warning(err.message)}}
- window.mysticCallSettings=()=>{settingsOnly=!call;openPanel();draw();audioCtx()}
+ window.mysticCallSettings=()=>{settingsOnly=!call;openPanel();by('mvpanel').open=true;draw();audioCtx()}
  window.mysticCallRefresh=()=>{if(!polling)poll()}
  async function poll(){
   if(polling||starting)return
@@ -1482,13 +1578,14 @@ setInterval(window.mysticPresence,5000);window.mysticPresence()
    if(!c||c.status==='ended'){if(call)reset('Anruf beendet.',false);return}
    if(!call){call=c;after=0;settingsOnly=false;phase=c.status==='ringing'?'ringing':'connecting';openPanel();warning('');draw();if(c.status==='ringing'&&!c.outgoing)ring();else if(c.outgoing){endCall('Voriger Anruf wurde geschlossen.',false);return}}
    if(call.id!==c.id)return
-   if(c.status==='accepted'&&call.status!=='accepted'){stopRing();acceptAt=Date.now();phase='connecting'}
-   call=c;draw();if(pc){await applyEvents(c);flush()}
-   if(acceptAt&&phase!=='connected'&&Date.now()-acceptAt>45000)endCall('Sprachverbindung konnte nicht hergestellt werden. Manche Netzwerke brauchen einen TURN-Relay.',false)
+   if(c.status==='accepted'&&call.status!=='accepted'){stopRing();acceptAt=Date.now();if(!connectedAt)phase='connecting'}
+   call=c;draw();if(pc){await applyEvents(c);if(e!==epoch)return;flush()}
+   if(reconnectAt&&Date.now()-reconnectAt>45000){endCall('Die Verbindung ist abgerissen. Bitte erneut anrufen.',false);return}
+   if(!connectedAt&&acceptAt&&Date.now()-acceptAt>45000)endCall('Sprachverbindung konnte nicht hergestellt werden. Manche Netzwerke brauchen einen TURN-Relay.',false)
   }catch(err){if(call&&phase!=='connected')warning('Anrufserver vorübergehend nicht erreichbar.')}finally{polling=false}
  }
- document.addEventListener('pointerdown',()=>{remoteAudio.forEach(a=>{if(a.paused)a.play().catch(()=>{})});if(ctx?.state==='suspended')ctx.resume().catch(()=>{});else if(!ctx)try{audioCtx()}catch{}},{passive:true,capture:true})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})
+ document.addEventListener('pointerdown',()=>{remoteAudio.forEach(a=>{if(a.paused)a.play().catch(()=>{})});if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});else if(!ctx)try{audioCtx()}catch{}},{passive:true,capture:true})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});poll()}})
  window.addEventListener('pagehide',()=>{if(call&&token)request({op:'callEnd',callId:call.id},token,true).catch(()=>{});releaseMic()})
  setInterval(poll,1000);poll()
 })()
