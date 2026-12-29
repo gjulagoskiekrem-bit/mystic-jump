@@ -110,7 +110,7 @@
             <p id="authError" style="color:#f87171;font-size:13px;margin-bottom:10px;font-weight:700;display:none;"></p>
             <div class="auth-btn-group">
                 <button type="button" class="btn btn-primary" onclick="enterDevice()">Ohne Anmeldung weiterspielen</button>
-                <button type="button" class="btn btn-green" onclick="doRegister()">Konto erstellen</button>
+                
                 <button type="button" class="btn btn-primary" onclick="doLogin()">Anmelden</button>
 <div id="privateLogin" hidden style="padding:14px;border:1px solid #efbc66;border-radius:12px">
 <label style="display:flex;align-items:center;text-align:left;gap:8px;font-size:13px;margin-bottom:12px"><input style="width:auto;margin:0" type="checkbox" id="rememberOwner">Auf diesem privaten Gerät merken</label>
@@ -1599,8 +1599,8 @@ function launchMystic3D(type){
 </script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<button type="button" id="cBtn" style="position:fixed;right:12px;bottom:12px;z-index:9000;padding:10px 14px;border-radius:8px;border:0;background:#cdff71;color:#182315;font-weight:700">☁ Online-Konto</button>
-<div id="cBox" hidden style="position:fixed;right:12px;bottom:64px;z-index:20000;width:min(300px,90vw);background:#141b33;color:#fff;padding:16px;border-radius:12px;border:2px solid #cdff71">
+<button type="button" id="cBtn" style="position:fixed;right:12px;bottom:12px;z-index:20000;padding:10px 14px;border-radius:8px;border:0;background:#cdff71;color:#182315;font-weight:700">☁ Online-Konto</button>
+<div id="cBox" hidden style="position:fixed;right:12px;bottom:64px;z-index:20001;width:min(300px,90vw);background:#141b33;color:#fff;padding:16px;border-radius:12px;border:2px solid #cdff71">
 <b>Online-Konto</b>
 <input id="cName" type="text" placeholder="Spielername" autocomplete="username" style="width:100%;margin:8px 0;padding:8px;box-sizing:border-box">
 <input id="cPass" type="password" placeholder="Passwort (mind. 8 Zeichen)" autocomplete="current-password" style="width:100%;margin-bottom:8px;padding:8px;box-sizing:border-box">
@@ -1609,7 +1609,7 @@ function launchMystic3D(type){
 <script>
 (()=>{
 // HIER deine Werte aus der Firebase-Konsole eintragen:
-const firebaseConfig={apiKey:"",authDomain:"",projectId:"",appId:""};
+const firebaseConfig={apiKey:"AIzaSyCIgDK9XQG-ECd1cjAYcvNNy3U0MxUH8zU",authDomain:"mystic-jump-website.firebaseapp.com",projectId:"mystic-jump-website",appId:"1:36560224729:web:96fa56d6e206ce086059c8"};
 const $=id=>document.getElementById(id),say=t=>$('cMsg').textContent=t;
 $('cBtn').onclick=()=>$('cBox').hidden=!$('cBox').hidden;
 if(!firebaseConfig.apiKey){say('Noch nicht eingerichtet: Firebase-Werte fehlen.');return}
@@ -1650,7 +1650,9 @@ const go=f=>()=>{
  const n=$('cName').value.trim().toLowerCase();
  if(!/^[a-z0-9_-]{3,20}$/.test(n)){say('Name: 3 bis 20 Zeichen, nur a-z, 0-9, _ und -.');return}
  if($('cPass').value.length<8){say('Passwort: mindestens 8 Zeichen.');return}
- f(n+'@mystic-player.example.com',$('cPass').value).catch(e=>say('Fehler: '+e.code));
+ say('Bitte warten …');
+ setTimeout(()=>{if($('cMsg').textContent==='Bitte warten …'||$('cMsg').textContent==='Nicht angemeldet.')say('Keine Antwort. Internet oder Werbeblocker prüfen und Seite neu laden.')},15000);
+ f(n+'@mystic-player.example.com',$('cPass').value).catch(e=>say('Fehler: '+(e.code||e.message)));
 };
 $('cIn').onclick=go((m,p)=>auth.signInWithEmailAndPassword(m,p));
 $('cNew').onclick=go((m,p)=>auth.createUserWithEmailAndPassword(m,p));
