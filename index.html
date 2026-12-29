@@ -111,7 +111,7 @@
             <div class="auth-btn-group">
                 <button type="button" class="btn btn-primary" onclick="enterDevice()">Ohne Anmeldung weiterspielen</button>
                 
-                <button type="button" class="btn btn-primary" onclick="doLogin()">Anmelden</button>
+                
 <div id="privateLogin" hidden style="padding:14px;border:1px solid #efbc66;border-radius:12px">
 <label style="display:flex;align-items:center;text-align:left;gap:8px;font-size:13px;margin-bottom:12px"><input style="width:auto;margin:0" type="checkbox" id="rememberOwner">Auf diesem privaten Gerät merken</label>
 <input type="file" id="ownerKey" accept=".txt,text/plain" hidden style="display:none">
@@ -203,7 +203,7 @@
 </div>
 <div id="deviceSave" hidden><div style="background:#201840;border:1px solid #564690;border-radius:14px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
 <div><strong style="color:#9df4ce">✓ Lokaler Spielstand</strong><p style="font-size:13px;color:#d4ceef;margin-top:5px">Dein Fortschritt wird automatisch in diesem Browser gespeichert.</p></div>
-<button type="button" class="btn btn-primary" style="width:auto" onclick="showAccounts()">Anmelden</button>
+
 </div></div>
             <div style="background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.4);padding:12px 18px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                 <span style="font-size:13px;">⏱️ Spielzeit-Belohnung: Alle 5 Minuten erhältst du automatisch 50 🪙 Münzen!</span>
@@ -1599,6 +1599,7 @@ function launchMystic3D(type){
 </script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>#authName,#authPass,#loginHint{display:none!important}</style>
 <button type="button" id="cBtn" style="position:fixed;right:12px;bottom:12px;z-index:20000;padding:10px 14px;border-radius:8px;border:0;background:#cdff71;color:#182315;font-weight:700">☁ Online-Konto</button>
 <div id="cBox" hidden style="position:fixed;right:12px;bottom:64px;z-index:20001;width:min(300px,90vw);background:#141b33;color:#fff;padding:16px;border-radius:12px;border:2px solid #cdff71">
 <b>Online-Konto</b>
