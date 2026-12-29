@@ -1644,9 +1644,25 @@ auth.onAuthStateChanged(async user=>{
    location.reload();return;
   }
   if(!d)localStorage.removeItem('mjc_last');
-  ready=true;say('Angemeldet als '+user.email.split('@')[0]);upload();
+  ready=true;showName(user);say('Angemeldet als '+user.email.split('@')[0]);upload();
  }catch(e){say('Laden fehlgeschlagen: '+e.code)}
 });
+function showName(user){
+ const name=user.email.split('@')[0];
+ if(['ogedinyt','owner','admin','gast','guest'].includes(name.replace(/[_-]/g,'')))return;
+ reloadDB();
+ let u=usersDB.find(x=>x.name.toLowerCase()===name);
+ if(!u){
+  const guest=usersDB.find(x=>x.id==='local-guest')||{coins:200,highScore:0,playSeconds:0,avatar:'🚀',avatarMode:'emoji',bio:'Mystic Jump'};
+  u={...guest,name,id:'#MG-'+user.uid.slice(0,8),passLevel:0,adminRank:0};
+  usersDB.push(u);saveDB();
+  for(const k of ['mj_profile_@_best','mj_profile_@_hero','mj_profile_@_v64','mj_v20_economy_@','mj_v50_abilities_@','mj_friends_@','studioSave_@']){
+   const old=localStorage.getItem(k.replace('@','portal:'+deviceName.toLowerCase())),to=k.replace('@','portal:'+name);
+   if(old!==null&&localStorage.getItem(to)===null)localStorage.setItem(to,old);
+  }
+ }
+ localSignIn(u);
+}
 const go=f=>()=>{
  const n=$('cName').value.trim().toLowerCase();
  if(!/^[a-z0-9_-]{3,20}$/.test(n)){say('Name: 3 bis 20 Zeichen, nur a-z, 0-9, _ und -.');return}
@@ -1657,7 +1673,7 @@ const go=f=>()=>{
 };
 $('cIn').onclick=go((m,p)=>auth.signInWithEmailAndPassword(m,p));
 $('cNew').onclick=go((m,p)=>auth.createUserWithEmailAndPassword(m,p));
-$('cOut').onclick=async()=>{await upload();auth.signOut()};
+$('cOut').onclick=async()=>{await upload();await auth.signOut();enterDevice()};
 setInterval(upload,15000);
 addEventListener('visibilitychange',()=>{if(document.hidden)upload()});
 })();
