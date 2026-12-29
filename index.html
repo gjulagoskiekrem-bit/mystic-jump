@@ -1596,4 +1596,67 @@ function launchMystic3D(type){
  f.srcdoc=html.replace('<head>','<head><scr'+'ipt>window.gameType='+JSON.stringify(type)+';window.gameUser='+JSON.stringify(user)+'<\/script>')
  document.body.style.overflow='hidden';document.body.append(f);f.focus()
 }
-</script></body></html>
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<button type="button" id="cBtn" style="position:fixed;right:12px;bottom:12px;z-index:9000;padding:10px 14px;border-radius:8px;border:0;background:#cdff71;color:#182315;font-weight:700">☁ Online-Konto</button>
+<div id="cBox" hidden style="position:fixed;right:12px;bottom:64px;z-index:20000;width:min(300px,90vw);background:#141b33;color:#fff;padding:16px;border-radius:12px;border:2px solid #cdff71">
+<b>Online-Konto</b>
+<input id="cName" type="text" placeholder="Spielername" autocomplete="username" style="width:100%;margin:8px 0;padding:8px;box-sizing:border-box">
+<input id="cPass" type="password" placeholder="Passwort (mind. 8 Zeichen)" autocomplete="current-password" style="width:100%;margin-bottom:8px;padding:8px;box-sizing:border-box">
+<button type="button" id="cIn">Anmelden</button> <button type="button" id="cNew">Konto erstellen</button> <button type="button" id="cOut">Abmelden</button>
+<p id="cMsg" style="font-size:13px"></p></div>
+<script>
+(()=>{
+// HIER deine Werte aus der Firebase-Konsole eintragen:
+const firebaseConfig={apiKey:"",authDomain:"",projectId:"",appId:""};
+const $=id=>document.getElementById(id),say=t=>$('cMsg').textContent=t;
+$('cBtn').onclick=()=>$('cBox').hidden=!$('cBox').hidden;
+if(!firebaseConfig.apiKey){say('Noch nicht eingerichtet: Firebase-Werte fehlen.');return}
+if(!window.firebase){say('Keine Verbindung zum Online-Speicher.');return}
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const skip=k=>/^(firebase|mjc_)/.test(k)||k==='studioSession';
+const snapshot=()=>JSON.stringify(Object.keys(localStorage).filter(k=>!skip(k)).sort().map(k=>[k,localStorage.getItem(k)]));
+let ready=false,busy=false;
+const ref=()=>db.collection('saves').doc(auth.currentUser.uid);
+async function upload(){
+ if(!ready||busy||!auth.currentUser)return;
+ const data=snapshot();if(data===localStorage.getItem('mjc_last'))return;
+ busy=true;
+ try{const stamp=Date.now();await ref().set({data,stamp});
+  localStorage.setItem('mjc_stamp',stamp);localStorage.setItem('mjc_last',data);say('Gespeichert ✓')}
+ catch(e){say('Speichern fehlgeschlagen: '+e.code)}
+ busy=false;
+}
+auth.onAuthStateChanged(async user=>{
+ ready=false;
+ if(!user){say('Nicht angemeldet.');return}
+ try{
+  const d=(await ref().get({source:'server'})).data();
+  const same=localStorage.getItem('mjc_uid')===user.uid;
+  localStorage.setItem('mjc_uid',user.uid);
+  if(d&&(!same||String(d.stamp)!==localStorage.getItem('mjc_stamp'))){
+   localStorage.setItem('mjc_backup',snapshot());
+   for(const[k,v]of JSON.parse(d.data))if(!skip(k))localStorage.setItem(k,v);
+   localStorage.setItem('mjc_stamp',d.stamp);localStorage.setItem('mjc_last',snapshot());
+   location.reload();return;
+  }
+  if(!d)localStorage.removeItem('mjc_last');
+  ready=true;say('Angemeldet als '+user.email.split('@')[0]);upload();
+ }catch(e){say('Laden fehlgeschlagen: '+e.code)}
+});
+const go=f=>()=>{
+ const n=$('cName').value.trim().toLowerCase();
+ if(!/^[a-z0-9_-]{3,20}$/.test(n)){say('Name: 3 bis 20 Zeichen, nur a-z, 0-9, _ und -.');return}
+ if($('cPass').value.length<8){say('Passwort: mindestens 8 Zeichen.');return}
+ f(n+'@mystic-player.example.com',$('cPass').value).catch(e=>say('Fehler: '+e.code));
+};
+$('cIn').onclick=go((m,p)=>auth.signInWithEmailAndPassword(m,p));
+$('cNew').onclick=go((m,p)=>auth.createUserWithEmailAndPassword(m,p));
+$('cOut').onclick=async()=>{await upload();auth.signOut()};
+setInterval(upload,15000);
+addEventListener('visibilitychange',()=>{if(document.hidden)upload()});
+})();
+</script>
+</body></html>
