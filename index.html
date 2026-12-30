@@ -142,7 +142,7 @@
     <div class="main-content">
         <div class="top-bar">
             <div><h1 id="pageTitle">Spiele</h1><p style="color:#cbd5e1;font-size:13px;">100% Kostenlos • Von OGedinYT</p></div>
-            <div class="currency-bar"><button id="worldBtn" translate="no" aria-label="Sprache / Language">🌐 DE</button><button type="button" id="mjRead" aria-haspopup="dialog" aria-controls="mjComic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="21" height="21" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Comic</button>
+            <div class="currency-bar"><button type="button" id="mfOpen">👥 Freunde</button><button id="worldBtn" translate="no" aria-label="Sprache / Language">🌐 DE</button><button type="button" id="mjRead" aria-haspopup="dialog" aria-controls="mjComic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="21" height="21" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Comic</button>
                 <button id="privateTop" style="display:none" type="button" class="owner-corner-btn" onclick="openOwnerPage()">👑 Owner: OGedinYT</button>
                 <button type="button" class="players-pill" onclick="openLeaderboardPage()">👥 <span id="realPlayerCount">1</span> Spieler</button>
                 <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
@@ -2075,4 +2075,327 @@ window.mgLang={open,get code(){return code},native,tr,async story(i,de){
 bind(document);apply()
 })()
 </script>
-</body></html>
+<style>
+#friendHub,.mfBox{font:600 15px/1.45 system-ui;color:#faf8ff;text-align:left}
+#friendHub{margin:auto;position:fixed;inset:0;background:#17112c;border:1px solid #6d608f;border-radius:22px;padding:20px;max-height:92dvh;width:min(460px,94vw);box-shadow:0 20px 70px #0008}
+#friendHub::backdrop{background:#080517c9;backdrop-filter:blur(4px)}
+#friendHub h2{font-size:24px;margin:0}#friendHub h3{margin:18px 0 6px;font-size:16px}
+#friendHub p,.mfBox p{font-size:13px;color:#cdc6e2;margin:7px 0;overflow-wrap:anywhere}
+#friendHub .mfRow,.mfBox .mfRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#friendHub button,.mfBox button,#mfOpen,#friendHub input,#friendHub select{background:#342950;border:1px solid #60507e;color:white;font:700 14px system-ui;border-radius:11px;padding:10px 12px;cursor:pointer;max-width:100%;margin:1px 0}
+#friendHub input,#friendHub select{min-width:0;background:#0e0a20;flex:1}
+#friendHub button.yes,.mfBox button.yes,#mfOpen{color:#10262d;background:#80f5d6;border-color:#befded}
+#friendHub button:hover,.mfBox button:hover,#mfOpen:hover{filter:brightness(1.15)}
+#friendHub button:disabled{opacity:.55}
+#friendHub .mfCard{padding:10px;background:#241c40;border-radius:14px;margin-top:8px}
+#friendHub #mfNote{color:#ffdc94}#mfLevel{width:82px;flex:0 1 88px!important}
+#mfAlert{position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px auto auto;z-index:2147483647;width:min(330px,94vw);padding:16px;background:#1a1331;border:1px solid #84ffe0;border-radius:17px;box-shadow:0 10px 38px #0009;margin:0}
+#mfMatch{position:fixed;inset:auto auto max(8px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);z-index:2147483645;background:#0d0a21ef;border:1px solid #927bee;padding:5px 9px;border-radius:15px;max-width:94vw;width:max-content;font-size:13px;pointer-events:none}
+#mfMatch button{padding:6px 9px;pointer-events:auto;font-size:13px}#mfMatch span{max-width:66vw;overflow-wrap:anywhere}
+#mfMatch.hold{inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:20px;font-size:18px}
+#mfMatch[hidden],#mfAlert[hidden],#friendHub [hidden]{display:none!important}
+</style>
+<dialog id="friendHub" translate="no"><div class="mfRow"><h2>Freunde</h2><button id="mfClose" style="margin-left:auto" aria-label="Schließen">✕</button></div>
+<p id="mfStatus"></p><button id="mfLogin" class="yes">Online-Konto öffnen</button>
+<div id="mfTools" hidden>
+<form id="mfSearch" class="mfRow"><input maxlength="20" required id="mfName" placeholder="Online-Benutzername" autocomplete="off" autocapitalize="off"><button class="yes">Anfragen</button></form>
+<p id="mfNote" role="status"></p><div id="mfRequests"></div>
+<h3>Zusammen spielen</h3>
+<div class="mfRow"><select id="mfGame" aria-label="Spiel"><option value="arena">Mystic Arena · Koop</option><option value="jump">Mystic Jump · Duell</option><option value="life">Mystic Life · Stadt</option></select><input id="mfLevel" aria-label="Level" type="number" min="1"><select id="mfCity" aria-label="Stadt" hidden><option value="0">Berlin</option><option value="1">Skopje</option><option value="2">Ankara</option></select></div>
+<p id="mfMode"></p><div id="mfList"></div></div>
+<p>Beide brauchen diese Version und müssen online sein. Nimm nur Anfragen von Personen an, die du kennst. Bei der Direktverbindung kann die andere Seite deine IP-Adresse sehen.</p></dialog>
+<div id="mfAlert" class="mfBox" translate="no" hidden role="alert"></div>
+<div id="mfMatch" class="mfBox" translate="no" hidden><div class="mfRow"><span></span><button>Verlassen</button></div></div>
+<script>(()=>{
+const $=id=>document.getElementById(id),hub=$('friendHub'),status=$('mfStatus'),note=$('mfNote'),mode=$('mfGame'),lev=$('mfLevel'),city=$('mfCity'),pop=$('mfAlert'),badge=$('mfMatch')
+const valid=n=>typeof n==='string'&&/^[a-z0-9_-]{3,20}$/.test(n)
+const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+const route=n=>'mystic-club-v3-'+n
+const games={jump:'Mystic Jump',arena:'Mystic Arena',life:'Mystic Life 3D'},cities=['Berlin','Skopje','Ankara']
+let me='',uid='',key='',peer,online=false,friends={},closed=false,match,outgoing,noticeTimer,lastRetry=0
+const links=new Map,waiting=new Set,alerts=[]
+function el(type,s,cls=''){let e=document.createElement(type);e.textContent=s;e.className=cls;return e}
+function button(s,fn,yes=false){let b=el('button',s,yes?'yes':'');b.type='button';b.onclick=fn;return b}
+function info(t){note.textContent=t}
+function updatePop(){
+ clearTimeout(noticeTimer);pop.replaceChildren()
+ const v=alerts[0]
+ if(!v){pop.hidden=true;return}
+ if(document.fullscreenElement?.tagName==='IFRAME')document.exitFullscreen().catch(()=>{})
+ const host=document.fullscreenElement||[...document.querySelectorAll('dialog[open]')].pop()||document.body
+ if(pop.parentElement!==host)host.append(pop)
+ pop.hidden=false
+ pop.append(el('strong',v.text))
+ if(v.sub)pop.append(el('p',v.sub))
+ const row=el('div','','mfRow')
+ function pick(yes){if(v!==alerts[0])return;alerts.shift();updatePop();if(yes)v.ok?.();else v.no?.()}
+ if(v.ok)row.append(button('Annehmen',()=>pick(true),true))
+ row.append(button(v.ok?'Ablehnen':'OK',()=>pick(false)));pop.append(row)
+ noticeTimer=setTimeout(()=>pick(false),Math.max(1,v.until-Date.now()))
+}
+function tell(text,sub='',ok,no,who=''){
+ if(alerts.length>=6)return
+ alerts.push({text,sub,ok,no,who,until:Date.now()+(ok?45000:4800)})
+ if(alerts.length===1)updatePop()
+}
+function clearAlerts(n){for(let i=alerts.length-1;i>=0;i--)if(alerts[i].who===n)alerts.splice(i,1);updatePop()}
+document.addEventListener('fullscreenchange',updatePop)
+new MutationObserver(()=>{if(alerts.length)updatePop()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
+function save(){try{localStorage.setItem(key,JSON.stringify(friends))}catch{info('Freundesliste konnte nicht gespeichert werden.')}}
+function maximum(){
+ const k='arena.levels.v1.'+(currentUser?.id||'guest')
+ let best=0,crossed=0
+ try{best=Number(localStorage.getItem(k))||0
+ for(const x of [window.mysticArenaRuns?.get(k),JSON.parse(localStorage.getItem(k+'.resume')),JSON.parse(sessionStorage.getItem(k+'.resume'))]){
+  if(x){best=Math.max(best,x.done||0);crossed=Math.max(crossed,x.crossed||0)}
+ }}catch{}
+ return Math.max(1,best>0&&best%100===0&&crossed<best/100?best:best+1)
+}
+function describe(){
+ lev.hidden=mode.value!=='arena';city.hidden=mode.value!=='life'
+ $('mfMode').textContent=({arena:'Level 1–'+maximum()+' · Gemeinsam die drei Wellen schaffen. Der Gastgeber behält den Fortschritt.',jump:'Gleiche Strecke. Wer zuerst fällt, verliert.',life:'Trefft euch in der Stadt. Eure Figuren und Fahrzeuge sind sichtbar. Aufträge bleiben getrennt.'})[mode.value]
+}
+function roster(){
+ status.textContent=me?'@'+me+' · '+(online?'Online':closed?'Verbindung fehlt. Öffne nur einen Tab und prüfe dein Internet.':'Verbindung wird aufgebaut …'):'Melde dich zuerst mit deinem Online-Konto der Website an.'
+ $('mfLogin').hidden=!!me;$('mfTools').hidden=!me
+ const list=$('mfList');list.replaceChildren()
+ const names=Object.keys(friends).filter(valid).sort()
+ if(!names.length)list.append(el('p','Noch keine Freunde. Gib oben einen Benutzernamen ein.'))
+ for(let n of names){
+  const c=links.get(n),ready=c?.open&&c.trusted,card=el('div','','mfCard mfRow')
+  const label=el('span',(ready?'🟢 ':'⚪ ')+n);label.style.flex='1';card.append(label)
+  card.append(button(ready?'Einladen':'Verbinden',()=>ready?invite(n):connect(n,false),ready))
+  const remove=button('×',()=>{if(confirm(n+' entfernen?')){send(c,{t:'remove'});forget(n);c?.close()}});remove.title='Freund entfernen';card.append(remove);list.append(card)
+ }
+ if(outgoing)list.prepend(button('Einladung zurückziehen',()=>cancel()))
+}
+function forget(n){delete friends[n];save();roster()}
+$('mfOpen').onclick=()=>{lev.max=lev.value=maximum();describe();roster();hub.showModal();if(me&&!online)boot()}
+$('mfClose').onclick=()=>hub.close()
+$('mfLogin').onclick=()=>{hub.close();$('cBox').hidden=false;$('cName').focus()}
+mode.onchange=describe
+$('mfSearch').onsubmit=e=>{e.preventDefault();const n=$('mfName').value.trim().toLowerCase().replace(/^@/,'')
+ if(!valid(n)||n===me)return info('Bitte einen anderen Benutzernamen mit 3–20 Zeichen eingeben.')
+ if(Object.hasOwn(friends,n))return info('Ihr seid bereits befreundet.')
+ if(!online)return info('Noch keine Verbindung zum Online-Dienst.')
+ if(waiting.has(n))return info('Anfrage läuft bereits.')
+ connect(n,true)
+}
+function send(c,x){if(!c?.open)return false;try{c.send(x);return true}catch{return false}}
+async function prove(secret,nonce){
+ const enc=new TextEncoder()
+ const k=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+ return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(nonce)))).join('.')
+}
+function connect(n,ask,quiet=false){
+ if(!online||!valid(n)||n===me||waiting.has(n))return
+ const old=links.get(n)
+ if(old?.trusted&&old.open)return
+ if(old?.open)old.close()
+ if(!quiet)info(ask?'Anfrage an '+n+' …':'Verbinde mit '+n+' …')
+ waiting.add(n)
+ const c=peer.connect(route(n),{reliable:true,serialization:'json'})
+ setup(c,ask,quiet)
+}
+function setup(c,ask=false,quiet=false){
+ const n=c.peer.slice(route('').length)
+ if(c.peer!==route(n)||!valid(n)||n===me){c.close();return}
+ const user=uid,challenge=rand()
+ let requestKey='',done=false
+ const cleanup=()=>{
+  if(done)return;done=true;waiting.delete(n)
+  if(links.get(n)===c){
+   links.delete(n);clearAlerts(n)
+   if(match?.c===c)end('Verbindung verloren',false)
+   if(outgoing?.c===c)cancel()
+  }
+  roster()
+ }
+ function trust(){c.trusted=true;waiting.delete(n);roster()}
+ function finishFriend(secret){
+   friends[n]=secret;save();trust();info('Du bist jetzt mit '+n+' befreundet.');$('mfName').value=''
+ }
+ const limit=setTimeout(()=>{if(!c.trusted){if(!quiet&&!done)info(n+' ist nicht erreichbar oder hat nicht geantwortet.');cleanup();c.close()}},55000)
+ c.on('close',()=>{clearTimeout(limit);cleanup()});c.on('error',()=>{cleanup();if(!quiet)info(n+' ist nicht erreichbar.')})
+ c.on('open',()=>{
+  if(uid!==user||done)return c.close()
+  const old=links.get(n)
+  if(old?.open&&old!==c){
+   if(old.trusted||((me<n)===!!ask))return c.close()
+   old.close()
+  }
+  links.set(n,c)
+  if(ask){requestKey=rand();send(c,{t:'friend',secret:requestKey});info('Anfrage gesendet. Warte auf '+n+' …')}
+  else if(Object.hasOwn(friends,n))send(c,{t:'challenge',value:challenge})
+ })
+ c.on('data',async m=>{
+  if(!m||typeof m!=='object'||uid!==user||done||links.get(n)!==c)return
+  if(!c.trusted){
+   if(m.t==='friend'&&!Object.hasOwn(friends,n)&&!c.asked&&/^[a-f0-9]{32}$/.test(m.secret)){
+    c.asked=true;tell(n+' möchte dein Freund sein','Bestätige den Namen am besten direkt bei deinem Freund.',()=>{
+     if(c.open&&send(c,{t:'yes'}))finishFriend(m.secret)
+    },()=>{send(c,{t:'no'});setTimeout(()=>c.close(),300)},n)
+   }else if(m.t==='yes'&&requestKey)finishFriend(requestKey)
+   else if(m.t==='no'&&requestKey){info(n+' hat abgelehnt.');c.close()}
+   else if(m.t==='challenge'&&Object.hasOwn(friends,n)&&/^[a-f0-9]{32}$/.test(m.value)){
+    send(c,{t:'proof',value:await prove(friends[n],n+':'+m.value)})
+   }else if(m.t==='proof'&&Object.hasOwn(friends,n)&&m.value===await prove(friends[n],me+':'+challenge))trust()
+   return
+  }
+  if(m.t==='remove'){forget(n);c.close();return}
+  if(m.t==='invite'&&Object.hasOwn(games,m.game)&&Number.isSafeInteger(m.level)&&m.level>0&&Number.isInteger(m.city)&&cities[m.city]&&/^[a-f0-9]{32}$/.test(m.id)){
+   if(match||outgoing||c.invited)return void send(c,{t:'decline',id:m.id})
+   c.invited=m.id
+   const label=games[m.game]+(m.game==='arena'?' · Koop auf Level '+m.level:m.game==='life'?' · '+cities[m.city]:' · Wer zuerst fällt, verliert')
+   tell(n+' lädt dich ein',label+' · Beim Annehmen endet deine aktuelle Runde.',()=>{
+    c.invited=null
+    if(!match&&send(c,{t:'accept',id:m.id}))launch(n,c,m,false)
+   },()=>{c.invited=null;send(c,{t:'decline',id:m.id})},n)
+  }else if(m.t==='cancel'&&m.id===c.invited){c.invited=null;clearAlerts(n)}
+  else if(outgoing?.c===c&&m.id===outgoing.id){
+   if(m.t==='accept'){let offer=outgoing;outgoing=null;launch(n,c,offer,true)}
+   else if(m.t==='decline'){outgoing=null;info(n+' hat abgelehnt oder spielt gerade.');roster()}
+  }else if(match?.c===c&&m.id===match.id)receive(m)
+ })
+}
+function invite(n){
+ if(match||outgoing)return info('Es läuft bereits eine Einladung oder Partie.')
+ const c=links.get(n),level=mode.value==='arena'?+lev.value:1
+ if(!Number.isInteger(level)||level<1||level>maximum())return info('Wähle ein freigeschaltetes Level.')
+ const offer={id:rand(),game:mode.value,level,city:+city.value,t:'invite'}
+ if(!c?.trusted||!send(c,offer))return info(n+' ist gerade offline.')
+ outgoing={...offer,c};info('Warte auf '+n+' …');roster()
+ setTimeout(()=>{if(outgoing?.id===offer.id)cancel('Einladung abgelaufen.')},45000)
+}
+function cancel(t='Einladung beendet.'){if(outgoing)send(outgoing.c,{t:'cancel',id:outgoing.id});outgoing=null;info(t);roster()}
+function banner(text,hold=false){badge.hidden=false;badge.classList.toggle('hold',hold);badge.querySelector('span').textContent=text}
+function end(reason='',notify=true){
+ const m=match;if(!m)return
+ match=null;if(notify)send(m.c,{id:m.id,t:'leave'})
+ clearTimeout(m.timeout);clearInterval(m.count)
+ try{m.frame.contentWindow.saveArenaRun?.()}catch{}
+ m.frame.remove();document.body.style.overflow='';badge.hidden=true
+ if(reason)tell(reason)
+ roster()
+}
+badge.querySelector('button').onclick=()=>end()
+function data(value){if(match&&match.c.dataChannel?.bufferedAmount>131072)return;send(match?.c,{t:'game',id:match?.id,value})}
+function begin(){
+ const m=match
+ if(!m||m.started||!m.api||!m.other)return
+ m.started=true;clearTimeout(m.timeout)
+ const launchAt=performance.now()+2400
+ m.count=setInterval(()=>{
+  if(m!==match)return clearInterval(m.count)
+  const left=launchAt-performance.now()
+  if(left>0)return banner(m.n+' · '+Math.ceil(left/1000),true)
+  clearInterval(m.count);banner('● '+m.n)
+  try{m.api.start();m.frame.focus()}catch{end('Spielstart fehlgeschlagen.')}
+ },90)
+}
+function receive(msg){
+ const m=match;if(!m)return
+ if(msg.t==='leave')return end(m.n+' hat die Partie verlassen.',false)
+ if(msg.t==='ready'){m.other=true;begin()}
+ if(msg.t==='game'&&m.api&&msg.value&&typeof msg.value==='object')m.api.receive(msg.value)
+}
+function launch(n,c,offer,host){
+ if(match)return
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+ document.querySelectorAll('dialog[open]').forEach(x=>x.close())
+ try{window.closeChat?.();window.closeTube?.()}catch{}
+ const prev=$('embeddedGame')
+ if(prev){try{prev.contentWindow.saveArenaRun?.()}catch{}prev.remove();$('launchLife').disabled=false}
+ badge.querySelector('button').textContent='Verlassen'
+ const f=document.createElement('iframe'),game=offer.game
+ const m=match={id:offer.id,n,c,game,frame:f,host,level:offer.level,city:offer.city}
+ f.id='embeddedGame';f.title=games[game];f.dataset.profile=currentUser.id;f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#111027'
+ document.body.style.overflow='hidden';banner('Verbinde mit '+n+' …',true)
+ const decode=k=>new TextDecoder().decode(Uint8Array.from(atob($(k).textContent.trim()),x=>x.charCodeAt(0)))
+ let src=game==='life'?JSON.parse($('lifeData').textContent):decode(game==='arena'?'arenaSource':'gameBackup')
+ const bridge='const duo=parent.mgParty.link(window);'
+ if(game==='jump'){
+  src=src.replace('const onlineConnected=false','const onlineConnected=true').replace('function togglePause() {','function togglePause() {return;').replace('function mjUseAbility(){','function mjUseAbility(){return;')
+  .replace('canvas.width = w = r.width;','canvas.width=w=420;').replace('canvas.height = h = r.height;','canvas.height=h=680;')
+  .replace('if(player.y>h+50){','if(player.y>h+50){duoFall();return;')
+  .replace('Math.min(1.5,Math.max(1,Number(preferences.tempo)/100||1))','1')
+  .replace('mjHeroJumpBonuses[selectedHero]/100','0')
+  .replace('function draw(){','function draw(){').replace('drawComets();','drawComets();duoGhost();')
+  src=src.replace('function updateComets(shift){','function updateComets(shift){return;')
+  const i=src.indexOf('function newPlatform('),j=src.indexOf('function pixelRect(',i)
+  src=src.slice(0,i)+src.slice(i,j).replaceAll('Math.random()','duoRandom()')+src.slice(j).replace('top-=66+Math.random()*9','top-=66+duoRandom()*9')
+  src=src.replace('<script>', '<script>'+bridge).replace('<\/script>',()=>"let duoSeed=duo.seed,duoOther=null,duoEnded=false,duoLost=null\nfunction duoRandom(){duoSeed=(Math.imul(1664525,duoSeed)+1013904223)>>>0;return duoSeed/4294967296}\nfunction duoGhost(){\n if(!duoOther)return\n const y=duoOther.y+score-duoOther.score,x=duoOther.x\n ctx.save();ctx.globalAlpha=.72\n if(y>-40&&y<h)drawHuman(ctx,0,{x,y,facing:duoOther.face})\n ctx.globalAlpha=1;ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#09132b';ctx.fillStyle='#78ffef'\n const tag=(y<0?'↑ ':y>h?'↓ ':'')+duo.name\n const pos=[tag,Math.max(58,Math.min(w-58,x+12)),Math.max(55,Math.min(h-50,y-10))]\n ctx.strokeText(...pos);ctx.fillText(...pos);ctx.restore()\n}\nfunction duoFall(){\n if(duoEnded||duoLost!==null)return\n running=false;duoLost=gameTick\n duo.send({fall:gameTick})\n setTimeout(()=>duoResult(duoOther?.fall??Infinity),750)\n}\nfunction duoResult(tick){\n if(duoEnded)return\n duoEnded=true;running=false;playingControls(false)\n duo.finish(duoLost===tick?'Unentschieden':duoLost===null||duoLost>tick?'Gewonnen! '+duo.name+' ist gefallen.':'Gefallen · '+duo.name+' gewinnt')\n}\nduo.ready({start(){\n game.dataset.device=matchMedia('(pointer:coarse)').matches?'touch':'computer'\n game.style.maxWidth='min(100vw,75vh)'\n start()\n setInterval(()=>{if(running)duo.send({x:player.x,y:player.y,score,face:player.facing})},50)\n},receive(q){\n if(Number.isFinite(q.fall)){duoOther=q;duoResult(q.fall)}\n else if([q.x,q.y,q.score,q.face].every(Number.isFinite)&&!duoEnded)duoOther=q\n}})\n"+'<\/script>')
+ }else if(game==='life'){
+  src=src.replace("const destinations=",bridge+"data.country=duo.city;data.city=null;data.job=0;storage='mjc_coopLife';const destinations=")
+   .replace('scene();if(!ride&&!portrait)human(p,true);','scene();duoDraw();if(!ride&&!portrait)human(p,true);')
+   .replace("for(let o of cops)dot(","if(duoFriend&&duoFriend.city===cityKey)dot(duoFriend,'#46ffe2',38);for(let o of cops)dot(")
+   .replace('<\/script>',()=>"let duoFriend=null\nfunction duoDraw(){\n const o=duoFriend\n if(!o||o.city!==cityKey||o.away||dist(o,p)>900)return\n if(o.driving)vehicle(o);else human(o,false)\n origin(o.x,o.y,0)\n const z=(o.driving?23:21)+Math.sin(t*3)*.65\n box(0,0,z,2,2,3,0x55ffda);box(0,0,z+2,4,4,1,0x88ffec);origin()\n}\nduo.ready({start(){\n run(true);if(!duo.host)p.x+=12\n setInterval(()=>{\n  duo.send({x:p.x,y:p.y,ang:p.ang,city:cityKey,driving:!!ride,away:!!(journey||flight||interior||stay),moving:!!walking})\n  const o=duoFriend\n  if(o)duo.label(duo.name+(o.city!==cityKey||o.away?' · unterwegs':' · '+Math.round(dist(o,p)/4)+' m'))\n },80)\n},receive(o){\n if(![o.x,o.y,o.ang].every(Number.isFinite))return\n duoFriend={x:o.x,y:o.y,ang:o.ang,city:o.city,col:'#22e2c1',hp:100,driving:!!o.driving,away:!!o.away,name:o.moving?'':duo.name,stop:0}\n}})\n"+'<\/script>')
+ }else{
+  src=src.replace('function enterGate(){','function enterGate(){if(ended2){state="won";return}')
+   .replace('function step(){','function step(){duoStep();').replace('function finish(win){','function finish(win){duoFinish(win);')
+   .replace('shadow(P.x,P.y,16)','duoDraw();shadow(P.x,P.y,16)')
+   .replace('function roundMenu(){','function roundMenu(){duo.leave();return;')
+   .replace("else if(state=='play')step();","else if(state=='play'&&duo.host)step();")
+   .replace("if(k=='p'&&!e.repeat)","if(false)")
+   .replace('function dash(){','function dash(){')
+   .replace('const dash=()=>{','const dash=()=>{if(!duo.host){duoDash=true;return}')
+   .replace("if(dist<e.r+11)hurt", "if(dist<e.r+11)hurt")
+   .replace("for(const e of E){const a=Math.atan2(P.y-e.y,P.x-e.x),dist=Math.hypot(P.x-e.x,P.y-e.y),","for(const e of E){const target=duoTarget(e),a=Math.atan2(target.y-e.y,target.x-e.x),dist=Math.hypot(P.x-e.x,P.y-e.y),")
+   .replace('function loop(t){','function loop(t){if(!duo.host&&duoLive){guestDraw();requestAnimationFrame(loop);return}')
+   .replace("if(e.key==='Escape'){","if(e.key==='Escape'){duo.leave();return;")
+   .replace("onclick=\"parent.leaveArena()\"","onclick=\"parent.mgParty.exit()\"")
+   .replace('<\/script>',()=>bridge+"let duoLive=false,duoDash=false,ally=null,input2={},lastInput=0,ended2=false,duoSize,seq=0\nfunction duoTarget(e){return ally&&!ally.wait&&Math.hypot(e.x-ally.x,e.y-ally.y)<Math.hypot(e.x-P.x,e.y-P.y)?ally:P}\nfunction duoDraw(){\n if(!ally||ally.wait)return\n sprite(g,0,2,'#44ffee',ally.x,ally.y,16)\n g.fillStyle='#071328';g.fillRect(ally.x-20,ally.y-26,40,5)\n g.fillStyle='#70ffee';g.fillRect(ally.x-20,ally.y-26,40*ally.hp/ally.max,5)\n g.font='bold 13px system-ui';g.textAlign='center';g.fillText(duo.host?duo.name:'DU',ally.x,ally.y-29)\n g.textAlign='start'\n}\nfunction duoStep(){\n if(!duoLive||!duo.host||!ally)return\n const a=ally,i=performance.now()-lastInput<550?input2:{}\n if(a.wait){if(--a.wait===0)Object.assign(a,{hp:a.max,inv:100,x:P.x,y:P.y});return}\n a.inv--;a.cool--;a.cd--\n let x=i.x||0,y=i.y||0\n if(mirrored(level)){x=-x;y=-y}\n if(i.d&&a.cd<=0){a.dash=10;a.cd=80;a.inv=18;i.d=false}\n const speed=(a.dash-->0?13:hero()[5])/Math.max(1,Math.hypot(x,y))\n a.x=Math.min(W-14,Math.max(14,a.x+x*speed));a.y=Math.min(H-14,Math.max(14,a.y+y*speed))\n if(i.f&&a.cool<=0){\n  const q=Math.atan2(i.v*H-a.y,i.u*W-a.x)\n  for(let n=0;n<P.power;n++){\n   const dir=q+(n-(P.power-1)/2)*.14\n   B.push({x:a.x,y:a.y,vx:Math.cos(dir)*11,vy:Math.sin(dir)*11,mine:true})\n  }\n  a.cool=P.rate\n }\n function hit(v){\n  if(a.inv>0)return\n  a.inv=45;a.hp=Math.max(0,a.hp-hitDamage(v))\n  if(!a.hp)a.wait=300\n }\n for(const e of E)if(Math.hypot(e.x-a.x,e.y-a.y)<e.r+11)hit(e.t==='boss'?25:12)\n for(const b of B)if(!b.mine&&Math.hypot(b.x-a.x,b.y-a.y)<15){b.dead=true;hit(10)}\n for(const tr of traps)if(tr.hot&&(tr.kind===0?Math.abs(a.x-tr.px)<12:tr.kind===1?Math.abs(a.y-tr.py)<12:Math.hypot(a.x-tr.px,a.y-tr.py)<tr.r+6))hit(12)\n}\nfunction duoFinish(win){\n if(ended2)return\n ended2=true;duoLive=false\n if(duo.host)duo.send({end:!!win})\n duo.finish(win?'Level '+level+' zusammen geschafft!':'Der Gastgeber ist gefallen · Runde beendet')\n if(!duo.host){state='over';mix()}\n}\nfunction guestDraw(){\n if(!duoSize)return\n const [w,h]=duoSize\n if(w!==W||h!==H){W=w;H=h;cv.width=W;cv.height=H;terrain=null}\n draw()\n}\nfunction duoUpdate(){\n if(!duoLive)return\n if(duo.host){\n  if(state!=='play')return\n  duo.send({w:W,h:H,p:P,a:ally,e:E,b:B,f:F.filter(v=>v.heal),z:traps,wave,earned,dashCd})\n }else{\n  const x=touch?(touch.x-touch.sx)/40:+!!(keys.d||keys.arrowright)-+!!(keys.a||keys.arrowleft)\n  const y=touch?(touch.y-touch.sy)/40:+!!(keys.s||keys.arrowdown)-+!!(keys.w||keys.arrowup)\n  duo.send({x,y,f:!!mouse.down,u:mouse.x/innerWidth,v:mouse.y/innerHeight,d:duoDash})\n  duoDash=false\n }\n if(ally)duo.label(ally.wait?'Hilfe zurück in '+Math.ceil(ally.wait/60)+' s':duo.name+' · '+(duo.host?'Hilfe':'Du')+' '+ally.hp+' LP')\n}\nduo.ready({start(){\n duoLive=true\n if(duo.host){\n  if(duo.level>unlocked())return duo.leave()\n  choose(duo.level);start()\n  ally={x:P.x+40,y:P.y,inv:60,max:P.max,hp:P.max,wait:0,cd:0,dash:0,cool:0}\n }else{\n  level=duo.level;zone=region(level);state='play';$('menu').hidden=true\n  cv.tabIndex=-1;cv.focus();soundOn();mix()\n }\n setInterval(duoUpdate,50)\n},receive(q){\n if(ended2)return\n if(duo.host){\n  if([q.x,q.y,q.u,q.v].every(Number.isFinite)){\n   input2={x:q.x,y:q.y,u:q.u,v:q.v,f:!!q.f,d:!!q.d};lastInput=performance.now()\n  }\n }else if(typeof q.end==='boolean')duoFinish(q.end)\n else if(q.p&&q.a&&[q.e,q.b,q.z,q.f].every(Array.isArray)&&q.w>0&&q.h>0&&q.w<=8192&&q.h<=8192){\n  duoSize=[q.w,q.h];P=q.p;ally=q.a;E=q.e;B=q.b;traps=q.z;F=q.f;wave=q.wave;earned=q.earned;dashCd=q.dashCd\n }\n}})\n"+'<\/script>')
+   .replace(/<script src="https:\/\/cdn.jsdelivr.net\/npm\/peerjs[\s\S]*$/,'<style>#dBtn{display:none!important}</style>')
+ }
+ m.timeout=setTimeout(()=>{if(match===m)end('Spiel konnte nicht geladen werden.')},60000)
+ f.srcdoc=src;document.body.append(f)
+}
+window.mgParty={exit:()=>end(),link(w){
+ const m=match
+ if(!m||m.frame.contentWindow!==w)throw Error('Keine Partie')
+ return {name:m.n,host:m.host,city:m.city,level:m.level,seed:parseInt(m.id.slice(0,7),16),leave:()=>{if(match===m)end()},send:x=>{if(match===m)data(x)},label:t=>{if(match===m)badge.querySelector('span').textContent=t},
+  finish:t=>{if(match!==m)return;banner(t,true);badge.querySelector('button').textContent='Zur Website'},
+  ready:api=>{if(match!==m)return;m.api=api;send(m.c,{t:'ready',id:m.id});begin()}
+ }
+}}
+function boot(){
+ if(!me||online||match||!window.Peer||peer&&!peer.destroyed&&!peer.disconnected)return
+ lastRetry=Date.now();peer?.destroy()
+ const p=peer=new Peer(route(me));closed=false
+ p.on('open',()=>{if(peer!==p)return;online=true;closed=false;roster();ping()})
+ p.on('connection',c=>{if(peer===p)setup(c,false,true)})
+ p.on('disconnected',()=>{if(peer!==p)return;online=false;closed=true;roster()})
+ p.on('error',e=>{
+  if(peer!==p)return
+  if(e.type==='peer-unavailable'){
+   const n=e.message.split(route('')).pop()
+   if(waiting.has(n)){waiting.delete(n);if(hub.open&&$('mfName').value.trim().toLowerCase()===n)info('Spieler nicht online. Prüfe den Namen und die Version.')}
+  }else if(!online){closed=true;roster()}
+ })
+}
+function ping(){
+ if(!online)return
+ for(const n of Object.keys(friends))if(me<n&&!links.get(n)?.open&&!waiting.has(n))connect(n,false,true)
+}
+function identity(){
+ let user
+ try{user=window.firebase?.auth().currentUser}catch{}
+ const name=user?.email?.split('@')[0]?.toLowerCase()
+ const next=session?.online&&valid(name)&&name===currentUser?.name?.toLowerCase()?user.uid:''
+ if(next===uid)return
+ if(match)end()
+ uid=next;peer?.destroy();peer=null;online=false;outgoing=null;waiting.clear();links.clear();alerts.length=0;updatePop()
+ me=uid?name:'';key='mystic.pals.v3.'+uid;friends={}
+ if(me){
+  try{friends=JSON.parse(localStorage.getItem(key))||{}}catch{}
+  if(!window.Peer&&!$('mfLib')){
+   const lib=document.createElement('script');lib.id='mfLib';lib.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';lib.onload=boot;lib.onerror=()=>{closed=true;roster()};document.head.append(lib)
+  }else boot()
+ }
+ roster()
+}
+setInterval(()=>{identity();if(me&&!online&&Date.now()-lastRetry>24000)boot();if(match&&!match.frame.isConnected)end()},1300)
+setInterval(ping,16000);accountReady.then(identity)
+addEventListener('pagehide',()=>{if(match)end();peer?.destroy();online=false})
+})()
+</script></body></html>
