@@ -168,7 +168,7 @@
             </div>
         </div>
 
-        <div id="games" class="section active"><button class="lgBtn" style="margin:0 0 16px" onclick="openLeague()">🏆 Mystic League · Rangliste, Clans & Turniere</button>
+        <div id="games" class="section active"><button class="lgBtn" style="margin:0 0 16px" onclick="openLeague()">🏆 Mystic League · Rangliste, Clans & Turniere</button> <button class="lgBtn" onclick="openLeague(5)">Turniere</button>
             <div class="games-grid">
                 <div class="game-card" id="lifeCard">
                     <div class="game-thumb" style="background:linear-gradient(135deg,#102440,#155868 57%,#12655c)">🌇 <span class="game-badge" style="background:#73f5ce">3D · V6.8</span></div>
@@ -2475,6 +2475,17 @@ bind(document);apply()
 @keyframes lgGlow{to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.lgSky{animation:none}}
 </style>
+<style>
+#leagueBox .clSeal{display:inline-grid;place-items:center;width:42px;height:50px;flex-shrink:0;clip-path:polygon(50% 0,98% 14%,91% 68%,75% 87%,50% 100%,25% 87%,9% 68%,2% 14%);background:linear-gradient(130deg,#fff,var(--flag) 30%,#0007),var(--flag);color:#110f29;font:900 26px Georgia,serif;text-shadow:0 1px #fff7}
+.clPick,.clHead,.clPerson summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clPick{gap:1px;margin:10px 0}
+#leagueBox .clPick button{padding:6px}
+#leagueBox .clPick [aria-pressed=true]{border:2px solid #78ffe4;background:#27434d}
+.clHead{font-size:20px;margin:14px 0}.clHead .clSeal{transform:scale(1.1)}
+.clPerson,.clEvent{border:1px solid #53467a;border-radius:15px;margin:9px 0;padding:13px;background:linear-gradient(115deg,#2c2350,#1d1938)}
+.clPerson summary{cursor:pointer;justify-content:space-between}.clPerson summary strong:before{content:'▸  '}.clPerson[open] summary strong:before{content:'▾  '}
+.clPerson div,.clPerson summary span{font-size:13px;margin:4px 0}.clNow,.clEvent small{color:#80f5d6}.clEvent small{letter-spacing:1.5px;font-weight:800}.clEvent h3{margin:4px 0;font-size:22px}
+</style>
 <dialog id="leagueBox"><div class="lgRow"><b>✦ MYSTIC LEAGUE</b><button id="lgClose">Schließen</button></div><div id="leagueBody"></div></dialog>
 <script>(()=>{
 const $=id=>document.getElementById(id),hub=$('friendHub'),status=$('mfStatus'),note=$('mfNote'),mode=$('mfGame'),lev=$('mfLevel'),city=$('mfCity'),pop=$('mfAlert'),badge=$('mfMatch')
@@ -2590,7 +2601,7 @@ function setup(c,ask=false,quiet=false){
  const cleanup=()=>{
   if(done)return;done=true;waiting.delete(n)
   if(links.get(n)===c){
-   links.delete(n);clearAlerts(n)
+   links.delete(n);detailRefresh();clearAlerts(n)
    if(match?.c===c)end('Verbindung verloren',false)
    if(outgoing?.c===c)cancel()
   }
@@ -2658,8 +2669,9 @@ function setup(c,ask=false,quiet=false){
   if(m.t==='invite'&&Object.hasOwn(games,m.game)&&Number.isSafeInteger(m.level)&&m.level>0&&Number.isInteger(m.city)&&cities[m.city]&&/^[a-f0-9]{32}$/.test(m.id)){
    if(filtered('invite')||match||outgoing||c.invited)return void send(c,{t:'decline',id:m.id})
    c.invited=m.id
-   if(m.kind==='clan'&&(!L.clan||!c.presence?.clan||L.clan.name===c.presence.clan))return void send(c,{t:'decline',id:m.id})
-   const label=({rank:'Rangduell (+25 / −15 RP) · ',clan:'Clan-Duell · ',cup:'Mystic Cup (2 Siege) · '}[m.kind]||'')+games[m.game]+(m.game==='arena'?' · Koop auf Level '+m.level:m.game==='life'?' · '+cities[m.city]:m.game==='battle'?' · Online-Battle 1v1':' · Wer zuerst fällt, verliert')
+   if(m.kind==='clan'&&(!L.clan||!c.presence?.clan||groupId()===c.presence.group))return void send(c,{t:'decline',id:m.id})
+   if(m.eventId&&(![1,2].includes(m.eventId)||m.game!=='battle'||m.kind!==(m.eventId===1?'cup':'clan')||!entry(m.eventId)?.active||m.eventDate!==periods()[m.eventId]||!signedUp(c,m.eventId)))return void send(c,{t:'decline',id:m.id})
+   const label=(m.eventId?fixtures[m.eventId][0]+' · ':'')+({rank:'Rangduell (+25 / −15 RP) · ',clan:'Clan-Duell · ',cup:'Mystic Cup (2 Siege) · '}[m.kind]||'')+games[m.game]+(m.game==='arena'?' · Koop auf Level '+m.level:m.game==='life'?' · '+cities[m.city]:m.game==='battle'?' · Online-Battle 1v1':' · Wer zuerst fällt, verliert')
    tell(displayName(n)+' lädt dich ein',label+' · Beim Annehmen endet deine aktuelle Runde.',()=>{
     c.invited=null
     if(!match&&send(c,{t:'accept',id:m.id}))launch(n,c,m,false)
@@ -2671,13 +2683,14 @@ function setup(c,ask=false,quiet=false){
   }else if(match?.c===c&&m.id===match.id)receive(m)
  })
 }
-function invite(n){
+function invite(n,eventId=0){
  if(match||outgoing)return info('Es läuft bereits eine Einladung oder Partie.')
  const c=links.get(n),level=mode.value==='arena'?+lev.value:1
  if(!Number.isInteger(level)||level<1||level>maximum())return info('Wähle ein freigeschaltetes Level.')
  const kind=mode.value==='battle'?$('lgType').value:'casual'
- if(kind==='clan'&&(!L.clan||!c?.presence?.clan||L.clan.name===c.presence.clan))return info('Ihr braucht zwei verschiedene Clans.')
- const offer={id:rand(),kind,game:mode.value,level,city:+city.value,t:'invite'}
+ if(kind==='clan'&&(!L.clan||!c?.presence?.clan||groupId()===c.presence.group))return info('Ihr braucht zwei verschiedene Clans.')
+ if(eventId&&(!entry(eventId)?.active||!signedUp(c,eventId)))return info('Beide müssen angemeldet sein.')
+ const offer={id:rand(),kind,eventId,eventDate:eventId?periods()[eventId]:'',game:mode.value,level,city:+city.value,t:'invite'}
  if(!c?.trusted||!send(c,offer))return info(n+' ist gerade offline.')
  outgoing={...offer,c};info('Warte auf '+n+' …');roster()
  setTimeout(()=>{if(outgoing?.id===offer.id)cancel('Einladung abgelaufen.')},45000)
@@ -2736,7 +2749,7 @@ function launch(n,c,offer,host){
  if(prev){try{prev.contentWindow.saveArenaRun?.()}catch{}prev.remove();$('launchLife').disabled=false}
  badge.querySelector('button').textContent='Verlassen'
  const f=document.createElement('iframe'),game=offer.game
- const m=match={kind:offer.kind,id:offer.id,n,c,game,frame:f,host,level:offer.level,city:offer.city}
+ const m=match={eventId:offer.eventId,eventDate:offer.eventDate,kind:offer.kind,id:offer.id,n,c,game,frame:f,host,level:offer.level,city:offer.city}
  f.dataset.party='1';f.id='embeddedGame';f.allowFullscreen=true;f.title=games[game];f.dataset.profile=currentUser.id;f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#111027'
  document.body.style.overflow='hidden';banner('Verbinde mit '+n+' …',true)
  const decode=k=>new TextDecoder().decode(Uint8Array.from(atob($(k).textContent.trim()),x=>x.charCodeAt(0)))
@@ -2856,7 +2869,7 @@ function saveLeague(){
 }
 window.mgResult=(k,v=1)=>{
  checkPlayer()
- if(k==='jump'){if(!Number.isFinite(v)||v<=L.jump)return;L.jump=Math.floor(v)}
+ if(k==='jump'){if(!Number.isFinite(v))return;const a=entry(0),val=Math.floor(v);if(a?.active&&val>a.value)a.value=val;else if(val<=L.jump)return;L.jump=Math.max(val,L.jump)}
  else if(['jobs','coop','wins'].includes(k))L[k]++
  else return
  saveLeague()
@@ -2869,23 +2882,153 @@ function paint(){
  $('profAvDisplay').style.setProperty('box-shadow','0 0 0 3px '+ink[L.ring]+',0 0 24px '+ink[L.ring]+'70','important')
  $('lgBadges').textContent=(L.clan?'['+L.clan.name+'] · ':'')+rank(L.rp)+' · '+L.rp+' RP  '+earned().map(a=>a[0]).join(' ')
 }
-const activity=()=>match?games[match.game]:$('embeddedGame')?.title||($('tubeFrame')?'MysticTube':'Lobby')
+const activity=()=>match?games[match.game]:$('mysticChatFrame')?'Mystic Chat':$('tubeFrame')?'MysticTube':gamesShown.includes($('embeddedGame')?.title)?$('embeddedGame').title:'Lobby'
+const motifs=['⚡','☾','♜','✦','♛','◆'],herald=['#2bdcc0','#ad8aff','#ffa547','#ff7398','#80caff','#b5df53']
+const crestIndex=c=>Number.isInteger(c?.mark)&&herald[c.mark]?c.mark:parseInt(c.code.slice(0,4),16)%6
+function crest(i){
+ const e=el('span',motifs[i],'clSeal');e.style.setProperty('--flag',herald[i]);e.setAttribute('aria-label','Wappen '+(i+1));return e
+}
+function crestSelect(){
+ let chosen=0
+ const pick=el('div','','clPick')
+ motifs.forEach((v,i)=>{const b=button('',()=>{chosen=i;[...pick.children].forEach((a,j)=>a.setAttribute('aria-pressed',j===i))})
+ b.append(crest(i));b.setAttribute('aria-pressed',i===0);pick.append(b)})
+ bodyL.append(pick);return ()=>chosen
+}
+const fixtures=[
+ ['Höhensprint','Mystic Jump','Heute · Höchste Punktzahl einer beendeten Solorunde.'],
+ ['Arena Masters','Mystic Arena','Diese Woche · Ein Punkt pro gewonnenem Best-of-three gegen angemeldete Freunde.'],
+ ['Wappenpokal','Clan-Duell','Diesen Monat · Siege für deinen Clan gegen angemeldete Freunde anderer Clans.']
+]
+function periods(){
+ const now=new Date(),date=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()))
+ const day=date.toISOString().slice(0,10)
+ date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7)
+ return [day,date.toISOString().slice(0,10),day.slice(0,7)]
+}
+function entry(i){
+ const a=L.events?.[i]
+ return a?.date===periods()[i]&&(i!==2||L.clan&&a.team===L.clan.code)?a:null
+}
+function tickets(){
+ return fixtures.map((_,i)=>{const a=entry(i);return a?.active?{date:a.date,value:a.value}:null})
+}
+function signedUp(c,i){return c?.trusted&&c.open&&c.presence?.events?.[i]?.date===periods()[i]}
+function enroll(i){
+ if(!me){club.close();$('mfOpen').click();return}
+ if(i===2&&!L.clan)return openLeague(1)
+ L.events??={}
+ const a=entry(i)||{date:periods()[i],value:0,team:L.clan?.code}
+ a.active=!a.active;L.events[i]=a;saveLeague();renderLeague()
+}
+function squadRow(){
+ return {n:me,game:activity(),jump:L.jump,rp:L.rp,medals:earned().length,wins:L.wins,jobs:L.jobs,cup:L.cup,season:L.season||0,time:Date.now()}
+}
+function groupId(){return L.clan?.code?.slice(0,16)||''}
+function rememberTeam(n,c,m){
+ if(!L.clan)return
+ const members=L.clan.members??={}
+ if(m.group!==groupId()){
+  if(members[n]&&!members[n].gone){members[n]={n,gone:true,time:Date.now()};cacheClub()}
+  return
+ }
+ let changed=false
+ for(const x of (Array.isArray(m.team)?m.team:[]).slice(0,80)){
+  if(!x||!valid(x.n)||x.n===me||['constructor','__proto__','prototype'].includes(x.n)||!Number.isSafeInteger(x.time)||x.time>Date.now()+60000)continue
+  if(x.n!==n&&(members[x.n]?.time>=x.time||links.get(x.n)?.trusted))continue
+  const r={n:x.n,time:x.time,gone:x.n===n?false:!!x.gone,game:gamesShown.includes(x.game)?x.game:'Lobby'}
+  for(let k of ['jump','rp','medals','wins','jobs','cup','season'])r[k]=points(x[k])
+  members[r.n]=r;changed=true
+ }
+ if(changed)cacheClub()
+}
+function cacheClub(){try{localStorage.setItem('league.1.'+who,JSON.stringify(L))}catch{}}
+function memberList(){
+ const box=$('clRows');if(!box||!L.clan)return
+ const rows=[squadRow(),...Object.values(L.clan.members||{}).filter(x=>!x.gone&&x.n!==me)]
+ const expanded=new Set([...box.querySelectorAll('details[open]')].map(e=>e.dataset.player))
+ box.replaceChildren()
+ const head=el('div','','clHead');head.append(crest(crestIndex(L.clan)),el('strong',L.clan.name+' · '+rows.length+' Mitglieder'));box.append(head)
+ for(const x of rows){
+  const c=links.get(x.n),self=x.n===me
+  const liveNow=self||c?.trusted&&c.open&&c.presence?.group===groupId()&&Date.now()-c.presence.stamp<35000
+  const row=el('details','','clPerson'),summary=el('summary','')
+  row.dataset.player=x.n;row.open=expanded.has(x.n)
+  summary.append(el('strong',displayName(x.n)+(self?' · Du':'')),el('span',liveNow?'● '+x.game:'Zuletzt bekannt · '+x.game,liveNow?'clNow':'lgNote'))
+  row.append(summary,el('div',rank(x.rp)+' · '+x.rp+' RP  |  Jump '+x.jump.toLocaleString('de-DE')+'  |  '+x.medals+' Abzeichen'),el('div',x.wins+' Arena-Siege · '+x.season+' Clansiege · '+x.cup+' Pokale · '+x.jobs+' Schichten'))
+  box.append(row)
+ }
+}
+function tournaments(){
+ bodyL.append(el('div','Turniere','lgTitle'),el('p','Die Anmeldung und das Ergebnis sind für verbundene Freunde sichtbar. Zeitwechsel um 00:00 UTC, Wochenstart Montag.','lgNote'))
+ fixtures.forEach(([name,game,desc],i)=>{
+  const panel=el('section','','clEvent'),a=entry(i)
+  panel.append(el('small',game.toUpperCase()),el('h3',name),el('p',desc,'lgNote'))
+  panel.append(button(!me?'Online anmelden':i===2&&!L.clan?'Zum Clan':a?.active?'Abmelden':'Anmelden',()=>enroll(i),!a?.active))
+  if(a?.active){
+   panel.append(el('b','  ✓ Angemeldet','clNow'))
+   if(i===0)panel.append(button('Jump starten',()=>{club.close();$('launchGame').click()}))
+  }
+  const scores=el('div','');scores.id='eventList'+i;panel.append(scores);bodyL.append(panel)
+ })
+ standings()
+}
+function standings(){
+ fixtures.forEach((_,i)=>{
+  const list=$('eventList'+i);if(!list)return
+  list.replaceChildren()
+  const rows=[]
+  if(entry(i)?.active)rows.push({n:me,value:entry(i).value})
+  for(const [n,c] of links)if(signedUp(c,i))rows.push({n,c,value:points(c.presence.events[i].value)})
+  rows.sort((a,b)=>b.value-a.value||a.n.localeCompare(b.n))
+  rows.forEach(({n,c,value},j)=>{
+   const row=el('div','','lgRow')
+   row.append(el('span',(j+1)+'. '+displayName(n)+(c?'':' · Du')+'   ✦ '+value))
+   if(c&&i&&entry(i)?.active&&(i!==2||c.presence.group&&c.presence.group!==groupId())){
+    row.append(button('Fordern',()=>{
+     club.close();$('mfOpen').click();mode.value='battle';describe();$('lgType').value=i===1?'cup':'clan';invite(n,i)
+    }))
+   }
+   list.append(row)
+  })
+  if(!rows.some(r=>r.c))list.append(el('p','Noch keine angemeldeten Freunde online.','lgNote'))
+ })
+}
+const gamesShown=[...Object.values(games),'MysticTube','Lobby','Mystic Chat']
+function detailRefresh(){
+ if(!club.open)return
+ if(page===1){memberList();listFriends()}
+ if(page===5)standings()
+}
+let stampDay=periods()[0]
+setInterval(()=>{
+ if(!me)return
+ const today=periods()[0]
+ if(today!==stampDay){stampDay=today;if(club.open&&page===5)renderLeague()}
+ publishStatus();detailRefresh()
+},12000)
+
 function publishStatus(){
- const d={t:'status',game:activity(),clan:L.clan?.name||'',jump:L.jump,rp:L.rp,ring:L.ring,medals:earned().length}
+ const d={t:'status',events:tickets(),group:groupId(),game:activity(),clan:L.clan?.name||'',jump:L.jump,rp:L.rp,ring:L.ring,medals:earned().length}
  last=JSON.stringify(d)
- for(const c of links.values())if(c.trusted)send(c,d)
+ for(const c of links.values())if(c.trusted){
+ const team=L.clan&&c.presence?.group===groupId()?[squadRow(),...Object.values(L.clan.members||{}).sort((a,b)=>b.time-a.time).slice(0,79)]:undefined
+ send(c,{...d,team})
+ }
 }
 const clanName=s=>typeof s==='string'&&/^[a-zA-Z0-9 _-]{2,16}$/.test(s)?s:''
 function receiveClub(c,n,m){
  if(m.t==='status'){
-  if(![...Object.values(games),'MysticTube','Lobby'].includes(m.game))return
-  c.presence={game:m.game,clan:clanName(m.clan),jump:points(m.jump),rp:points(m.rp),ring:ink[m.ring]||ink[0],medals:Math.min(9,points(m.medals))}
-  roster();if(club.open&&page===1)listFriends()
+  if(!gamesShown.includes(m.game))return
+  const changed=c.presence?.group!==m.group
+  c.presence={stamp:Date.now(),events:Array.isArray(m.events)?m.events.slice(0,3):[],group:typeof m.group==='string'?m.group:'',game:m.game,clan:clanName(m.clan),jump:points(m.jump),rp:points(m.rp),ring:ink[m.ring]||ink[0],medals:Math.min(9,points(m.medals))}
+  rememberTeam(n,c,m);if(changed)last=''
+  roster();detailRefresh()
  }
  if(m.t==='clanJoin'&&clanName(m.name)&&/^[a-f0-9]{32}$/.test(m.code)&&!L.clan&&!offers.has(m.code)){
   offers.add(m.code)
-  tell(n+' lädt dich in den Clan '+m.name+' ein','Mitglieder können weitere Freunde einladen.',()=>{
-   if(!L.clan&&c.trusted&&links.get(n)===c){L.clan={name:m.name,code:m.code};saveLeague();renderLeague()}
+  tell(n+' lädt dich in den Clan '+m.name+' ein','Spielname, Aktivität und Spielwerte werden mit Clanmitgliedern geteilt.',()=>{
+   if(!L.clan&&c.trusted&&links.get(n)===c){L.clan={name:m.name,code:m.code,mark:crestIndex(m),members:{}};saveLeague();renderLeague()}
   },null,n)
  }
 }
@@ -2895,7 +3038,7 @@ function listFriends(){
  for(const [n,c] of links)if(c.trusted&&c.open){
   const u=c.presence,row=el('div','','lgRow')
   row.append(el('span',n+' · '+(u?.clan||'ohne Clan')+' · '+(u?.game||'Online')))
-  if(L.clan&&!u?.clan)row.append(button('Einladen',()=>{if(send(c,{t:'clanJoin',...L.clan}))row.lastChild.textContent='Gesendet ✓'}))
+  if(L.clan&&!u?.clan)row.append(button('Einladen',()=>{if(send(c,{t:'clanJoin',name:L.clan.name,code:L.clan.code,mark:crestIndex(L.clan)}))row.lastChild.textContent='Gesendet ✓'}))
   list.append(row)
  }
  if(!list.children.length)list.textContent='Kein Freund online.'
@@ -2909,7 +3052,8 @@ function renderLeague(){
  const line=(t,cls='')=>{let e=el('div',t,cls);bodyL.append(e);return e}
  const note=t=>line(t,'lgNote')
  const choose=(names,i,fn)=>{const box=line('','lgChoice');names.forEach((s,j)=>box.append(button(s,()=>fn(j),j===i)))}
- choose(['Jump','Clans','Arena','Abzeichen','Design'],page,openLeague)
+ choose(['Jump','Clans','Arena','Abzeichen','Design','Turniere'],page,openLeague)
+ if(page===5)return tournaments()
  if(page===0){
   line('Mystic Jump · Welt Top 100','lgTitle')
   note('Dein Rekord  ✦  '+L.jump.toLocaleString('de-DE'))
@@ -2919,16 +3063,16 @@ function renderLeague(){
    L.public=!L.public;if(!L.public)disconnectBoard();saveLeague();joinBoard();renderLeague()
   },true);bodyL.append(b);line('','lgNote').id='lgNetwork';line('').id='lgScores';scores()
  }else if(page===1){
-  line(L.clan?'⚑ '+L.clan.name:'Dein Clan','lgTitle')
+  if(L.clan){line('').id='clRows';memberList();note('Namen antippen für Statistiken. Mitglieder teilen Spielstatus und Spielwerte im Clan über verbundene Freunde.')}else line('Dein Clan','lgTitle')
   if(!L.clan){
-   note('Gründe einen Clan oder lass dich von einem Freund einladen.')
+   note('Wähle dein Wappen. Spielnamen, Aktivitäten und Spielwerte werden im Clan geteilt.');const mark=crestSelect()
    const input=el('input','');input.placeholder='Clanname';input.maxLength=16
    const hint=el('p','')
    bodyL.append(input,button('Gründen',()=>{
     if(!me){hint.textContent='Bitte zuerst online anmelden.';return}
     const name=clanName(input.value.trim())
     if(!name){hint.textContent='2–16 Zeichen, A–Z, Zahlen, Leerzeichen, - oder _';return}
-    L.clan={name,code:rand()};saveLeague();renderLeague()
+    L.clan={name,code:rand(),mark:mark(),members:{}};saveLeague();renderLeague()
    },true),hint)
   }else{
    note('Deine Siege für diesen Clan · '+(L.season||0)+'  /  Lade Freunde ein. Über Freunde → Clan-Duell kannst du gegen einen anderen Clan antreten.')
@@ -3018,6 +3162,7 @@ function result(m,won){
  if(m.settled)return
  m.settled=true
  if(m.kind==='rank')L.rp=Math.max(0,L.rp+(won?25:-15))
+ if(won&&m.eventId&&entry(m.eventId)?.active&&entry(m.eventId).date===m.eventDate)entry(m.eventId).value++
  if(won){L.wins++;if(m.kind==='cup')L.cup++
  if(m.kind==='clan'){L.clanWins++;L.season=(L.season||0)+1}}
  else L.loss++
