@@ -225,16 +225,17 @@
 .mgPanel button.gold,#giftEntry{background:#ffdb88;color:#231634}
 .mgPanel select,.mgPanel textarea{width:100%;margin:12px 0;border-radius:10px;color:white;background:#100921;border:1px solid #9a7dbb;padding:12px;font-size:16px}
 .mgPanel p{color:#e1cfff;font-size:14px;line-height:1.55;margin:10px auto}
-#giftEntry[hidden],#ownerEntryBtn[hidden]{display:none!important}
+#adminGift[hidden],#teamButton[hidden],#giftEntry[hidden],#ownerEntryBtn[hidden]{display:none!important}
 </style>
 <dialog id="giftDialog" class="mgPanel"><h2>🎁 Verschenken</h2><p>Wähle ein Geschenk für deinen Freund.</p>
-<select aria-label="Geschenk" id="present" onchange="el('giftText').value='';el('giftResult').textContent=''"></select>
+<select aria-label="Geschenk" id="present" onchange="roleInput()"></select>
+<div id="roleBox" hidden><label>Online-Benutzername<input id="roleName" maxlength="21" placeholder="@Spielername" autocomplete="off" autocapitalize="off" oninput="roleInput()" style="display:block;width:100%;margin:8px 0;padding:12px;background:#100921;color:white;border:1px solid #a68ae3;border-radius:10px"></label><p id="roleHint"></p></div>
 <button class="gold" onclick="makePresent()">Geschenkcode erstellen</button>
 <textarea id="giftText" readonly rows="4" placeholder="Hier erscheint dein Code"></textarea>
 <button onclick="const field=el('giftText');field.select();if(field.value)navigator.clipboard?.writeText(field.value).then(()=>el('giftResult').textContent='Kopiert',()=>el('giftResult').textContent='Bitte markierten Code kopieren')">Code kopieren</button>
 <p id="giftResult" role="status"></p><p>Den ganzen Code weitergeben. Unter „Mein Profil“ einmal je Profil und Browser einlösbar.</p>
 <button onclick="this.closest('dialog').close()">Zurück</button></dialog>
-<dialog id="gameAdmin" class="mgPanel"><h2 id="adminTitle"></h2><p id="adminNote"></p><div id="adminActions"></div><button class="gold" onclick="giftMenu()">🎁 Verschenken</button><button onclick="this.closest('dialog').close()">Weiterspielen</button></dialog>
+<dialog id="gameAdmin" class="mgPanel"><h2 id="adminTitle"></h2><p id="adminNote"></p><div id="adminActions"></div><button class="gold" id="adminGift" onclick="giftMenu()">🎁 Verschenken</button><button id="panelBack" onclick="this.closest('dialog').close()">Weiterspielen</button></dialog>
 <div id="boardMount"></div>
 <div id="profile" class="section">
             <div style="background:#1e1542;padding:25px;border-radius:20px;border:1px solid rgba(168,85,247,0.35);max-width:550px;">
@@ -244,7 +245,8 @@
                         <h2 id="profNameDisplay">OGedinYT</h2>
                         <p id="profIDDisplay" style="color:#c084fc;font-weight:700;">ID: #MG-0001</p>
                         <p id="profPassDisplay" style="color:#fbbf24;font-size:13px;font-weight:700;">👑 Owner Pass</p>
-                        <p id="profHighscoreDisplay" style="color:#4ade80;font-size:13px;font-weight:700;">Mystic Jump Highscore: 0m</p>
+                        <p id="teamLabel" style="color:#9df6dd;font-weight:700"></p><button id="teamButton" class="btn btn-dark" hidden onclick="teamPanel(null,'Team · Portal')">Team-Panel</button>
+<p id="profHighscoreDisplay" style="color:#4ade80;font-size:13px;font-weight:700;">Mystic Jump Highscore: 0m</p>
                         <p id="profSkinDisplay" style="color:#cbd5e1;font-size:12px;">Skin: OG Owner-Krone</p>
                     </div>
                 </div>
@@ -265,7 +267,7 @@
                 <textarea id="userBioInput" placeholder="Über mich..."></textarea>
 
                 <div style="background:#120b29;padding:14px;border-radius:12px;border:2px solid rgba(34,197,94,0.6);margin-bottom:12px;">
-                    <p style="font-size:13px;color:#4ade80;font-weight:800;margin-bottom:8px;">🎁 Geschenkcode einlösen · Mystic Jump &amp; Arena</p>
+                    <p style="font-size:13px;color:#4ade80;font-weight:800;margin-bottom:8px;">🎁 Geschenk oder Rolle einlösen</p>
                     <div style="display:flex;gap:8px;">
                         <input type="text" id="redeemGiftCodeInput" placeholder="Code einfügen" autocapitalize="off" spellcheck="false" style="margin-bottom:0;min-width:0;font-family:monospace;">
                         <button type="button" class="btn btn-green" style="width:auto;" onclick="redeemGiftCode()">Einlösen</button>
@@ -849,7 +851,7 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession'||(e.key===vault
             const ownerFlag = isUserOwner(currentUser);
             const gs = getLocalGameSave();
 
-            if (ownerFlag || (currentUser.adminRank || 0) >= 2) {
+            if (ownerFlag) {
                 if (!gs.ownedSkins.includes('owner')) {
                     gs.ownedSkins.push('owner');
                     localStorage.setItem('studioSave_'+gameKey(), JSON.stringify(gs));
@@ -879,6 +881,7 @@ window.addEventListener('storage',e=>{if(e.key==='studioSession'||(e.key===vault
             syncActivePlayerToStorage();
             const ownerFlag = isUserOwner(u);
 
+            pendingRole=restoreRoles();
             const overlay = document.getElementById('authOverlay');
             overlay.classList.add('hidden');
             overlay.style.display = 'none';
@@ -1085,6 +1088,7 @@ function loadRewards(){
   group.append(new Option(name,id))
  }
  add('Mystic Jump','mj_ab_all','Alle 50 Fähigkeiten')
+ for(const [id,[name]] of Object.entries(teamRoles))add('Portal · Rollen','role_'+id,name)
  add('Mystic Jump','jump_all','Alle 6 Charaktere und 18 Skins')
  add('Mystic Jump','mj_gems_50000','50.000 Diamanten')
  for(const [id,title] of [['mystic','Mystic'],['gold','Gold'],['xp','XP'],['star','Star']])add('Mystic Jump','token_'+id,title+' Token')
@@ -1102,12 +1106,14 @@ function giftMenu(){
  if(!ownerActive())return
  if(!rewards.size)loadRewards()
  el('giftResult').textContent='';el('giftText').value=''
+ el('roleName').value='';roleInput()
  if(!el('giftDialog').open)el('giftDialog').showModal()
 }
 async function makePresent(){
  if(!ownerActive())return
  const id=el('present').value
  if(!rewards.has(id))return
+ if(id.startsWith('role_'))return makeRole(id.slice(5))
  const payload=id+'.'+packGift(crypto.getRandomValues(new Uint8Array(12)))
  const sig=await crypto.subtle.sign(giftAlgo,giftSigner,new TextEncoder().encode(payload))
  el('giftText').value='MG2.'+payload+'.'+packGift(sig)
@@ -1151,9 +1157,10 @@ async function redeemGiftCode(){
  try{
   if(!rewards.size)loadRewards()
   let type,label,serial
+  if(code.startsWith('MR1.'))return await useRole(code)
   if(code.startsWith('MG2.')){
    const parts=code.split('.'),[_,id,nonce,signature]=parts
-   if(parts.length!==4||!rewards.has(id)||!/^[\w-]{16}$/.test(nonce))throw Error()
+   if(parts.length!==4||id.startsWith('role_')||!rewards.has(id)||!/^[\w-]{16}$/.test(nonce))throw Error()
    const pub=await crypto.subtle.importKey('spki',unpackGift('MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERIx3jgSioo9kJbfsVGQVWLTvd2WH5WRFrLzaOFZswh7XRLBejo+mgeGPIO76Sy2J2LQiw9RhjSQkuTRDQ1SKLg=='),giftCurve,false,['verify'])
    if(!await crypto.subtle.verify(giftAlgo,pub,unpackGift(signature),new TextEncoder().encode(id+'.'+nonce)))throw Error()
    type=id;serial=nonce;label=rewards.get(id)
@@ -1172,27 +1179,137 @@ async function redeemGiftCode(){
  }catch(e){alert(e.name==='QuotaExceededError'?'Speicher voll.':'Code ungültig oder nicht vollständig. Bitte den ganzen Code kopieren.')}
  finally{redeemPending=false}
 }
-function adminFor(win,title,actions){
- if(!ownerActive()||win!==el('embeddedGame')?.contentWindow)return
- const b=win.document.createElement('button')
- b.textContent='👑 Admin Panel';b.id='adminLaunch'
+const teamRoles={
+ admin:['⚔ Admin','Spielaktionen im eigenen Einzelspielstand. Keine Owner-Rechte.'],
+ mod:['🛡 Moderator','Freundschaftsanfragen und Spieleinladungen auf diesem Gerät filtern.'],
+ tester:['🧪 Spieltester','FPS und Bildschirmgröße im Spiel anzeigen.'],
+ supporter:['💬 Supporter','Hilfetexte zum Kopieren und Weitergeben.']
+}
+let teamUser='',team=new Set(),pendingRole=Promise.resolve()
+function teamAccount(){
+ const u=window.firebase?.auth?.()?.currentUser,n=currentUser?.name?.toLowerCase()
+ return session?.online&&n&&u?.email?.toLowerCase()===n+'@mystic-player.example.com'?n:''
+}
+function teamHas(id){return !!teamUser&&teamUser===teamAccount()&&team.has(id)}
+function teamKey(n,id){return 'mg.role.'+n+'.'+id}
+async function checkRole(code,n){
+ const parts=code.split('.'),[version,id,to,nonce,signature]=parts
+ if(parts.length!==5||version!=='MR1'||!Object.hasOwn(teamRoles,id)||!n||to!==n||!/^[a-z0-9_-]{3,20}$/.test(n)||!/^[-\w]{16}$/.test(nonce))throw Error()
+ const pub=await crypto.subtle.importKey('spki',unpackGift('MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERIx3jgSioo9kJbfsVGQVWLTvd2WH5WRFrLzaOFZswh7XRLBejo+mgeGPIO76Sy2J2LQiw9RhjSQkuTRDQ1SKLg=='),giftCurve,false,['verify'])
+ if(!await crypto.subtle.verify(giftAlgo,pub,unpackGift(signature),new TextEncoder().encode(parts.slice(0,4).join('.'))))throw Error()
+ return id
+}
+async function restoreRoles(){
+ const n=teamUser=teamAccount()
+ team=new Set();teamUI()
+ if(!n)return
+ for(const id of Object.keys(teamRoles)){
+  const value=localStorage.getItem(teamKey(n,id))
+  if(value)try{if(await checkRole(value,n)===id&&n===teamUser)team.add(id)}catch{}
+ }
+ if(teamUser===n)teamUI()
+}
+function teamUI(){
+ const active=Object.keys(teamRoles).filter(teamHas)
+ el('teamLabel').textContent=active.map(k=>teamRoles[k][0]).join(' · ')
+ el('teamButton').hidden=!active.length
+ if(currentUser)updateUI()
+}
+function roleInput(){
+ const id=el('present').value.slice(5)
+ el('roleBox').hidden=!el('present').value.startsWith('role_')
+ el('roleHint').textContent=teamRoles[id]?.[1]||''
+ el('giftText').value='';el('giftResult').textContent=''
+}
+async function makeRole(id){
+ const target=el('roleName').value.trim().toLowerCase().replace(/^@/,'')
+ if(!/^[a-z0-9_-]{3,20}$/.test(target)||['ogedinyt','owner','admin','gast','guest'].includes(target))return el('giftResult').textContent='Gib den genauen Online-Benutzernamen ein.'
+ const data=['MR1',id,target,packGift(crypto.getRandomValues(new Uint8Array(12)))].join('.')
+ const sig=await crypto.subtle.sign(giftAlgo,giftSigner,new TextEncoder().encode(data))
+ if(!ownerActive()||el('present').value!=='role_'+id||target!==el('roleName').value.trim().toLowerCase().replace(/^@/,''))return
+ el('giftText').value=data+'.'+packGift(sig)
+ el('giftResult').textContent=teamRoles[id][0]+' · Nur für @'+target
+}
+async function useRole(code){
+ const n=teamAccount()
+ if(!n)return alert('Melde dich zuerst mit deinem Online-Konto an.')
+ if(code.split('.')[2]!==n)return alert('Dieser Rollencode ist für einen anderen Benutzernamen.')
+ const id=await checkRole(code,n)
+ if(n!==teamAccount())return
+ if(teamHas(id))return alert('Diese Rolle hast du bereits.')
+ localStorage.setItem(teamKey(n,id),code)
+ await (pendingRole=restoreRoles())
+ el('redeemGiftCodeInput').value=''
+ showGiftToast('✓ '+teamRoles[id][0])
+}
+function filtered(kind){return (teamHas('mod')||teamHas('admin')||ownerActive())&&localStorage.getItem('mg.filter.'+currentUser.id+'.'+kind)==='1'}
+function teamPanel(win,title,actions={}){
+ const owner=ownerActive(),admin=owner||teamHas('admin')
+ if(!owner&&!Object.keys(teamRoles).some(teamHas))return
+ const d=el('gameAdmin'),list=el('adminActions'),note=el('adminNote'),who=currentUser.id
+ list.replaceChildren();el('adminTitle').textContent=title
+ el('adminGift').hidden=!owner;el('panelBack').textContent=win?'Weiterspielen':'Zurück'
+ note.textContent=owner?'OGedinYT · Nur dein Spielstand':el('teamLabel').textContent
+ function button(label,fn){
+  const btn=document.createElement('button');btn.textContent=label;list.append(btn)
+  btn.onclick=()=>{if(currentUser?.id===who&&(!win||win===el('embeddedGame')?.contentWindow))fn(btn)}
+ }
+ if(admin&&win)for(const [text,act] of Object.entries(actions))button(text,()=>{
+  if(ownerActive()||teamHas('admin')){act();note.textContent='✓ '+text}
+ })
+ if(!win&&(admin||teamHas('tester')))note.textContent+=' · Öffne ein Einzelspiel für die Spielwerkzeuge.'
+ if(admin||teamHas('mod'))for(const [k,label] of [['invite','Spieleinladungen'],['friend','Freundschaftsanfragen']]){
+  const caption=()=>label+(filtered(k)?' · gesperrt':' · erlaubt')
+  button(caption(),b=>{
+   localStorage.setItem('mg.filter.'+who+'.'+k,filtered(k)?'0':'1')
+   b.textContent=caption();note.textContent='Gilt nur für dich auf diesem Gerät.'
+  })
+ }
+ if(win&&(admin||teamHas('tester')))button('FPS-Anzeige umschalten',()=>{
+  const existing=win.document.getElementById('teamFPS')
+  if(existing)return existing.remove()
+  const meter=win.document.createElement('output');meter.id='teamFPS'
+  meter.style.cssText='position:fixed;left:5px;top:24%;background:#101833e8;color:#75ffde;z-index:200001;padding:5px;font:11px monospace;pointer-events:none;border-radius:6px'
+  win.document.body.append(meter)
+  let t=win.performance.now(),frames=0
+  function frame(now){
+   if(!meter.isConnected||win!==el('embeddedGame')?.contentWindow)return
+   frames++
+   if(now-t>500){meter.textContent=Math.round(frames*1000/(now-t))+' FPS · '+win.innerWidth+'×'+win.innerHeight;t=now;frames=0}
+   win.requestAnimationFrame(frame)
+  }
+  win.requestAnimationFrame(frame)
+ })
+ if(admin||teamHas('supporter'))for(const [key,text] of [['Codes','Öffne „Mein Profil“, füge den ganzen Code ein und tippe auf „Einlösen“.'],['Freunde','Öffne im Portal „Freunde“, gib den Online-Namen ein und sende eine Anfrage. Nach der Annahme kannst du zum Spielen einladen.'],['Skins','Öffne in Mystic Jump „Skins“ und wähle einen freigeschalteten Skin für deinen Charakter.']]){
+  button('Hilfe kopieren · '+key,async()=>{note.textContent=text;try{await navigator.clipboard.writeText(text);note.textContent='✓ Kopiert · '+text}catch{}})
+ }
+ d.showModal()
+}
+async function adminFor(win,title,actions){
+ await pendingRole
+ if(win!==el('embeddedGame')?.contentWindow||win.frameElement.dataset.party||(!ownerActive()&&!Object.keys(teamRoles).some(teamHas)))return
+ const b=win.document.createElement('button'),admin=ownerActive()||teamHas('admin')
+ b.textContent=admin?'⚔ Admin Panel':'◆ Team';b.id='adminLaunch'
  b.style.cssText='position:fixed;z-index:200000;left:50%;bottom:8px;transform:translateX(-50%);background:#241935;color:#ffe29a;border:1px solid #fac75e;padding:8px 13px;font:700 13px system-ui;border-radius:20px;cursor:pointer;width:auto'
  win.document.body.append(b)
- b.onclick=()=>{
-  if(!ownerActive())return
-  const d=el('gameAdmin'),list=el('adminActions')
-  el('adminTitle').textContent=title;list.replaceChildren()
-  el('adminNote').textContent='OGedinYT · Nur dein Spielstand'
-  for(const [text,act] of Object.entries(actions)){
-   const btn=document.createElement('button');btn.textContent=text
-   btn.onclick=()=>{if(ownerActive()){act();el('adminNote').textContent='✓ '+text}}
-   list.append(btn)
+ if(title==='Mystic Jump'){
+  const full=win.document.getElementById('fullscreenToggle'),game=win.document.getElementById('game')
+  game.append(b);const label=b.textContent;b.title=label;b.setAttribute('aria-label',label)
+  b.style.cssText+=';left:auto;bottom:auto;transform:none;min-width:0;margin:0;padding:0 9px;height:30px;font-size:12px;box-shadow:none'
+  function place(){
+   const rect=full.getBoundingClientRect()
+   b.style.top=Math.max(2,Math.min(7,rect.top))+'px'
+   b.style.right=Math.max(4,win.innerWidth-rect.left+6)+'px'
+   b.textContent=win.innerWidth<520||game.classList.contains('playing')?(admin?'⚔':'◆'):label
   }
-  d.showModal()
+  const css=win.document.createElement('style');css.textContent='#game #playerCount{display:none!important}';win.document.head.append(css)
+  new win.ResizeObserver(place).observe(full)
+  new win.MutationObserver(place).observe(game,{attributes:true,attributeFilter:['class']})
+  win.addEventListener('resize',place);place()
  }
+ b.onclick=async()=>{if(win.document.fullscreenElement)await win.document.exitFullscreen().catch(()=>{});teamPanel(win,title,actions)}
 }
-
-        function checkAllIncomingGifts(){return receive()}
+function checkAllIncomingGifts(){return receive()}
         function getPassTitle(u) {
             if (isUserOwner(u)) return "👑 Owner Pass (OGedinYT)";
             if (u.adminRank === 3) return "⭐ Spezialpass";
@@ -1204,6 +1321,7 @@ function adminFor(win,title,actions){
 
         function getNameBadgeHTML(u) {
             if (isUserOwner(u)) return `<span class="owner-tag">OWNER</span>`;
+            if(u.id===currentUser?.id&&teamUser&&teamUser===teamAccount()&&team.size)return '<span class="admin-tag">'+teamRoles[[...team][0]][0]+'</span>'
             if (u.adminRank === 3) return `<span class="admin-tag">SPEZIAL</span>`;
             if (u.adminRank === 2) return `<span class="admin-tag">ADMIN</span>`;
             if (u.adminRank === 1) return `<span class="admin-tag">MOD</span>`;
@@ -1785,7 +1903,7 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore?.()
 const persisted=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>true,()=>false)
 let authEpoch=0
-const skip=k=>/^(firebase|mjc_)/.test(k)||k==='studioSession'||(/^mj_profile_.*_v64$/.test(k)&&(!currentUser||k!=='mj_profile_'+gameKey()+'_v64'));
+const skip=k=>k.startsWith('mg.role.')&&!k.startsWith('mg.role.'+currentUser?.name?.toLowerCase()+'.')||/^(firebase|mjc_)/.test(k)||k==='studioSession'||(/^mj_profile_.*_v64$/.test(k)&&(!currentUser||k!=='mj_profile_'+gameKey()+'_v64'));
 const snapshot=()=>JSON.stringify(Object.keys(localStorage).filter(k=>!skip(k)).sort().map(k=>[k,localStorage.getItem(k)]));
 let ready=false,busy=false;
 const ref=()=>db.collection('saves').doc(auth.currentUser.uid);
@@ -1854,7 +1972,7 @@ function showName(user){
   }
  }
  if(u.id==='local-guest')return false
- localSignIn(u);session.online=true
+ localSignIn(u);session.online=true;pendingRole=restoreRoles()
  return true
 }
 const go=f=>async()=>{
@@ -2323,6 +2441,7 @@ function setup(c,ask=false,quiet=false){
   if(!m||typeof m!=='object'||uid!==user||done||links.get(n)!==c)return
   if(!c.trusted){
    if(m.t==='friend'&&!Object.hasOwn(friends,n)&&!c.asked&&/^[a-f0-9]{32}$/.test(m.secret)){
+    if(filtered('friend')){send(c,{t:'no'});return}
     c.asked=true;tell(n+' möchte dein Freund sein','Bestätige den Namen am besten direkt bei deinem Freund.',()=>{
      if(c.open&&send(c,{t:'yes'}))finishFriend(m.secret)
     },()=>{send(c,{t:'no'});setTimeout(()=>c.close(),300)},n)
@@ -2335,7 +2454,7 @@ function setup(c,ask=false,quiet=false){
   }
   if(m.t==='remove'){forget(n);c.close();return}
   if(m.t==='invite'&&Object.hasOwn(games,m.game)&&Number.isSafeInteger(m.level)&&m.level>0&&Number.isInteger(m.city)&&cities[m.city]&&/^[a-f0-9]{32}$/.test(m.id)){
-   if(match||outgoing||c.invited)return void send(c,{t:'decline',id:m.id})
+   if(filtered('invite')||match||outgoing||c.invited)return void send(c,{t:'decline',id:m.id})
    c.invited=m.id
    const label=games[m.game]+(m.game==='arena'?' · Koop auf Level '+m.level:m.game==='life'?' · '+cities[m.city]:' · Wer zuerst fällt, verliert')
    tell(n+' lädt dich ein',label+' · Beim Annehmen endet deine aktuelle Runde.',()=>{
@@ -2400,7 +2519,7 @@ function launch(n,c,offer,host){
  badge.querySelector('button').textContent='Verlassen'
  const f=document.createElement('iframe'),game=offer.game
  const m=match={id:offer.id,n,c,game,frame:f,host,level:offer.level,city:offer.city}
- f.id='embeddedGame';f.title=games[game];f.dataset.profile=currentUser.id;f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#111027'
+ f.dataset.party='1';f.id='embeddedGame';f.title=games[game];f.dataset.profile=currentUser.id;f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#111027'
  document.body.style.overflow='hidden';banner('Verbinde mit '+n+' …',true)
  const decode=k=>new TextDecoder().decode(Uint8Array.from(atob($(k).textContent.trim()),x=>x.charCodeAt(0)))
  let src=game==='life'?JSON.parse($('lifeData').textContent):decode(game==='arena'?'arenaSource':'gameBackup')
